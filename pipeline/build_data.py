@@ -111,7 +111,15 @@ rural = pd.DataFrame([{"name_el": f"Πυροσβεστικός Σταθμός {k
 fs = pd.concat([fs, rural], ignore_index=True)
 fs[["name_el", "name_en", "type", "address", "district", "code", "lat", "lon", "source"]].to_csv(f"{O}/fire_stations_clean.csv", index=False)
 fsm = gpd.GeoDataFrame(fs, geometry=gpd.points_from_xy(fs.lon, fs.lat), crs=4326).to_crs(EA)
-lau["km_to_station"] = (cent.apply(lambda p: fsm.distance(p).min()) / 1000).round(1)
+def hav_km(lat1, lon1, lat2, lon2):
+    """Great-circle distance in km (the equal-area projection stretches distances ~1% at Cyprus)."""
+    lat1, lon1, lat2, lon2 = map(np.radians, (lat1, lon1, lat2, lon2))
+    a = np.sin((lat2 - lat1) / 2) ** 2 + np.cos(lat1) * np.cos(lat2) * np.sin((lon2 - lon1) / 2) ** 2
+    return 12742 * np.arcsin(np.sqrt(a))
+def nearest_km(points):
+    P = np.array(points, dtype=float)
+    return [round(float(hav_km(la, lo, P[:, 0], P[:, 1]).min()), 1) for la, lo in zip(lau.lat, lau.lon)]
+lau["km_to_station"] = nearest_km(list(zip(fs.lat, fs.lon)))
 # Public general hospitals with A&E (SHSO/OKYPY; UK FCDO list of hospitals in Cyprus). Located at community centre.
 HOSP = [("Nicosia General Hospital", "Γενικό Νοσοκομείο Λευκωσίας", "1012"), ("Makarios Hospital (paediatric)", "Μακάρειο Νοσοκομείο", "1012"),
         ("Limassol General Hospital", "Γενικό Νοσοκομείο Λεμεσού", "5022"), ("Larnaca General Hospital", "Γενικό Νοσοκομείο Λάρνακας", "4000"),
@@ -119,7 +127,7 @@ HOSP = [("Nicosia General Hospital", "Γενικό Νοσοκομείο Λευκ
 hosp = pd.DataFrame([{"name_en": a, "name_el": b, "code": c, "district": cc.loc[c, "district"], "lat": cc.loc[c, "lat"], "lon": cc.loc[c, "lon"]} for a, b, c in HOSP])
 hosp.to_csv(f"{O}/hospitals_clean.csv", index=False)
 hm = gpd.GeoDataFrame(hosp[hosp.name_en.str.contains("General")], geometry=gpd.points_from_xy(hosp.lon, hosp.lat)[hosp.name_en.str.contains("General").values], crs=4326).to_crs(EA)
-lau["km_to_hospital"] = (cent.apply(lambda p: hm.distance(p).min()) / 1000).round(1)
+lau["km_to_hospital"] = nearest_km([(h.lat, h.lon) for h in hosp.itertuples() if "General" in h.name_en])
 
 # ---------- 5. Combined community table ----------
 tot = burn_cy.groupby("code").ha.sum().rename("burnt_ha_2016_2026")

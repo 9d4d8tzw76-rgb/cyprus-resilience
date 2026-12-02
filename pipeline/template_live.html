@@ -114,7 +114,40 @@ body.el [lang=en], body:not(.el) [lang=el]{display:none!important}
 @keyframes pulse{0%{r:6;opacity:.9}100%{r:16;opacity:0}}
 .pulse{animation:pulse 1.6s ease-out infinite}
 @media (max-width:1100px){.live-grid{grid-template-columns:1fr}}
+.tabs{display:flex;border:1px solid var(--line);border-radius:4px;overflow:hidden;margin-bottom:10px}
+.tabs button{flex:1;background:var(--surface-2);color:var(--ink-2);border:0;border-right:1px solid var(--line);padding:6px 8px;font:12.5px var(--font);cursor:pointer}
+.tabs button:last-child{border-right:0}
+.tabs button[aria-selected=true]{background:#24303d;color:var(--ink);box-shadow:inset 0 -2px 0 var(--accent)}
+.btn{background:var(--surface-2);color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:6px 10px;font:12.5px var(--font);cursor:pointer}
+.btn:hover{border-color:var(--axis)} .btn.on{background:#3a2a1a;border-color:#ec8a3c;color:#ffc27a}
+.btn.pri{background:#1b64be;border-color:#1b64be;color:#fff}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0}
+.tool-note{font-size:11.5px;color:var(--ink-3);margin-top:8px}
+.zone{border-left:3px solid #ff5a36;padding:4px 0 4px 8px;margin:6px 0}
+.zone.z2{border-color:#ec8a3c}
+.zone .zt{font-weight:600}.zone .zb{font-size:12px;color:var(--ink-2)}
+.mini{width:100%;border-collapse:collapse;font-size:12px;margin-top:4px}
+.mini td,.mini th{padding:3px 4px;border-bottom:1px solid var(--grid);text-align:left;color:var(--ink-2)}
+.mini td.num,.mini th.num{text-align:right;font-variant-numeric:tabular-nums}
+.mini th{color:var(--ink-3);font-weight:600}
+.big2{font-size:22px;font-weight:600}
+.delta{color:#7fd18b;font-weight:600}.delta.neg{color:#ff8a6a}
+.mapmode{display:none;margin:4px 0 6px;padding:6px 10px;border-radius:4px;background:#3a2a1a;border:1px solid #ec8a3c;color:#ffc27a;font-size:12.5px}
+.mapmode.show{display:block}
+#map.cross{cursor:crosshair}
+#modal{position:fixed;inset:0;background:rgba(5,8,12,.72);z-index:50;display:flex;align-items:flex-start;justify-content:center;padding:40px 16px;overflow:auto}
+#modal[hidden]{display:none}
+.modal-card{background:var(--surface-1);border:1px solid var(--line);border-radius:8px;max-width:820px;width:100%;padding:18px 22px}
+.modal-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.sitrep h3{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);margin:14px 0 4px}
+.sitrep p,.sitrep li{font-size:13px;color:var(--ink)} .sitrep ul{margin:4px 0;padding-left:18px}
+textarea.warn{width:100%;min-height:110px;background:var(--surface-2);color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:8px;font:13px/1.45 var(--font)}
+input.num{width:70px;background:var(--surface-2);color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:5px 6px;font:12.5px var(--font)}
 @media print{
+  body.modal-open .wrap{display:none!important}
+  body.modal-open #modal{position:static;background:#fff;padding:0}
+  body.modal-open .modal-card{border:0;max-width:none}
+  body.modal-open .modal-head button{display:none}
   :root{--page:#fff;--surface-1:#fff;--surface-2:#f3f4f6;--line:#d5d9de;--grid:#e6e8eb;--axis:#9aa3ad;--ink:#111;--ink-2:#333;--ink-3:#555;--none:#e3e6ea;--station:#111;--quake:#1b64be;--accent-dim:#2a78d6}
   .filters,.reset,.lang,.toggles,details{display:none!important}
   .panel,.kpi{break-inside:avoid}
@@ -161,6 +194,7 @@ body.el [lang=en], body:not(.el) [lang=el]{display:none!important}
     <button data-v="wildfire" aria-pressed="false" data-t="L_wildfire"></button>
     <button data-v="seismic" aria-pressed="false" data-t="L_seismic"></button>
     <button data-v="response" aria-pressed="false" data-t="L_response"></button>
+    <button data-v="weather" aria-pressed="false" data-t="L_weather"></button>
   </div></label>
   <label><span data-t="from"></span><select id="fFrom"></select></label>
   <label><span data-t="to"></span><select id="fTo"></select></label>
@@ -171,8 +205,9 @@ body.el [lang=en], body:not(.el) [lang=el]{display:none!important}
 
 <div class="main">
   <div class="panel">
-    <h2 id="mapTitle"></h2>
+    <div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><h2 id="mapTitle"></h2><button class="btn" id="zoomBtn" hidden></button></div>
     <div class="ph" id="mapSub"></div>
+    <div class="mapmode" id="mapMode" role="status"></div>
     <svg id="map" role="img" aria-label="Map of Cyprus communities"></svg>
     <div class="legend" id="legend"></div>
     <div class="toggles">
@@ -184,6 +219,16 @@ body.el [lang=en], body:not(.el) [lang=el]{display:none!important}
     </div>
   </div>
   <div class="side">
+    <div class="panel" id="tools">
+      <h2 data-t="x_tools"></h2>
+      <div class="ph" data-t="x_tools_s"></div>
+      <div class="tabs" role="tablist">
+        <button role="tab" data-tab="inc" aria-selected="true" data-t="x_tab_inc"></button>
+        <button role="tab" data-tab="cov" aria-selected="false" data-t="x_tab_cov"></button>
+        <button role="tab" data-tab="wx" aria-selected="false" data-t="x_tab_wx"></button>
+      </div>
+      <div id="toolBody"></div>
+    </div>
     <div class="panel">
       <h2 data-t="detail"></h2>
       <div class="ph" data-t="detail_s"></div>
@@ -258,6 +303,9 @@ body.el [lang=en], body:not(.el) [lang=el]{display:none!important}
 </footer>
 </div>
 <div id="tip" role="tooltip"></div>
+<div id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal-card">
+  <div class="modal-head"><b id="modalTitle"></b><div class="row" style="margin:0"><button class="btn" id="mCopy" data-t="x_copy"></button><button class="btn" id="mPrint" data-t="x_print"></button><button class="btn" id="mClose" data-t="x_close"></button></div></div>
+  <div id="modalBody"></div></div></div>
 
 <script>
 const D = __DATA__;
@@ -293,6 +341,39 @@ const T = {
   c5t:(d,n)=>`${d} has the most people in high-risk communities: ${n}`,c5s:"Residents of High + Very high communities, by district",c5tip:(p,n,s)=>`${p} people in ${n} communities · ${s}% of district`,
   c6t:(n,p)=>`${n} M4+ earthquakes since 2000; ${p}% were offshore`,c6s:"Catalogued events around Cyprus, 2000–2026, by magnitude (turn on the map layer to see where)",ev:"events",
   th:["#","Community","District","Pop.","Burnt %","M3+","km stn","km A&E","Score"],
+x_tools:"Planning tools",x_tools_s:"Work through an incident, test station cover and check fire weather. The map updates as you go.",
+  x_tab_inc:"Incident",x_tab_cov:"Coverage",x_tab_wx:"Fire weather",L_weather:"Fire weather",
+  x_inc_intro:"Place a wildfire on the map, or start from a live hotspot. You get the communities to move first, where people can go, and ready-to-use reports.",
+  x_place:"Place on map",x_move:"Move",x_clear:"Clear",x_use_fire:"Use live hotspot…",x_use_sel:"Use selected community",
+  x_incident:"Incident",x_inc_near:n=>`Wildfire near ${n}`,
+  x_wind:(dir,ws,to,src)=>`Wind ${src}: from ${dir}, ${ws} km/h, pushing fire towards ${to}`,x_src_fc:"(forecast)",x_src_man:"(set by hand)",x_src_def:"(assumed, no forecast)",
+  x_set_wind:"Set wind",x_from:"from",x_apply:"Apply",x_auto:"Use forecast",
+  x_z1:"Evacuate first",x_z1d:d=>`within 3 km, or downwind up to ${d} km`,x_z2:"Prepare to evacuate",x_z2d:d=>`within 6 km, or downwind up to ${d} km`,
+  x_comm:n=>`${n} ${n===1?"community":"communities"}`,kmh:"km/h",x_zs:["First","Prepare"],x_zoom_in:"Zoom to incident",x_zoom_out:"Whole island",x_wind_s:(dir,ws,to,src)=>`from ${dir}, ${ws} km/h, towards ${to} ${src}`,x_people:"people",
+  x_th:["Community","km","Direction","People","Zone"],x_reception:"Suggested reception towns (upwind, 8–40 km)",x_none_rec:"None found in range; choose manually.",
+  x_stations:"Nearest stations",x_hospital:"Nearest A&E",x_sitrep:"Situation report",x_warn:"Public warning text",
+  x_ind_note:"Indicative rule of thumb from distance and wind direction, not a fire-spread model. Decisions stay with the incident commander.",
+  x_cov_intro:"Test how cover changes: add temporary or seasonal posts, or mark stations unavailable (crew deployed elsewhere). Straight-line distance.",
+  x_add_post:"Add temporary posts",x_rm_st:"Mark stations unavailable",x_reset:"Reset",
+  x_cov_before:"Now",x_cov_after:"With changes",x_cov_people:"people 10 km or more from a fire station",
+  x_newly:"Newly within 10 km",x_lost:"Now 10 km or more away",x_posts:"Temporary posts",x_post:"Temporary post",x_post_rm:"Click it in ‘Add temporary posts’ mode to remove",x_unavail:"Unavailable stations",
+  x_whatif:"what-if",x_whatif_s:"Distances include your temporary posts and exclude stations marked unavailable.",
+  x_wx_intro:"Fire weather index for every community over the next three days, from the Open-Meteo forecast (Fosberg index; indicative bands). Combined with each community’s risk score, it shows where to pre-position crews.",
+  x_wx_none:"The fire-weather forecast loads on the published website.",x_ffwi:"Fire weather index",
+  wx_b:["Low","Moderate","High","Very high"],x_wx_max:(v,b,n)=>`Island peak: ${v} (${b}) near ${n}`,
+  x_prio:"Priority communities to pre-position near",x_prio_none:"No high-risk community reaches High fire weather on this day.",
+  x_prio_th:["Community","Risk","Index","Stage at"],x_show_map:"Show on map",x_dist_th:["District","Peak index","Level"],
+  m_wx:d=>`Fire weather, ${d}`,m_wx_s:"Daily peak of the Fosberg fire weather index at the nearest forecast point. Indicative bands.",
+  m_shake:(m,w)=>`Estimated shaking: M${m}, ${w}`,m_shake_s:"Estimated intensity (Modified Mercalli) from an intensity prediction equation (Allen et al. 2012). A rough guide to where to check first, not a measurement.",
+  mmi:["Not felt (I–II)","Weak (III)","Light (IV)","Moderate (V)","Strong (VI+)"],x_mmi:"Estimated intensity",
+  x_felt:(a,b)=>`Felt (IV+) by about ${a} people; moderate (V+) for ${b}`,x_notfelt:"Unlikely to be widely felt",x_show_shake:"Map shaking",x_plan:"Plan response",
+  x_copy:"Copy text",x_print:"Print",x_close:"Close",x_copied:"Copied",
+  x_sitrep_t:"Situation report (draft)",x_warn_t:"Public warning: draft text",
+  x_warn_note:"Draft only. This tool does not send anything. Authorised officials send warnings through CY-Alert and other official channels.",
+  x_chars:(n,p)=>`${n} characters · ${p} SMS part${p===1?"":"s"}`,
+  x_mode_inc:"Click the map where the fire is. Press Esc to cancel.",x_mode_post:"Click the map to add a temporary post; click a green post to remove it. Press Esc when done.",x_mode_rm:"Click a fire station to mark it unavailable (click again to restore). Press Esc when done.",
+  compass:["N","NE","E","SE","S","SW","W","NW"],
+  sr:{title:"SITUATION REPORT",demo:"Cyprus Resilience Picture · open-data demonstrator · not an official document",time:"Time",loc:"Location",type:"Type",wild:"Wildfire",wind:"Wind",fw:"Fire weather today",s1:"1. Communities at risk",s2:"2. Resources",s3:"3. Suggested reception towns",s4:"4. Public warning (draft)",s5:"5. Notes",tot:"Total",live:"source: live satellite hotspot",firstseen:"first detected",caveat:"Indicative zones from distance and wind only; straight-line distances; public data. Not an official warning. Emergency: 112."},
   live_t:"Live situation",live_fires:"Fire hotspots, last 48 hours",live_quakes:"Earthquakes, last 7 days",t_lf:"Live fire hotspots (●)",t_lq:"Live earthquakes, 7 days (◎)",
   lk_f:"Active fires (48 h)",lk_q:"Earthquakes (7 days)",lk_a:"Alerts",checked:"checked",ago:(n,u)=>`${n} ${u} ago`,u:{m:"min",h:"h",d:"d"},justnow:"just now",
   src_ok:"working",src_bad:"unavailable",src_e:"Earthquakes (EMSC)",src_f:"Fires (NASA FIRMS)",waiting:"Waiting for the first live update…",
@@ -330,6 +411,39 @@ const T = {
   c5t:(d,n)=>`Η επαρχία ${d} έχει τους περισσότερους κατοίκους σε κοινότητες υψηλού κινδύνου: ${n}`,c5s:"Κάτοικοι κοινοτήτων Υψηλού + Πολύ υψηλού κινδύνου, ανά επαρχία",c5tip:(p,n,s)=>`${p} άτομα σε ${n} κοινότητες · ${s}% της επαρχίας`,
   c6t:(n,p)=>`${n} σεισμοί ≥ 4 από το 2000· το ${p}% στη θάλασσα`,c6s:"Καταγεγραμμένοι σεισμοί γύρω από την Κύπρο, 2000–2026, ανά μέγεθος (ενεργοποιήστε το επίπεδο χάρτη για τη θέση τους)",ev:"γεγονότα",
   th:["#","Κοινότητα","Επαρχία","Πληθ.","Καμένα %","≥3","χλμ. σταθμ.","χλμ. ΤΑΕΠ","Βαθμ."],
+x_tools:"Εργαλεία σχεδιασμού",x_tools_s:"Επεξεργαστείτε ένα συμβάν, δοκιμάστε την κάλυψη των σταθμών και δείτε τον καιρό πυρκαγιάς. Ο χάρτης ενημερώνεται.",
+  x_tab_inc:"Συμβάν",x_tab_cov:"Κάλυψη",x_tab_wx:"Καιρός πυρκαγιάς",L_weather:"Καιρός πυρκαγιάς",
+  x_inc_intro:"Τοποθετήστε μια πυρκαγιά στον χάρτη ή ξεκινήστε από ζωντανή εστία. Βλέπετε ποιες κοινότητες απομακρύνονται πρώτες, πού μπορούν να πάνε οι κάτοικοι και έτοιμες αναφορές.",
+  x_place:"Τοποθέτηση στον χάρτη",x_move:"Μετακίνηση",x_clear:"Καθαρισμός",x_use_fire:"Από ζωντανή εστία…",x_use_sel:"Από την επιλεγμένη κοινότητα",
+  x_incident:"Συμβάν",x_inc_near:n=>`Πυρκαγιά στην περιοχή: ${n}`,
+  x_wind:(dir,ws,to,src)=>`Άνεμος ${src}: από ${dir}, ${ws} χλμ./ώρα, ωθεί τη φωτιά προς ${to}`,x_src_fc:"(πρόγνωση)",x_src_man:"(χειροκίνητα)",x_src_def:"(εκτίμηση, χωρίς πρόγνωση)",
+  x_set_wind:"Ορισμός ανέμου",x_from:"από",x_apply:"Εφαρμογή",x_auto:"Χρήση πρόγνωσης",
+  x_z1:"Άμεση απομάκρυνση",x_z1d:d=>`σε 3 χλμ., ή κατά τη φορά του ανέμου έως ${d} χλμ.`,x_z2:"Ετοιμότητα απομάκρυνσης",x_z2d:d=>`σε 6 χλμ., ή κατά τη φορά του ανέμου έως ${d} χλμ.`,
+  x_comm:n=>`${n} ${n===1?"κοινότητα":"κοινότητες"}`,kmh:"χλμ./ώρα",x_zs:["Άμεση","Ετοιμότητα"],x_zoom_in:"Εστίαση στο συμβάν",x_zoom_out:"Όλη η Κύπρος",x_wind_s:(dir,ws,to,src)=>`από ${dir}, ${ws} χλμ./ώρα, προς ${to} ${src}`,x_people:"άτομα",
+  x_th:["Κοινότητα","χλμ.","Κατεύθυνση","Άτομα","Ζώνη"],x_reception:"Προτεινόμενοι τόποι υποδοχής (αντίθετα από τον άνεμο, 8–40 χλμ.)",x_none_rec:"Δεν βρέθηκαν σε αυτή την απόσταση· επιλέξτε χειροκίνητα.",
+  x_stations:"Πλησιέστεροι σταθμοί",x_hospital:"Πλησιέστερο ΤΑΕΠ",x_sitrep:"Αναφορά κατάστασης",x_warn:"Κείμενο προειδοποίησης",
+  x_ind_note:"Ενδεικτικός κανόνας με βάση την απόσταση και τον άνεμο, όχι μοντέλο εξάπλωσης. Οι αποφάσεις ανήκουν στον επικεφαλής του συμβάντος.",
+  x_cov_intro:"Δοκιμάστε πώς αλλάζει η κάλυψη: προσθέστε προσωρινά ή εποχικά σημεία ή σημειώστε σταθμούς ως μη διαθέσιμους (π.χ. πλήρωμα αλλού). Ευθύγραμμη απόσταση.",
+  x_add_post:"Προσθήκη προσωρινών σημείων",x_rm_st:"Μη διαθέσιμοι σταθμοί",x_reset:"Επαναφορά",
+  x_cov_before:"Σήμερα",x_cov_after:"Με αλλαγές",x_cov_people:"άτομα σε 10+ χλμ. από πυροσβεστικό σταθμό",
+  x_newly:"Νέα κάλυψη εντός 10 χλμ.",x_lost:"Πλέον σε 10+ χλμ.",x_posts:"Προσωρινά σημεία",x_post:"Προσωρινό σημείο",x_post_rm:"Κάντε κλικ σε λειτουργία προσθήκης για αφαίρεση",x_unavail:"Μη διαθέσιμοι σταθμοί",
+  x_whatif:"σενάριο",x_whatif_s:"Οι αποστάσεις περιλαμβάνουν τα προσωρινά σημεία και εξαιρούν τους μη διαθέσιμους σταθμούς.",
+  x_wx_intro:"Δείκτης καιρού πυρκαγιάς για κάθε κοινότητα τις επόμενες τρεις ημέρες, από την πρόγνωση Open-Meteo (δείκτης Fosberg· ενδεικτικά επίπεδα). Σε συνδυασμό με τη βαθμολογία κινδύνου, δείχνει πού να προτοποθετηθούν δυνάμεις.",
+  x_wx_none:"Η πρόγνωση καιρού πυρκαγιάς φορτώνει στη δημοσιευμένη ιστοσελίδα.",x_ffwi:"Δείκτης καιρού πυρκαγιάς",
+  wx_b:["Χαμηλός","Μέτριος","Υψηλός","Πολύ υψηλός"],x_wx_max:(v,b,n)=>`Μέγιστο: ${v} (${b}), περιοχή ${n}`,
+  x_prio:"Κοινότητες προτεραιότητας για προτοποθέτηση",x_prio_none:"Καμία κοινότητα υψηλού κινδύνου δεν φτάνει σε υψηλό καιρό πυρκαγιάς αυτή την ημέρα.",
+  x_prio_th:["Κοινότητα","Κίνδυνος","Δείκτης","Βάση"],x_show_map:"Στον χάρτη",x_dist_th:["Επαρχία","Μέγιστος δείκτης","Επίπεδο"],
+  m_wx:d=>`Καιρός πυρκαγιάς, ${d}`,m_wx_s:"Ημερήσιο μέγιστο του δείκτη Fosberg στο πλησιέστερο σημείο πρόγνωσης. Ενδεικτικά επίπεδα.",
+  m_shake:(m,w)=>`Εκτιμώμενη δόνηση: ${m}, ${w}`,m_shake_s:"Εκτιμώμενη ένταση (κλίμακα Mercalli) από εξίσωση πρόβλεψης έντασης (Allen κ.ά. 2012). Οδηγός για το πού να γίνουν πρώτα έλεγχοι, όχι μέτρηση.",
+  mmi:["Ανεπαίσθητη (I–II)","Ασθενής (III)","Ελαφρά (IV)","Μέτρια (V)","Ισχυρή (VI+)"],x_mmi:"Εκτιμώμενη ένταση",
+  x_felt:(a,b)=>`Αισθητός (IV+) σε περίπου ${a} άτομα· μέτριος (V+) για ${b}`,x_notfelt:"Μάλλον όχι ευρέως αισθητός",x_show_shake:"Χάρτης δόνησης",x_plan:"Σχεδιασμός απόκρισης",
+  x_copy:"Αντιγραφή",x_print:"Εκτύπωση",x_close:"Κλείσιμο",x_copied:"Αντιγράφηκε",
+  x_sitrep_t:"Αναφορά κατάστασης (προσχέδιο)",x_warn_t:"Προειδοποίηση κοινού: προσχέδιο κειμένου",
+  x_warn_note:"Μόνο προσχέδιο. Το εργαλείο δεν αποστέλλει τίποτα. Οι εξουσιοδοτημένοι αξιωματούχοι αποστέλλουν προειδοποιήσεις μέσω CY-Alert και άλλων επίσημων διαύλων.",
+  x_chars:(n,p)=>`${n} χαρακτήρες · ${p} τμήματα SMS`,
+  x_mode_inc:"Κάντε κλικ στον χάρτη όπου είναι η φωτιά. Esc για ακύρωση.",x_mode_post:"Κλικ στον χάρτη για προσωρινό σημείο· κλικ σε πράσινο σημείο για αφαίρεση. Esc για τέλος.",x_mode_rm:"Κλικ σε σταθμό για να σημειωθεί μη διαθέσιμος (ξανά για επαναφορά). Esc για τέλος.",
+  compass:["Β","ΒΑ","Α","ΝΑ","Ν","ΝΔ","Δ","ΒΔ"],
+  sr:{title:"ΑΝΑΦΟΡΑ ΚΑΤΑΣΤΑΣΗΣ",demo:"Εικόνα Ανθεκτικότητας Κύπρου · επίδειξη με ανοικτά δεδομένα · όχι επίσημο έγγραφο",time:"Ώρα",loc:"Τοποθεσία",type:"Είδος",wild:"Πυρκαγιά",wind:"Άνεμος",fw:"Καιρός πυρκαγιάς σήμερα",s1:"1. Κοινότητες σε κίνδυνο",s2:"2. Δυνάμεις",s3:"3. Προτεινόμενοι τόποι υποδοχής",s4:"4. Προειδοποίηση κοινού (προσχέδιο)",s5:"5. Σημειώσεις",tot:"Σύνολο",live:"πηγή: ζωντανή δορυφορική εστία",firstseen:"πρώτος εντοπισμός",caveat:"Ενδεικτικές ζώνες μόνο από απόσταση και άνεμο· ευθύγραμμες αποστάσεις· δημόσια δεδομένα. Όχι επίσημη προειδοποίηση. Έκτακτη ανάγκη: 112."},
   live_t:"Τρέχουσα κατάσταση",live_fires:"Εστίες πυρκαγιάς, τελευταίες 48 ώρες",live_quakes:"Σεισμοί, τελευταίες 7 ημέρες",t_lf:"Ζωντανές εστίες πυρκαγιάς (●)",t_lq:"Ζωντανοί σεισμοί, 7 ημέρες (◎)",
   lk_f:"Ενεργές πυρκαγιές (48 ώρες)",lk_q:"Σεισμοί (7 ημέρες)",lk_a:"Ειδοποιήσεις",checked:"έλεγχος",ago:(n,u)=>`πριν ${n} ${u}`,u:{m:"λεπτά",h:"ώρες",d:"ημ."},justnow:"μόλις τώρα",
   src_ok:"λειτουργεί",src_bad:"μη διαθέσιμο",src_e:"Σεισμοί (EMSC)",src_f:"Πυρκαγιές (NASA FIRMS)",waiting:"Αναμονή για την πρώτη ενημέρωση…",
@@ -375,8 +489,8 @@ $("#fTo").innerHTML = YEARS.map(y=>`<option>${y}</option>`).join(""); $("#fTo").
 fD.onchange = ()=>{ S.district=fD.value; if(S.district!=="All"&&S.district!=="Keryneia") sD.value=S.district; render(); };
 $("#fFrom").onchange = ()=>{ S.from=+$("#fFrom").value; if(S.from>S.to){S.to=S.from;$("#fTo").value=S.to;} render(); };
 $("#fTo").onchange = ()=>{ S.to=+$("#fTo").value; if(S.to<S.from){S.from=S.to;$("#fFrom").value=S.from;} render(); };
-document.querySelectorAll("#fLayer button").forEach(b=>b.onclick=()=>{ document.querySelectorAll("#fLayer button").forEach(x=>x.setAttribute("aria-pressed",x===b)); S.layer=b.dataset.v; render(); });
-$("#reset").onclick = ()=>{ S.district="All";S.from=2016;S.to=2026;S.layer="risk";S.sel=null; fD.value="All";$("#fFrom").value=2016;$("#fTo").value=2026; document.querySelectorAll("#fLayer button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.v==="risk")); render(); };
+document.querySelectorAll("#fLayer button").forEach(b=>b.onclick=()=>{ document.querySelectorAll("#fLayer button").forEach(x=>x.setAttribute("aria-pressed",x===b)); S.layer=b.dataset.v; S.quake=null; render(); });
+$("#reset").onclick = ()=>{ S.zoom=false; S.inc=null; S.incWind=null; S.posts=[]; S.removed=new Set(); WHATIF=null; S.quake=null; if(S.mode) setMode(S.mode); S.district="All";S.from=2016;S.to=2026;S.layer="risk";S.sel=null; fD.value="All";$("#fFrom").value=2016;$("#fTo").value=2026; document.querySelectorAll("#fLayer button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.v==="risk")); render(); };
 sD.onchange = sH.onchange = renderScenario;
 $("#tStations").onchange = $("#tQuakes").onchange = $("#tHosp").onchange = $("#tLiveF").onchange = $("#tLiveQ").onchange = drawMap;
 document.querySelectorAll(".lang button").forEach(b=>b.onclick=()=>{ L=b.dataset.l; document.body.classList.toggle("el",L==="el"); document.documentElement.lang=L;
@@ -411,8 +525,15 @@ function renderKPIs(burn){
 // map
 const LON0=32.2, LON1=34.65, LAT0=34.52, LAT1=35.72, KX=Math.cos(35.1*Math.PI/180), W=900;
 const SC=W/((LON1-LON0)*KX), H=Math.round((LAT1-LAT0)*SC);
-const px=(lon,lat)=>[+((lon-LON0)*KX*SC).toFixed(1),+((LAT1-lat)*SC).toFixed(1)];
-const PATHS = Object.fromEntries(Object.keys(D.shapes).map(k=>[k,D.shapes[k].map(r=>"M"+r.map(p=>px(p[0],p[1]).join(",")).join("L")+"Z").join("")]));
+const V={lon0:LON0,lat1:LAT1,sc:SC,key:"full"};
+const px=(lon,lat)=>[+((lon-V.lon0)*KX*V.sc).toFixed(1),+((V.lat1-lat)*V.sc).toFixed(1)];
+const PATH_CACHE={};
+function computePaths(){ if(!PATH_CACHE[V.key]) PATH_CACHE[V.key]=Object.fromEntries(Object.keys(D.shapes).map(k=>[k,D.shapes[k].map(r=>"M"+r.map(p=>px(p[0],p[1]).join(",")).join("L")+"Z").join("")])); return PATH_CACHE[V.key]; }
+let PATHS = computePaths();
+function applyView(){ const z=(S.zoom&&S.inc)?3.4:1;
+  if(z===1){ V.lon0=LON0; V.lat1=LAT1; V.sc=SC; V.key="full"; }
+  else { V.sc=SC*z; V.lon0=S.inc.lon-(W/2)/(KX*V.sc); V.lat1=S.inc.lat+(H/2)/V.sc; V.key=`z${S.inc.lat.toFixed(4)},${S.inc.lon.toFixed(4)}`; }
+  PATHS=computePaths(); const zb=$("#zoomBtn"); if(zb){ zb.hidden=!S.inc; zb.textContent=S.zoom?t("x_zoom_out"):t("x_zoom_in"); } }
 const svg=$("#map"); svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
 const bandLbl = b => T[L].bands[b];
 
@@ -431,14 +552,26 @@ function layerSpec(burn){
     val:c=>c.eq_m3_30km, col:v=>v<=eqBreaks[0]?r[0]:v<=eqBreaks[1]?r[1]:v<=eqBreaks[2]?r[2]:r[3],
     legend:[[`≤ ${eqBreaks[0]}`,r[0]],[`${eqBreaks[0]+1}–${eqBreaks[1]}`,r[1]],[`${eqBreaks[1]+1}–${eqBreaks[2]}`,r[2]],[`> ${eqBreaks[2]}`,r[3]]],
     tip:c=>T[L].tipEq(c.eq_m3_30km, c.eq_max_mag_30km??"–")};
-  return {m:t("m_resp"),
-    val:c=>scored(c)?c.km_to_station:null, col:v=>v==null?css("--none"):v<5?r[0]:v<8?r[1]:v<10?r[2]:r[3],
+  if(S.layer==="weather"){ const W=LIVE&&LIVE.weather; const day=wxDays()[S.wday];
+    return {m:[T[L].m_wx(day?fmtDay(day):"–"), W?t("m_wx_s"):t("x_wx_none")],
+    val:c=>wxFor(c,S.wday), col:v=>v==null?css("--none"):v<20?r[0]:v<35?r[1]:v<50?r[2]:r[3],
+    legend:[[`${t("wx_b")[0]} < 20`,r[0]],[`${t("wx_b")[1]} 20–35`,r[1]],[`${t("wx_b")[2]} 35–50`,r[2]],[`${t("wx_b")[3]} ≥ 50`,r[3]]],
+    tip:c=>{const v=wxFor(c,S.wday); return [v==null?t("x_wx_none"):`${t("x_ffwi")}: ${fmt1(v)} (${wxBand(v)})`, scored(c)?`${bandLbl(c.risk_band)} · ${t("pop")} ${fmt(c.population)}`:t("nodata")];}}; }
+  if(S.layer==="shaking"&&S.quake){ const q=S.quake;
+    return {m:[T[L].m_shake(fmt1(q.mag), quakeWhere(q)), t("m_shake_s")],
+    val:c=>mmiAt(q,c), col:v=>v<3?css("--none"):v<4?r[0]:v<5?r[1]:v<6?r[2]:r[3],
+    legend:[[t("mmi")[0],css("--none")],[t("mmi")[1],r[0]],[t("mmi")[2],r[1]],[t("mmi")[3],r[2]],[t("mmi")[4],r[3]]],
+    tip:c=>{const v=mmiAt(q,c); return [`${t("x_mmi")} ${roman(v)} (${fmt1(v)})`, scored(c)?`${t("pop")}: ${fmt(c.population)}`:t("nodata")];}}; }
+  const WI=whatIfActive();
+  return {m:WI?[t("m_resp")[0]+" · "+t("x_whatif"), t("x_whatif_s")]:t("m_resp"),
+    val:c=>scored(c)?kmSt(c):null, col:v=>v==null?css("--none"):v<5?r[0]:v<8?r[1]:v<10?r[2]:r[3],
     legend:[[`< 5 ${t("km")}`,r[0]],[`5–8 ${t("km")}`,r[1]],[`8–10 ${t("km")}`,r[2]],[`≥ 10 ${t("km")}`,r[3]],[t("notscored"),css("--none")]],
-    tip:c=>[T[L].tipKm(fmt1(c.km_to_station),sn(nearest(c,D.stations))), scored(c)?`${t("pop")}: ${fmt(c.population)}`:t("nodata")]};
+    tip:c=>[T[L].tipKm(fmt1(kmSt(c)),sn(nearest(c,activeStations()))), scored(c)?`${t("pop")}: ${fmt(c.population)}`:t("nodata")]};
 }
 
 let SPEC=null;
 function drawMap(){
+  applyView();
   SPEC=layerSpec(burnByCode());
   $("#mapTitle").textContent=SPEC.m[0]; $("#mapSub").textContent=SPEC.m[1];
   let h="";
@@ -446,7 +579,9 @@ function drawMap(){
   if(S.sel) h+=`<path d="${PATHS[S.sel]}" fill="none" stroke="#fff" stroke-width="1.8" pointer-events="none"/>`;
   if($("#tQuakes").checked) for(const q of D.quakes.filter(q=>q.m>=4)){ const [x,y]=px(q.lon,q.lat);
     h+=`<circle cx="${x}" cy="${y}" r="${((q.m-3)*3.2).toFixed(1)}" fill="none" stroke="${css("--quake")}" stroke-width="1.2" opacity=".85" data-q="${q.y}|${q.m}|${q.d??""}"/>`; }
+  h+=overlayZones();
   if($("#tStations").checked) D.stations.forEach((s,i)=>{ const [x,y]=px(s.lon,s.lat);
+    if(S.removed.has(i)){ h+=`<g opacity=".55"><rect x="${x-5}" y="${y-5}" width="10" height="10" fill="#0b0f14" stroke="#ff8a6a" stroke-width="1.4" stroke-dasharray="2 2" data-s="${i}"/><path d="M${x-4},${y-4}L${x+4},${y+4}M${x+4},${y-4}L${x-4},${y+4}" stroke="#ff8a6a" stroke-width="1.6" pointer-events="none"/></g>`; return; }
     h+= s.type==="Rural" ? `<path d="M${x},${y-5.5}L${x+5.5},${y}L${x},${y+5.5}L${x-5.5},${y}Z" fill="#0b0f14" stroke="${css("--station")}" stroke-width="1.4" data-s="${i}"/>`
       : `<rect x="${x-4.5}" y="${y-4.5}" width="9" height="9" fill="#0b0f14" stroke="${css("--station")}" stroke-width="1.6" data-s="${i}"/>`; });
   if($("#tHosp").checked) D.hospitals.forEach((s,i)=>{ const [x,y]=px(s.lon,s.lat)
@@ -458,6 +593,8 @@ function drawMap(){
     LIVE.fires.forEach((f,i)=>{ if(f.alert){ const [x,y]=px(f.lon,f.lat); h+=`<circle class="pulse" cx="${x}" cy="${y}" r="6" fill="none" stroke="#ff5a36" stroke-width="2" pointer-events="none"/>`; } });
     LIVE.fires.forEach((f,i)=>{ const [x,y]=px(f.lon,f.lat); const col=f.industrial?"#9aa5b1":(f.confidence==="low"?"#c98a6e":"#ff5a36");
       h+=`<circle cx="${x}" cy="${y}" r="5.5" fill="${col}" stroke="#0b0f14" stroke-width="1.5" data-lf="${i}"/>`; }); }
+  S.posts.forEach((p,i)=>{ const [x,y]=px(p.lon,p.lat); h+=`<circle cx="${x}" cy="${y}" r="7" fill="#7fd18b" stroke="#0b0f14" stroke-width="1.5" data-post="${i}"/><path d="M${x},${y-4}V${y+4}M${x-4},${y}H${x+4}" stroke="#0b0f14" stroke-width="2" pointer-events="none"/>`; });
+  if(S.inc){ const [x,y]=px(S.inc.lon,S.inc.lat); h+=`<path d="M${x},${y-11}L${x+4},${y-3}L${x+11},${y-3}L${x+5},${y+2}L${x+8},${y+10}L${x},${y+5}L${x-8},${y+10}L${x-5},${y+2}L${x-11},${y-3}L${x-4},${y-3}Z" fill="#ff5a36" stroke="#fff" stroke-width="1.4" data-inc="1"/>`; }
   svg.innerHTML=h;
   $("#legend").innerHTML=SPEC.legend.map(([l,c])=>`<span><i class="sw" style="background:${c}"></i>${l}</span>`).join("");
 }
@@ -467,10 +604,18 @@ svg.addEventListener("mousemove",e=>{ const d=e.target.dataset;
   else if(d.h){ const s=D.hospitals[+d.h]; showTip(e,sn(s),[t("ho"),dn(s.district)]); }
   else if(d.lf){ const f=LIVE.fires[+d.lf]; showTip(e,`${t("liveTip")} · ${L==="el"?f.community_el:f.community}`,[ago(f.last_seen), T[L].px(f.pixels)+(f.industrial?` · ${t("ind")}`:""), T[L].within(fmt(f.pop_within),f.radius_km), `${t("stn")}: ${L==="el"?f.station_el:f.station} (${fmt1(f.station_km)} ${t("km")})`]); }
   else if(d.lq){ const q=LIVE.quakes[+d.lq]; showTip(e,`${t("liveQ")} M${fmt1(q.mag)}`,[ago(q.time), quakeWhere(q), T[L].within(fmt(q.pop_within),30), q.depth_km!=null?`${t("depth")} ${fmt1(q.depth_km)} ${t("km")}`:""]); }
+  else if(d.post){ showTip(e,t("x_post"),[nearestComm(S.posts[+d.post]).name, t("x_post_rm")]); }
+  else if(d.inc){ showTip(e,t("x_incident"),[nearestCommLbl(S.inc)]); }
   else if(d.q){ const [y,m,dp]=d.q.split("|"); showTip(e,`${t("quake")} M${m}`,[`${t("year")} ${y}`, dp?`${t("depth")} ${dp} ${t("km")}`:""]); }
   else hideTip(); });
 svg.addEventListener("mouseleave",hideTip);
-svg.addEventListener("click",e=>{ if(e.target.dataset.c){ S.sel=e.target.dataset.c; drawMap(); renderDetail(); } });
+function svgLonLat(e){ const pt=svg.createSVGPoint(); pt.x=e.clientX; pt.y=e.clientY; const p=pt.matrixTransform(svg.getScreenCTM().inverse());
+  return {lon:p.x/(KX*V.sc)+V.lon0, lat:V.lat1-p.y/V.sc}; }
+svg.addEventListener("click",e=>{ const d=e.target.dataset;
+  if(S.mode==="incident"){ const ll=svgLonLat(e); S.inc={lat:ll.lat,lon:ll.lon,src:"map"}; S.incWind=null; S.zoom=true; setMode(null); S.tab="inc"; renderTools(); drawMap(); return; }
+  if(S.mode==="post"){ if(d.post!=null){ S.posts.splice(+d.post,1); } else { const ll=svgLonLat(e); S.posts.push({lat:ll.lat,lon:ll.lon,type:"Temporary"}); } WHATIF=null; renderTools(); drawMap(); return; }
+  if(S.mode==="remove"){ if(d.s!=null){ const i=+d.s; S.removed.has(i)?S.removed.delete(i):S.removed.add(i); WHATIF=null; renderTools(); drawMap(); } return; }
+  if(d.c){ S.sel=d.c; drawMap(); renderDetail(); } });
 
 // detail
 function renderDetail(){
@@ -588,6 +733,201 @@ function renderCharts(){
   $("#tbl").innerHTML=`<table class="t"><tr>${th.map((x,i)=>`<th${i>=3?' class="num"':''}>${x}</th>`).join("")}</tr>${t25.map(c=>`<tr><td>${c.rank}</td><td>${cn(c)}</td><td>${dn(c.district)}</td><td class="num">${fmt(c.population)}</td><td class="num">${fmt1(c.burnt_share_pct)}</td><td class="num">${c.eq_m3_30km}</td><td class="num">${fmt1(c.km_to_station)}</td><td class="num">${fmt1(c.km_to_hospital)}</td><td class="num">${fmt1(c.risk_score)}</td></tr>`).join("")}</table>`;
 }
 
+// ---------- planning tools ----------
+Object.assign(S,{mode:null, inc:null, incWind:null, posts:[], removed:new Set(), tab:"inc", wday:0, quake:null});
+const WARN={
+  en:(tm,n,z1,rec,z2)=>`CIVIL PROTECTION WARNING (${tm}). Wildfire in the area of ${n}. ${z1?`Communities of ${z1}: leave now. `:""}${rec?`Go towards: ${rec}. `:""}${z2?`Communities of ${z2}: prepare to leave. `:""}Follow Police and Civil Defence instructions. Emergency: 112.`,
+  el:(tm,n,z1,rec,z2)=>`ΠΡΟΕΙΔΟΠΟΙΗΣΗ ΠΟΛΙΤΙΚΗΣ ΠΡΟΣΤΑΣΙΑΣ (${tm}). Πυρκαγιά στην περιοχή: ${n}. ${z1?`Κοινότητες ${z1}: απομακρυνθείτε τώρα. `:""}${rec?`Κατεύθυνση: ${rec}. `:""}${z2?`Κοινότητες ${z2}: ετοιμαστείτε για απομάκρυνση. `:""}Ακολουθήστε τις οδηγίες της Αστυνομίας και της Πολιτικής Άμυνας. Έκτακτη ανάγκη: 112.`};
+const RAD=Math.PI/180;
+function hav(a,b){ const p1=a.lat*RAD,p2=b.lat*RAD,dp=p2-p1,dl=(b.lon-a.lon)*RAD; const x=Math.sin(dp/2)**2+Math.cos(p1)*Math.cos(p2)*Math.sin(dl/2)**2; return 12742*Math.asin(Math.sqrt(x)); }
+function bearing(a,b){ const p1=a.lat*RAD,p2=b.lat*RAD,dl=(b.lon-a.lon)*RAD; const y=Math.sin(dl)*Math.cos(p2), x=Math.cos(p1)*Math.sin(p2)-Math.sin(p1)*Math.cos(p2)*Math.cos(dl); return (Math.atan2(y,x)/RAD+360)%360; }
+const angDiff=(a,b)=>Math.abs(((a-b+540)%360)-180);
+const compass=d=>t("compass")[Math.round(((d%360)+360)%360/45)%8];
+function nearestComm(p){ let best=null,bd=1e9; for(const c of C){ const d=hav(p,c); if(d<bd){bd=d;best=c;} } return {c:best,km:bd,name:cn(best)}; }
+const nearestCommLbl=p=>{ const n=nearestComm(p); return `${n.name} (${fmt1(n.km)} ${t("km")})`; };
+const nowLocal=()=>new Date().toLocaleString(L==="el"?"el-GR":"en-GB",{timeZone:"Asia/Nicosia",dateStyle:"medium",timeStyle:"short"});
+const hhmm=()=>new Date().toLocaleTimeString("en-GB",{timeZone:"Asia/Nicosia",hour:"2-digit",minute:"2-digit"});
+
+// coverage what-if
+let WHATIF=null;
+const whatIfActive=()=>S.posts.length>0||S.removed.size>0;
+function activeStations(){ return D.stations.filter((s,i)=>!S.removed.has(i)).concat(S.posts.map(p=>({lat:p.lat,lon:p.lon,name_en:"Temporary post",name_el:"Προσωρινό σημείο",type:"Temporary",district:nearestComm(p).c.district}))); }
+function computeWhatIf(){ const all=D.stations, act=activeStations(), base={}, what={};
+  for(const c of C){ if(!scored(c)) continue; let b=1e9,w=1e9; for(const s of all) b=Math.min(b,hav(c,s)); for(const s of act) w=Math.min(w,hav(c,s)); base[c.code]=Math.round(b*10)/10; what[c.code]=Math.round(w*10)/10; }
+  WHATIF={base,what}; return WHATIF; }
+function kmSt(c){ if(!whatIfActive()) return c.km_to_station; if(!WHATIF) computeWhatIf(); return WHATIF.what[c.code]??c.km_to_station; }
+
+// fire weather
+const wxDays=()=>{ const W=LIVE&&LIVE.weather; return (W&&W.points&&W.points.length)?W.points[0].days.map(d=>d.date):[]; };
+const fmtDay=d=>new Date(d+"T12:00:00").toLocaleDateString(L==="el"?"el-GR":"en-GB",{weekday:"short",day:"numeric",month:"short"});
+let WXI=null;
+function wxIdx(c){ const W=LIVE.weather; if(!WXI||WXI.n!==W.points.length){ WXI={n:W.points.length,m:{}}; }
+  if(WXI.m[c.code]==null){ let bi=0,bd=1e9; W.points.forEach((p,i)=>{ const d=hav(c,p); if(d<bd){bd=d;bi=i;} }); WXI.m[c.code]=bi; } return WXI.m[c.code]; }
+function wxFor(c,di){ const W=LIVE&&LIVE.weather; if(!W||!W.points.length) return null; const d=W.points[wxIdx(c)].days[di]; return d?d.ffwi:null; }
+const wxBand=v=>v==null?"–":t("wx_b")[v<20?0:v<35?1:v<50?2:3];
+function windAt(p){ const W=LIVE&&LIVE.weather; if(!W||!W.points.length||!W.times.length) return null;
+  const key=new Date().toLocaleString("sv-SE",{timeZone:"Asia/Nicosia"}).slice(0,13).replace(" ","T")+":00";
+  let ti=W.times.indexOf(key); if(ti<0) ti=key<W.times[0]?0:-1; if(ti<0) return null;
+  let bp=null,bd=1e9; for(const q of W.points){ const d=hav(p,q); if(d<bd){bd=d;bp=q;} }
+  const ws=bp.ws[ti], wd=bp.wd[ti]; return (ws==null||wd==null)?null:{ws:Math.round(ws),wd:Math.round(wd),src:"fc"}; }
+
+// earthquake shaking (Allen, Wald & Worden 2012, hypocentral IPE)
+function mmiAt(q,c){ const epi=hav(q,c), dep=(q.depth_km!=null?q.depth_km:10), R=Math.sqrt(epi*epi+dep*dep), Rm=-0.209+2.042*Math.exp(q.mag-5);
+  let I=2.085+1.428*q.mag-1.402*Math.log(Math.sqrt(R*R+Rm*Rm)); if(R>50) I+=0.078*Math.log(R/50); return Math.max(1,I); }
+const roman=v=>["I","II","III","IV","V","VI","VII","VIII","IX","X"][Math.min(9,Math.max(0,Math.round(v)-1))];
+function feltCounts(q){ let f=0,m=0; for(const c of C){ if(!scored(c)) continue; const I=mmiAt(q,c); if(I>=3.5) f+=c.population; if(I>=4.5) m+=c.population; } return {f,m}; }
+
+// incident analysis
+function incidentAnalysis(){ if(!S.inc) return null;
+  const w=S.incWind||windAt(S.inc)||{wd:315,ws:20,src:"def"}, down=(w.wd+180)%360, Dd=Math.round((3+w.ws/4)*10)/10;
+  const rows=[]; for(const c of C){ if(!scored(c)) continue; const d=hav(S.inc,c), b=bearing(S.inc,c), dw=w.ws>=5&&angDiff(b,down)<=30;
+    const z=(d<=3||(dw&&d<=Dd))?1:((d<=6||(dw&&d<=2*Dd))?2:0); if(z) rows.push({c,d,b,z}); }
+  rows.sort((a,b)=>a.z-b.z||a.d-b.d);
+  const inZ=new Set(rows.map(r=>r.c.code));
+  const reception=C.filter(c=>scored(c)&&c.population>=3000&&!inZ.has(c.code)).map(c=>({c,d:hav(S.inc,c),b:bearing(S.inc,c)}))
+    .filter(r=>r.d>=8&&r.d<=40&&angDiff(r.b,down)>75).sort((a,b)=>a.d-b.d).slice(0,3);
+  const stations=activeStations().map(s=>({s,d:hav(S.inc,s)})).sort((a,b)=>a.d-b.d).slice(0,3);
+  const hosp=HOSP.map(h=>({h,d:hav(S.inc,h)})).sort((a,b)=>a.d-b.d)[0];
+  const z1=rows.filter(r=>r.z===1), z2=rows.filter(r=>r.z===2);
+  return {w,down,Dd,rows,z1,z2,pop1:sumPop(z1.map(r=>r.c)),pop2:sumPop(z2.map(r=>r.c)),reception,stations,hosp,near:nearestComm(S.inc)}; }
+
+function overlayZones(){ if(!S.inc) return ""; const A=incidentAnalysis(), [cx,cy]=px(S.inc.lon,S.inc.lat).map(Number), k=V.sc/111;
+  const wedge=(R)=>{ let d=`M${cx},${cy}`; for(let a=A.down-30;a<=A.down+30.01;a+=5){ d+=`L${(cx+Math.sin(a*RAD)*R*k).toFixed(1)},${(cy-Math.cos(a*RAD)*R*k).toFixed(1)}`; } return d+"Z"; };
+  let h=`<g pointer-events="none">`;
+  if(A.w.ws>=5) h+=`<path d="${wedge(2*A.Dd)}" fill="rgba(236,138,60,.14)" stroke="#ec8a3c" stroke-width="1.2" stroke-dasharray="4 3"/>`;
+  h+=`<circle cx="${cx}" cy="${cy}" r="${(6*k).toFixed(1)}" fill="rgba(236,138,60,.14)" stroke="#ec8a3c" stroke-width="1.2" stroke-dasharray="4 3"/>`;
+  if(A.w.ws>=5) h+=`<path d="${wedge(A.Dd)}" fill="rgba(255,90,54,.22)" stroke="#ff5a36" stroke-width="1.4"/>`;
+  h+=`<circle cx="${cx}" cy="${cy}" r="${(3*k).toFixed(1)}" fill="rgba(255,90,54,.22)" stroke="#ff5a36" stroke-width="1.4"/>`;
+  for(const r of A.z1) h+=`<path d="${PATHS[r.c.code]}" fill="none" stroke="#ff5a36" stroke-width="1.6"/>`;
+  return h+`</g>`; }
+
+function setMode(m){ S.mode=(S.mode===m)?null:m; svg.classList.toggle("cross",!!S.mode);
+  const b=$("#mapMode"); b.classList.toggle("show",!!S.mode); b.textContent=S.mode==="incident"?t("x_mode_inc"):S.mode==="post"?t("x_mode_post"):S.mode==="remove"?t("x_mode_rm"):"";
+  renderTools(); }
+document.addEventListener("keydown",e=>{ if(e.key==="Escape"){ if(!$("#modal").hidden) closeModal(); else if(S.mode) setMode(S.mode); } });
+
+function renderTools(){
+  document.querySelectorAll("#tools [data-tab]").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===S.tab));
+  const B=$("#toolBody"); let h="";
+  if(S.tab==="inc"){
+    const fires=(LIVE&&LIVE.fires||[]).filter(f=>!f.industrial);
+    const starts=`<div class="row"><button class="btn${S.mode==="incident"?" on":""}" data-act="place">${S.inc?t("x_move"):t("x_place")}</button>
+      ${fires.length?`<select data-act="usefire" aria-label="${t("x_use_fire")}"><option value="">${t("x_use_fire")}</option>${fires.map((f,i)=>`<option value="${i}">${L==="el"?f.community_el:f.community} · ${ago(f.last_seen)}</option>`).join("")}</select>`:""}
+      ${S.sel?`<button class="btn" data-act="usesel">${t("x_use_sel")}</button>`:""}
+      ${S.inc?`<button class="btn" data-act="clearinc">${t("x_clear")}</button>`:""}</div>`;
+    if(!S.inc){ h=`<div class="body muted" style="font-size:12.5px">${t("x_inc_intro")}</div>${starts}`; }
+    else { const A=incidentAnalysis(), w=A.w, src=t(w.src==="fc"?"x_src_fc":w.src==="man"?"x_src_man":"x_src_def");
+      h=`<div class="a" style="font-weight:600">${T[L].x_inc_near(A.near.name)}</div>${starts}
+        <div class="b" style="font-size:12.5px;color:var(--ink-2)">${T[L].x_wind(compass(w.wd),w.ws,compass(A.down),src)}</div>
+        <div class="row"><span class="muted" style="font-size:12px">${t("x_set_wind")}: ${t("x_from")}</span>
+          <select data-act="wd" style="min-width:0">${t("compass").map((c,i)=>`<option value="${i*45}"${Math.round(w.wd/45)%8===i?" selected":""}>${c}</option>`).join("")}</select>
+          <input class="num" type="number" min="0" max="120" value="${w.ws}" data-act="ws" aria-label="km/h"> <span class="muted" style="font-size:12px">${t("kmh")}</span>
+          <button class="btn" data-act="applywind">${t("x_apply")}</button>${S.incWind?`<button class="btn" data-act="autowind">${t("x_auto")}</button>`:""}</div>
+        <div class="zone"><div class="zt">${t("x_z1")}: ${fmt(A.pop1)} ${t("x_people")} · ${T[L].x_comm(A.z1.length)}</div><div class="zb">${T[L].x_z1d(fmt1(A.Dd))}</div></div>
+        <div class="zone z2"><div class="zt">${t("x_z2")}: ${fmt(A.pop2)} ${t("x_people")} · ${T[L].x_comm(A.z2.length)}</div><div class="zb">${T[L].x_z2d(fmt1(2*A.Dd))}</div></div>
+        ${A.rows.length?`<table class="mini"><tr>${t("x_th").map((x,i)=>`<th${i===1||i===3?' class="num"':""}>${x}</th>`).join("")}</tr>${A.rows.slice(0,10).map(r=>`<tr><td>${cn(r.c)}</td><td class="num">${fmt1(r.d)}</td><td>${compass(r.b)}</td><td class="num">${fmt(r.c.population)}</td><td><span style="color:${r.z===1?"#ff8a6a":"#ffc27a"}">${t("x_zs")[r.z-1]}</span></td></tr>`).join("")}</table>`:""}
+        <div style="margin-top:8px;font-size:12.5px"><b>${t("x_reception")}</b><br>${A.reception.length?A.reception.map(r=>`${cn(r.c)} (${fmt1(r.d)} ${t("km")}, ${compass(r.b)})`).join(" · "):t("x_none_rec")}</div>
+        <div style="margin-top:6px;font-size:12.5px"><b>${t("x_stations")}</b>: ${A.stations.map(x=>`${sn(x.s)} ${fmt1(x.d)} ${t("km")}`).join(" · ")}<br><b>${t("x_hospital")}</b>: ${sn(A.hosp.h)} ${fmt1(A.hosp.d)} ${t("km")}</div>
+        <div class="row" style="margin-top:10px"><button class="btn pri" data-act="sitrep">${t("x_sitrep")}</button><button class="btn" data-act="warn">${t("x_warn")}</button></div>
+        <div class="tool-note">${t("x_ind_note")}</div>`; }
+  } else if(S.tab==="cov"){
+    const wi=whatIfActive(); if(wi&&!WHATIF) computeWhatIf();
+    const cs=C.filter(scored); const base=c=>wi?WHATIF.base[c.code]:c.km_to_station; const before=sumPop(cs.filter(c=>base(c)>=10));
+    const after=wi?sumPop(cs.filter(c=>WHATIF.what[c.code]>=10)):before, dlt=after-before;
+    const gained=wi?cs.filter(c=>base(c)>=10&&WHATIF.what[c.code]<10).sort((a,b)=>b.population-a.population):[];
+    const lost=wi?cs.filter(c=>base(c)<10&&WHATIF.what[c.code]>=10).sort((a,b)=>b.population-a.population):[];
+    h=`<div class="body muted" style="font-size:12.5px">${t("x_cov_intro")}</div>
+      <div class="row"><button class="btn${S.mode==="post"?" on":""}" data-act="modepost">${t("x_add_post")}</button><button class="btn${S.mode==="remove"?" on":""}" data-act="moderm">${t("x_rm_st")}</button>${wi?`<button class="btn" data-act="resetcov">${t("x_reset")}</button>`:""}</div>
+      <div class="row" style="gap:18px;margin-top:8px"><div><div class="muted" style="font-size:11px;text-transform:uppercase;letter-spacing:.06em">${t("x_cov_before")}</div><div class="big2">${fmt(before)}</div></div>
+      <div><div class="muted" style="font-size:11px;text-transform:uppercase;letter-spacing:.06em">${t("x_cov_after")}</div><div class="big2">${fmt(after)} ${wi&&dlt!==0?`<span class="delta${dlt>0?" neg":""}" style="font-size:14px">${dlt>0?"+":"−"}${fmt(Math.abs(dlt))}</span>`:""}</div></div></div>
+      <div class="muted" style="font-size:12px">${t("x_cov_people")}</div>
+      ${gained.length?`<div style="margin-top:8px;font-size:12.5px"><b>${t("x_newly")}</b>: ${gained.slice(0,6).map(c=>`${cn(c)} (${fmt(c.population)})`).join(", ")}${gained.length>6?` +${gained.length-6}`:""}</div>`:""}
+      ${lost.length?`<div style="margin-top:6px;font-size:12.5px"><b style="color:#ff8a6a">${t("x_lost")}</b>: ${lost.slice(0,6).map(c=>`${cn(c)} (${fmt(c.population)})`).join(", ")}${lost.length>6?` +${lost.length-6}`:""}</div>`:""}
+      ${S.posts.length?`<div style="margin-top:6px;font-size:12.5px"><b>${t("x_posts")}</b>: ${S.posts.map(p=>nearestComm(p).name).join(", ")}</div>`:""}
+      ${S.removed.size?`<div style="margin-top:6px;font-size:12.5px"><b>${t("x_unavail")}</b>: ${[...S.removed].map(i=>sn(D.stations[i])).join(", ")}</div>`:""}`;
+  } else {
+    const days=wxDays();
+    if(!days.length){ h=`<div class="body muted" style="font-size:12.5px">${t("x_wx_intro")}</div><div class="empty">${t("x_wx_none")}</div>`; }
+    else { if(S.wday>=days.length) S.wday=0;
+      const cs=C.filter(scored); let top=null; for(const c of cs){ const v=wxFor(c,S.wday); if(v!=null&&(!top||v>top.v)) top={c,v}; }
+      const dist=DIST.filter(d=>d!=="Keryneia").map(d=>{ const vs=cs.filter(c=>c.district===d).map(c=>wxFor(c,S.wday)).filter(v=>v!=null); return {d,v:vs.length?Math.max(...vs):null}; });
+      const prio=cs.filter(c=>(c.risk_band==="High"||c.risk_band==="Very high")&&(wxFor(c,S.wday)||0)>=35).map(c=>({c,v:wxFor(c,S.wday)})).sort((a,b)=>b.c.risk_score*b.v-a.c.risk_score*a.v).slice(0,8);
+      const rural=D.stations.filter(s=>s.type==="Rural");
+      h=`<div class="body muted" style="font-size:12.5px">${t("x_wx_intro")}</div>
+        <div class="row">${days.map((d,i)=>`<button class="btn${i===S.wday?" on":""}" data-act="wday" data-i="${i}">${fmtDay(d)}</button>`).join("")}<button class="btn" data-act="wxmap">${t("x_show_map")}</button></div>
+        ${top?`<div style="font-size:12.5px;margin:4px 0"><b>${T[L].x_wx_max(fmt1(top.v),wxBand(top.v),cn(top.c))}</b></div>`:""}
+        <table class="mini"><tr>${t("x_dist_th").map((x,i)=>`<th${i===1?' class="num"':""}>${x}</th>`).join("")}</tr>${dist.map(x=>`<tr><td>${dn(x.d)}</td><td class="num">${x.v!=null?fmt1(x.v):"–"}</td><td>${wxBand(x.v)}</td></tr>`).join("")}</table>
+        <div style="margin-top:10px;font-size:12.5px"><b>${t("x_prio")}</b></div>
+        ${prio.length?`<table class="mini"><tr>${t("x_prio_th").map((x,i)=>`<th${i===1||i===2?' class="num"':""}>${x}</th>`).join("")}</tr>${prio.map(p=>{ const st=(rural.length?rural:D.stations).map(s=>({s,d:hav(p.c,s)})).sort((a,b)=>a.d-b.d)[0];
+          return `<tr><td>${cn(p.c)}</td><td class="num">${fmt1(p.c.risk_score)}</td><td class="num">${fmt1(p.v)}</td><td>${sn(st.s).replace(/ Fire Station \(rural\)| Fire Station/,"").replace("Πυροσβεστικός Σταθμός ","")} ${fmt1(st.d)} ${t("km")}</td></tr>`; }).join("")}</table>`:`<div class="empty">${t("x_prio_none")}</div>`}`; }
+  }
+  B.innerHTML=h;
+}
+$("#tools").addEventListener("click",e=>{ const tab=e.target.closest("[data-tab]"); if(tab){ S.tab=tab.dataset.tab; if(S.mode) setMode(S.mode); renderTools(); return; }
+  const a=e.target.closest("[data-act]"); if(!a||a.tagName==="SELECT"||a.tagName==="INPUT") return; const act=a.dataset.act;
+  if(act==="place") setMode("incident");
+  else if(act==="usesel"){ const c=byCode[S.sel]; S.inc={lat:c.lat,lon:c.lon,src:"comm"}; S.incWind=null; S.zoom=true; renderTools(); drawMap(); }
+  else if(act==="clearinc"){ S.inc=null; S.incWind=null; S.zoom=false; renderTools(); drawMap(); }
+  else if(act==="applywind"){ S.incWind={wd:+$('#toolBody [data-act="wd"]').value, ws:Math.max(0,+$('#toolBody [data-act="ws"]').value||0), src:"man"}; renderTools(); drawMap(); }
+  else if(act==="autowind"){ S.incWind=null; renderTools(); drawMap(); }
+  else if(act==="sitrep") openSitrep();
+  else if(act==="warn") openWarning();
+  else if(act==="modepost") setMode("post");
+  else if(act==="moderm") setMode("remove");
+  else if(act==="resetcov"){ S.posts=[]; S.removed=new Set(); WHATIF=null; renderTools(); drawMap(); }
+  else if(act==="wday"){ S.wday=+a.dataset.i; renderTools(); if(S.layer==="weather") drawMap(); }
+  else if(act==="wxmap"){ setLayer("weather"); }
+});
+$("#tools").addEventListener("change",e=>{ if(e.target.dataset.act==="usefire"&&e.target.value!==""){ const f=(LIVE.fires||[]).filter(f=>!f.industrial)[+e.target.value];
+  S.inc={lat:f.lat,lon:f.lon,src:"fire",fire:f}; S.incWind=null; S.zoom=true; renderTools(); drawMap(); } });
+function setLayer(v){ S.layer=v; if(v!=="shaking") S.quake=null; document.querySelectorAll("#fLayer button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.v===v)); drawMap(); }
+
+// modal, situation report, warning
+let MODAL_TEXT="";
+function openModal(title,html,text){ $("#modalTitle").textContent=title; $("#modalBody").innerHTML=html; MODAL_TEXT=text; $("#modal").hidden=false; document.body.classList.add("modal-open"); $("#mClose").focus(); }
+function closeModal(){ $("#modal").hidden=true; document.body.classList.remove("modal-open"); }
+$("#mClose").onclick=closeModal;
+$("#zoomBtn").onclick=()=>{ S.zoom=!S.zoom; drawMap(); }; $("#modal").addEventListener("click",e=>{ if(e.target.id==="modal") closeModal(); });
+$("#mPrint").onclick=()=>window.print();
+async function copyText(txt,btn){ try{ await navigator.clipboard.writeText(txt); }catch(e){ const ta=document.createElement("textarea"); ta.value=txt; document.body.appendChild(ta); ta.select(); try{document.execCommand("copy");}catch(_){} ta.remove(); }
+  if(btn){ const o=btn.textContent; btn.textContent=t("x_copied"); setTimeout(()=>btn.textContent=o,1200); } }
+$("#mCopy").onclick=e=>copyText(MODAL_TEXT,e.target);
+function nameList(rows,lang,max=8){ const n=rows.map(r=>lang==="el"?r.c.name_el:r.c.name_en); return n.length>max?n.slice(0,max).join(", ")+(lang==="el"?` και ${n.length-max} ακόμη`:` and ${n.length-max} more`):n.join(", "); }
+function warningText(lang,A){ const nm=lang==="el"?A.near.c.name_el:A.near.c.name_en;
+  const rec=A.reception.slice(0,2).map(r=>lang==="el"?r.c.name_el:r.c.name_en).join(lang==="el"?" ή ":" or ");
+  return WARN[lang](hhmm(), nm, nameList(A.z1,lang), rec, nameList(A.z2,lang)); }
+function smsParts(txt,lang){ const n=[...txt].length, uni=lang==="el"||/[^\x00-\x7F]/.test(txt); const s1=uni?70:160, sm=uni?67:153; return n<=s1?1:Math.ceil(n/sm); }
+function openWarning(){ const A=incidentAnalysis(); if(!A) return;
+  const en=warningText("en",A), el=warningText("el",A);
+  const box=(lang,txt,label)=>`<div style="margin-top:10px"><div class="row" style="justify-content:space-between"><b>${label}</b><span class="muted" style="font-size:12px" data-count="${lang}">${T[L].x_chars([...txt].length,smsParts(txt,lang))}</span></div>
+    <textarea class="warn" data-lang="${lang}">${txt}</textarea><div class="row"><button class="btn" data-copy="${lang}">${t("x_copy")}</button></div></div>`;
+  openModal(t("x_warn_t"), `<div class="note" style="margin-top:0">${t("x_warn_note")}</div>${box("el",el,"Ελληνικά")}${box("en",en,"English")}`, el+"\n\n"+en);
+  $("#modalBody").querySelectorAll("textarea.warn").forEach(ta=>ta.addEventListener("input",()=>{ $("#modalBody").querySelector(`[data-count="${ta.dataset.lang}"]`).textContent=T[L].x_chars([...ta.value].length,smsParts(ta.value,ta.dataset.lang));
+    MODAL_TEXT=[...$("#modalBody").querySelectorAll("textarea.warn")].map(x=>x.value).join("\n\n"); }));
+  $("#modalBody").querySelectorAll("[data-copy]").forEach(b=>b.onclick=()=>copyText($("#modalBody").querySelector(`textarea[data-lang="${b.dataset.copy}"]`).value,b)); }
+function openSitrep(){ const A=incidentAnalysis(); if(!A) return; const R=t("sr"), w=A.w;
+  const fw=wxFor(A.near.c,0), f=S.inc.fire, esc=s=>String(s).replace(/</g,"&lt;");
+  const line=r=>`${cn(r.c)} — ${fmt1(r.d)} ${t("km")} ${compass(r.b)} — ${fmt(r.c.population)} ${t("x_people")}`;
+  const warn=warningText(L==="el"?"el":"en",A);
+  const parts=[
+    [R.time, nowLocal()], [R.loc, `${A.near.name} (${dn(A.near.c.district)}) · ${S.inc.lat.toFixed(4)}, ${S.inc.lon.toFixed(4)}`], [R.type, R.wild+(f?` · ${R.live}, ${R.firstseen} ${ago(f.first_seen)}`:"")],
+    [R.wind, T[L].x_wind_s(compass(w.wd),w.ws,compass(A.down),t(w.src==="fc"?"x_src_fc":w.src==="man"?"x_src_man":"x_src_def"))], [R.fw, fw!=null?`${fmt1(fw)} (${wxBand(fw)})`:"–"] ];
+  let html=`<div class="sitrep"><div class="muted" style="font-size:12px">${R.demo}</div><h2 style="margin:6px 0 8px">${R.title}</h2>
+    <table class="mini">${parts.map(p=>`<tr><th style="width:150px">${p[0]}</th><td>${esc(p[1])}</td></tr>`).join("")}</table>
+    <h3>${R.s1}</h3><p><b>${t("x_z1")}</b>: ${fmt(A.pop1)} ${t("x_people")} · ${T[L].x_comm(A.z1.length)}</p><ul>${A.z1.map(r=>`<li>${line(r)}</li>`).join("")||"<li>–</li>"}</ul>
+    <p><b>${t("x_z2")}</b>: ${fmt(A.pop2)} ${t("x_people")} · ${T[L].x_comm(A.z2.length)}</p><ul>${A.z2.map(r=>`<li>${line(r)}</li>`).join("")||"<li>–</li>"}</ul>
+    <p><b>${R.tot}</b>: ${fmt(A.pop1+A.pop2)} ${t("x_people")}</p>
+    <h3>${R.s2}</h3><ul>${A.stations.map(x=>`<li>${sn(x.s)} — ${fmt1(x.d)} ${t("km")}</li>`).join("")}<li>${t("x_hospital")}: ${sn(A.hosp.h)} — ${fmt1(A.hosp.d)} ${t("km")}</li>${S.removed.size?`<li>${t("x_unavail")}: ${[...S.removed].map(i=>sn(D.stations[i])).join(", ")}</li>`:""}</ul>
+    <h3>${R.s3}</h3><ul>${A.reception.map(r=>`<li>${cn(r.c)} — ${fmt1(r.d)} ${t("km")} ${compass(r.b)} (${fmt(r.c.population)})</li>`).join("")||`<li>${t("x_none_rec")}</li>`}</ul>
+    <h3>${R.s4}</h3><p>${esc(warn)}</p>
+    <h3>${R.s5}</h3><p>${R.caveat}</p></div>`;
+  const text=[`${R.title} — ${R.demo}`, ...parts.map(p=>`${p[0]}: ${p[1]}`), "", R.s1,
+    `${t("x_z1")}: ${fmt(A.pop1)} ${t("x_people")}`, ...A.z1.map(r=>"- "+line(r)), `${t("x_z2")}: ${fmt(A.pop2)} ${t("x_people")}`, ...A.z2.map(r=>"- "+line(r)), "",
+    R.s2, ...A.stations.map(x=>`- ${sn(x.s)} ${fmt1(x.d)} ${t("km")}`), `- ${t("x_hospital")}: ${sn(A.hosp.h)} ${fmt1(A.hosp.d)} ${t("km")}`, "",
+    R.s3, ...(A.reception.length?A.reception.map(r=>`- ${cn(r.c)} ${fmt1(r.d)} ${t("km")}`):[`- ${t("x_none_rec")}`]), "", R.s4, warn, "", R.caveat].join("\n");
+  openModal(t("x_sitrep_t"), html, text); }
+
+
 // ---------- live data ----------
 let LIVE=null, LIVE_STATE="loading";
 function ago(iso){ if(!iso) return "–"; const m=Math.max(0,Math.round((Date.now()-new Date(iso).getTime())/60000));
@@ -597,7 +937,7 @@ async function loadLive(){
   try{ const r=await fetch("live.json?t="+Date.now(),{cache:"no-store"}); if(!r.ok) throw new Error(r.status);
     LIVE=await r.json(); LIVE_STATE=LIVE.checked_at?"ok":"waiting"; }
   catch(e){ LIVE=null; LIVE_STATE="offline"; }
-  renderLive(); drawMap();
+  WXI=null; renderLive(); renderTools(); drawMap();
 }
 function srcLine(key,label){ const s=LIVE&&LIVE.sources&&LIVE.sources[key]; if(!s) return "";
   return `${label}: ${s.ok?t("src_ok"):`<b style="color:#ff8a6a">${t("src_bad")}</b>`+(s.stale_since?` (${ago(s.stale_since)})`:"")}`; }
@@ -613,16 +953,21 @@ function renderLive(){
   const fires=[...LIVE.fires].sort((a,b)=>(b.alert-a.alert)||(!!a.industrial-!!b.industrial)||(b.last_seen>a.last_seen?1:-1)).slice(0,5);
   F.innerHTML = fires.length? fires.map(f=>`<div class="li" data-code="${f.community_code}"><div class="a">${L==="el"?f.community_el:f.community} <span class="muted" style="font-weight:400">· ${dn(f.district)}</span>${f.alert?`<span class="tag alert">${t("alert")}</span>`:""}${f.industrial?`<span class="tag ind">${t("ind")}</span>`:""}${f.confidence==="low"?`<span class="tag low">${t("low")}</span>`:""}</div>
       <div class="b">${ago(f.last_seen)} · ${T[L].px(f.pixels)} · ${T[L].within(fmt(f.pop_within),f.radius_km)}</div>
-      <div class="b">${t("stn")}: ${L==="el"?f.station_el:f.station} ${fmt1(f.station_km)} ${t("km")} · ${t("hosp")}: ${fmt1(f.hospital_km)} ${t("km")}</div></div>`).join("") : `<div class="empty">${t("nofire")}</div>`;
+      <div class="b">${t("stn")}: ${L==="el"?f.station_el:f.station} ${fmt1(f.station_km)} ${t("km")} · ${t("hosp")}: ${fmt1(f.hospital_km)} ${t("km")}</div>
+      ${f.industrial?"":`<div class="row" style="margin:4px 0 0"><button class="btn" data-plan="${LIVE.fires.indexOf(f)}">${t("x_plan")}</button></div>`}</div>`).join("") : `<div class="empty">${t("nofire")}</div>`;
   const qs=LIVE.quakes.slice(0,6);
-  Q.innerHTML = qs.length? qs.map(q=>`<div class="li" data-code="${q.community_code}"><div class="a">M${fmt1(q.mag)} · ${quakeWhere(q)}${q.alert?`<span class="tag alert">${t("alert")}</span>`:""}</div>
-      <div class="b">${ago(q.time)} · ${T[L].within(fmt(q.pop_within),30)}${q.depth_km!=null?` · ${t("depth")} ${fmt1(q.depth_km)} ${t("km")}`:""}</div></div>`).join("") : `<div class="empty">${t("noquake")}</div>`;
-  document.querySelectorAll("#live .li").forEach(el=>el.onclick=()=>{ S.sel=el.dataset.code; drawMap(); renderDetail(); $("#map").scrollIntoView({behavior:"smooth",block:"center"}); });
+  Q.innerHTML = qs.length? qs.map((q,i)=>{ const fc=feltCounts(q); return `<div class="li" data-code="${q.community_code}" data-qi="${i}"><div class="a">M${fmt1(q.mag)} · ${quakeWhere(q)}${q.alert?`<span class="tag alert">${t("alert")}</span>`:""}</div>
+      <div class="b">${ago(q.time)} · ${T[L].within(fmt(q.pop_within),30)}${q.depth_km!=null?` · ${t("depth")} ${fmt1(q.depth_km)} ${t("km")}`:""}</div>
+      <div class="b">${fc.f>0?T[L].x_felt(fmt(fc.f),fmt(fc.m)):t("x_notfelt")} · <u>${t("x_show_shake")}</u></div></div>`; }).join("") : `<div class="empty">${t("noquake")}</div>`;
+  document.querySelectorAll("#live .li").forEach(el=>el.onclick=(e)=>{ const pb=e.target.closest("[data-plan]");
+    if(pb){ const f=LIVE.fires[+pb.dataset.plan]; S.inc={lat:f.lat,lon:f.lon,src:"fire",fire:f}; S.incWind=null; S.zoom=true; S.tab="inc"; renderTools(); drawMap(); $("#tools").scrollIntoView({behavior:"smooth",block:"start"}); return; }
+    S.sel=el.dataset.code; if(el.dataset.qi!=null){ S.quake=LIVE.quakes[+el.dataset.qi]; setLayer("shaking"); } else drawMap();
+    renderDetail(); $("#map").scrollIntoView({behavior:"smooth",block:"center"}); });
 }
 setInterval(loadLive, 5*60*1000);
 setInterval(()=>{ if(LIVE_STATE==="ok") renderLive(); }, 60*1000);
 
-function render(){ const burn=burnByCode(); renderKPIs(burn); drawMap(); renderDetail(); renderScenario(); renderCharts(); renderLive(); }
+function render(){ const burn=burnByCode(); renderKPIs(burn); drawMap(); renderDetail(); renderScenario(); renderCharts(); renderLive(); renderTools(); }
 fillSelects(); render(); loadLive();
 </script>
 </body>

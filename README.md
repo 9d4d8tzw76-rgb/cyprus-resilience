@@ -1,6 +1,12 @@
 # Cyprus Resilience Picture: live version
 
-A dashboard of wildfire, earthquake and response-gap risk for every community in Cyprus. It updates itself every 15 minutes with new earthquakes (EMSC) and satellite fire hotspots (NASA FIRMS).
+A dashboard of wildfire, earthquake and response-gap risk for every community in Cyprus. It updates itself every 15 minutes with new earthquakes (EMSC), satellite fire hotspots (NASA FIRMS) and a three-day fire-weather forecast (Open-Meteo).
+
+**Planning tools (right of the map):**
+- **Incident:** place a fire on the map or start from a live hotspot. Wind-aware zones show the communities to evacuate first and those to prepare, plus reception towns upwind and the nearest stations and A&E. One click gives a printable **situation report** and a **public warning draft** in Greek and English, sized for SMS. The tool never sends anything.
+- **Coverage:** add temporary or seasonal posts, or mark stations unavailable, and see who gains or loses cover (10 km straight-line).
+- **Fire weather:** the Fosberg fire weather index for every community, for today and the next two days, with the high-risk communities to pre-position near.
+- **Earthquake shaking:** click a live earthquake to map estimated shaking by community (Allen, Wald & Worden 2012 intensity equation, an indicative guide).
 
 > **Not an official warning system.** It uses public data and can lag hours behind real events. In an emergency call **112**.
 
@@ -51,7 +57,8 @@ Change these in `scripts/fetch_live.py`, near the top:
 ## Things to check in the first weeks
 - **Industrial heat sources.** Power stations and cement works show up as permanent "fires". Three are pre-marked (Vasilikos, Dhekelia, Moni) with **approximate** coordinates. If any other spot shows up every day, add it to the `INDUSTRIAL` list.
 - **Is it still running?** The Live panel shows "checked X min ago". If that's more than an hour, open the **Actions** tab to see the error. GitHub can pause schedules in repositories that see no activity for a long time. If that happens, click **Enable workflow**.
-- **Source outages.** If EMSC or FIRMS is down, the panel says "unavailable" and keeps the last good data. Nothing breaks.
+- **Fire-weather bands are indicative.** The Fosberg index cut-offs (20 / 35 / 50) are a starting point. Compare them with the Forestry Department's daily alert level over a season and adjust.
+- **Source outages.** If EMSC, FIRMS or Open-Meteo is down, the panel says "unavailable" and keeps the last good data. Nothing breaks.
 
 ## How it works
 | File | What it does |
@@ -63,11 +70,13 @@ Change these in `scripts/fetch_live.py`, near the top:
 | `state/alerts_sent.json` | Remembers which alerts were already sent, so you aren't messaged twice |
 | `.github/workflows/update-live.yml` | The 15-minute schedule and website publishing |
 | `pipeline/` | Scripts that rebuild the base data from the raw sources |
-| `tests/` | **Made-up** sample data for checking the script: `python scripts/fetch_live.py --mock tests` |
+| `tests/` | **Made-up** sample data (earthquakes, hotspots, weather) for checking the script: `python scripts/fetch_live.py --mock tests` |
 
 ## Data sources and credits
 - Earthquakes: EMSC-CSEM SeismicPortal, https://www.seismicportal.eu (CC BY 4.0)
 - Fire hotspots: NASA FIRMS, part of NASA's LANCE, https://earthdata.nasa.gov/firms
+- Weather forecast: Open-Meteo, https://open-meteo.com (CC BY 4.0). Fire weather index: Fosberg (1978)
+- Shaking estimate: intensity prediction equation of Allen, Wald & Worden (2012), hypocentral form
 - Burnt areas: EFFIS / Copernicus Emergency Management Service, © European Union (CC BY 4.0)
 - Communities and population: Eurostat GISCO LAU 2024, © EuroGeographics for the administrative boundaries
 - Fire stations: Cyprus Fire Service. Hospitals: OKYPY (State Health Services Organisation)

@@ -5,6 +5,8 @@ Sources
   - Earthquakes: EMSC SeismicPortal FDSN event service (CC BY 4.0). No key needed.
   - Fire hotspots: NASA FIRMS area API (VIIRS + MODIS near real-time). Needs a free MAP_KEY
     in the environment variable FIRMS_MAP_KEY.
+  - Fire weather: Open-Meteo forecast API (CC BY 4.0), no key. 72 h of hourly temperature, humidity
+    and wind for a grid of points over Cyprus, turned into the Fosberg Fire Weather Index (FFWI).
 
 Each event is matched to the community it falls in (or the nearest one), the people living nearby,
 the nearest fire station and the nearest A&E hospital, using data/base.json.
@@ -13,7 +15,7 @@ Optional alerts: set TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID to get a message fo
 
 Standard library only, so it runs anywhere Python 3.9+ is installed.
 Usage:  python scripts/fetch_live.py            (live)
-        python scripts/fetch_live.py --mock DIR (use DIR/emsc.json and DIR/firms.csv instead of the internet)
+        python scripts/fetch_live.py --mock DIR (use DIR/emsc.json, DIR/firms.csv and DIR/openmeteo.json instead of the internet)
 """
 import csv, io, json, math, os, sys, urllib.parse, urllib.request
 from datetime import datetime, timedelta, timezone
@@ -182,6 +184,69 @@ def cluster(points, link_km=1.5):
     return groups
 
 
+# ---------------------------------------------------------------- fire weather (Open-Meteo + Fosberg)
+def ffwi(t_c, rh, ws_kmh):
+    """Fosberg Fire Weather Index (Fosberg 1978): 0-100, from temperature, humidity and wind."""
+    if t_c is None or rh is None or ws_kmh is None:
+        return None
+    T = t_c * 9 / 5 + 32; H = max(0.0, min(100.0, rh)); U = ws_kmh * 0.621371
+    if H < 10:
+        m = 0.03229 + 0.281073 * H - 0.000578 * H * T
+    elif H <= 50:
+        m = 2.22749 + 0.160107 * H - 0.01478 * T
+    else:
+        m = 21.0606 + 0.005565 * H * H - 0.00035 * H * T - 0.483199 * H
+    x = m / 30
+    eta = 1 - 2 * x + 1.5 * x * x - 0.5 * x ** 3
+    return round(max(0.0, min(100.0, eta * math.sqrt(1 + U * U) / 0.3002)), 1)
+
+def weather_grid(ctx, step=0.2):
+    """Forecast points every ~20 km that lie within 10 km of a populated community."""
+    pts = []
+    lat = 34.55
+    while lat <= 35.45:
+        lon = 32.25
+        while lon <= 34.45:
+            if any(km(lat, lon, c["lat"], c["lon"]) <= 10 for c in ctx.comm if (c.get("population") or 0) > 0):
+                pts.append((round(lat, 2), round(lon, 2)))
+            lon += step
+        lat += step
+    return pts
+
+def fetch_weather(ctx, mock=None):
+    pts = weather_grid(ctx)
+    if mock:
+        data = json.load(open(os.path.join(mock, "openmeteo.json"), encoding="utf-8"))
+    else:
+        q = {"latitude": ",".join(str(a) for a, _ in pts), "longitude": ",".join(str(b) for _, b in pts),
+             "hourly": "temperature_2m,relative_humidity_2m,wind_speed_10m,wind_direction_10m",
+             "forecast_days": 3, "timezone": "Asia/Nicosia", "wind_speed_unit": "kmh"}
+        _, txt = get("https://api.open-meteo.com/v1/forecast?" + urllib.parse.urlencode(q))
+        data = json.loads(txt)
+    if isinstance(data, dict):
+        data = [data]
+    out_pts, times = [], None
+    for d in data:
+        h = d.get("hourly") or {}
+        times = times or h.get("time")
+        T, RH, WS, WD = (h.get(k) or [] for k in ("temperature_2m", "relative_humidity_2m", "wind_speed_10m", "wind_direction_10m"))
+        F = [ffwi(T[i], RH[i], WS[i]) for i in range(len(T))]
+        days = {}
+        for i, t in enumerate(h.get("time") or []):
+            day = t[:10]
+            if F[i] is None:
+                continue
+            cur = days.get(day)
+            if cur is None or F[i] > cur["ffwi"]:
+                days[day] = {"date": day, "ffwi": F[i], "t": T[i], "rh": RH[i], "ws": WS[i], "wd": WD[i], "hour": t[11:16]}
+        out_pts.append({"lat": round(d.get("latitude"), 3), "lon": round(d.get("longitude"), 3),
+                        "days": sorted(days.values(), key=lambda x: x["date"]),
+                        "ws": [round(v, 1) if v is not None else None for v in WS],
+                        "wd": [round(v) if v is not None else None for v in WD]})
+    return {"times": times or [], "points": out_pts,
+            "bands": {"low": 20, "moderate": 35, "high": 50}, "index": "Fosberg Fire Weather Index (indicative)"}
+
+
 # ---------------------------------------------------------------- alerts
 def telegram(text):
     tok, chat = os.environ.get("TELEGRAM_BOT_TOKEN"), os.environ.get("TELEGRAM_CHAT_ID")
@@ -249,6 +314,15 @@ def main():
         out["sources"]["firms"] = {"ok": False, "error": str(e)[:200], "window_days": FIRE_DAYS,
                                    "stale_since": (prev.get("sources", {}).get("firms") or {}).get("ok_at")}
 
+    # Fire weather
+    try:
+        out["weather"] = fetch_weather(ctx, mock)
+        out["sources"]["weather"] = {"ok": True, "points": len(out["weather"]["points"]), "ok_at": out["checked_at"]}
+    except Exception as e:
+        out["weather"] = prev.get("weather")
+        out["sources"]["weather"] = {"ok": False, "error": str(e)[:200],
+                                     "stale_since": (prev.get("sources", {}).get("weather") or {}).get("ok_at")}
+
     # Alerts (new ones only are messaged)
     try:
         sent = set(json.load(open(STATE, encoding="utf-8")))
@@ -275,7 +349,7 @@ def main():
 
     json.dump(out, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     s = out["sources"]
-    print(f"checked {out['checked_at']} | quakes: {s['emsc']} | fires: {s['firms']} | alerts: {len(out['alerts'])}")
+    print(f"checked {out['checked_at']} | quakes: {s['emsc'].get('ok')} | fires: {s['firms'].get('ok')} | weather: {s['weather'].get('ok')} | alerts: {len(out['alerts'])}")
 
 
 if __name__ == "__main__":
