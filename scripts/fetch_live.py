@@ -1,0 +1,282 @@
+#!/usr/bin/env python3
+"""Fetch live hazard data for Cyprus and write live.json for the dashboard.
+
+Sources
+  - Earthquakes: EMSC SeismicPortal FDSN event service (CC BY 4.0). No key needed.
+  - Fire hotspots: NASA FIRMS area API (VIIRS + MODIS near real-time). Needs a free MAP_KEY
+    in the environment variable FIRMS_MAP_KEY.
+
+Each event is matched to the community it falls in (or the nearest one), the people living nearby,
+the nearest fire station and the nearest A&E hospital, using data/base.json.
+
+Optional alerts: set TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID to get a message for each new alert.
+
+Standard library only, so it runs anywhere Python 3.9+ is installed.
+Usage:  python scripts/fetch_live.py            (live)
+        python scripts/fetch_live.py --mock DIR (use DIR/emsc.json and DIR/firms.csv instead of the internet)
+"""
+import csv, io, json, math, os, sys, urllib.parse, urllib.request
+from datetime import datetime, timedelta, timezone
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+BASE = os.path.join(ROOT, "data", "base.json")
+OUT = os.path.join(ROOT, "live.json")
+STATE = os.path.join(ROOT, "state", "alerts_sent.json")
+
+BBOX = {"minlat": 34.0, "maxlat": 36.0, "minlon": 31.5, "maxlon": 35.0}   # same box as the historical catalogue
+FIRMS_AREA = "31.9,34.4,34.8,35.8"                                         # west,south,east,north
+FIRMS_SOURCES = ["VIIRS_NOAA20_NRT", "VIIRS_NOAA21_NRT", "VIIRS_SNPP_NRT", "MODIS_NRT"]
+QUAKE_DAYS, FIRE_DAYS = 7, 2
+UA = {"User-Agent": "CyprusResiliencePicture/1.0 (open-data demonstrator)"}
+
+# Places that show up as satellite "hotspots" because they are hot all the time.
+# Coordinates are approximate: check them against the first weeks of real data and adjust.
+INDUSTRIAL = [
+    ("Vasilikos power station / cement works", 34.722, 33.312, 2.5),
+    ("Dhekelia power station", 34.976, 33.736, 2.0),
+    ("Moni power station", 34.713, 33.192, 2.0),
+]
+
+# Alert rules (kept simple so a planner can read and change them)
+FIRE_ALERT_KM = 5          # fire cluster within this distance of a community with residents
+QUAKE_ALERT_MAG = 4.0      # any quake this strong inside the box
+QUAKE_NEAR_MAG, QUAKE_NEAR_KM = 3.0, 30   # or this strong within this distance of residents
+
+
+# ---------------------------------------------------------------- helpers
+def km(lat1, lon1, lat2, lon2):
+    r = 6371.0
+    p1, p2 = math.radians(lat1), math.radians(lat2)
+    dp, dl = p2 - p1, math.radians(lon2 - lon1)
+    a = math.sin(dp / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dl / 2) ** 2
+    return 2 * r * math.asin(math.sqrt(a))
+
+def in_ring(lon, lat, ring):
+    inside, j = False, len(ring) - 1
+    for i in range(len(ring)):
+        xi, yi = ring[i]; xj, yj = ring[j]
+        if (yi > lat) != (yj > lat) and lon < (xj - xi) * (lat - yi) / (yj - yi) + xi:
+            inside = not inside
+        j = i
+    return inside
+
+def get(url, timeout=30):
+    req = urllib.request.Request(url, headers=UA)
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return r.status, r.read().decode("utf-8", "replace")
+
+def now_utc():
+    return datetime.now(timezone.utc)
+
+
+# ---------------------------------------------------------------- context from the static data
+class Context:
+    def __init__(self, base):
+        self.comm = [c for c in base["communities"]]
+        self.shapes = base["shapes"]
+        self.stations = base["stations"]
+        self.hospitals = [h for h in base["hospitals"] if "General" in h["name_en"]]
+
+    def locate(self, lat, lon):
+        """Community containing the point, else the nearest by centre. Returns (community, km, onland)."""
+        for c in self.comm:
+            for ring in self.shapes.get(c["code"], []):
+                if in_ring(lon, lat, ring):
+                    return c, 0.0, True
+        best = min(self.comm, key=lambda c: km(lat, lon, c["lat"], c["lon"]))
+        return best, round(km(lat, lon, best["lat"], best["lon"]), 1), False
+
+    def nearest(self, items, lat, lon):
+        best = min(items, key=lambda s: km(lat, lon, s["lat"], s["lon"]))
+        return best, round(km(lat, lon, best["lat"], best["lon"]), 1)
+
+    def around(self, lat, lon, radius):
+        near = [(c, km(lat, lon, c["lat"], c["lon"])) for c in self.comm]
+        near = [(c, d) for c, d in near if d <= radius and (c.get("population") or 0) > 0]
+        near.sort(key=lambda x: x[1])
+        return near
+
+    def enrich(self, lat, lon, radius):
+        c, dist, onland = self.locate(lat, lon)
+        st, st_km = self.nearest(self.stations, lat, lon)
+        ho, ho_km = self.nearest(self.hospitals, lat, lon)
+        near = self.around(lat, lon, radius)
+        return {
+            "community_code": c["code"], "community": c["name_en"], "community_el": c["name_el"],
+            "district": c["district"], "km_to_community": dist, "onland": onland,
+            "radius_km": radius, "pop_within": int(sum(x["population"] for x, _ in near)),
+            "communities_within": len(near),
+            "high_risk_within": sum(1 for x, _ in near if x.get("risk_band") in ("High", "Very high")),
+            "nearby": [{"name": x["name_en"], "name_el": x["name_el"], "km": round(d, 1), "pop": x["population"],
+                        "band": x.get("risk_band")} for x, d in near[:5]],
+            "station": st["name_en"], "station_el": st["name_el"], "station_km": st_km,
+            "hospital": ho["name_en"], "hospital_el": ho["name_el"], "hospital_km": ho_km,
+        }
+
+
+# ---------------------------------------------------------------- earthquakes (EMSC)
+def fetch_quakes(mock=None):
+    if mock:
+        txt = open(os.path.join(mock, "emsc.json"), encoding="utf-8").read(); status = 200
+    else:
+        start = (now_utc() - timedelta(days=QUAKE_DAYS)).strftime("%Y-%m-%dT%H:%M:%S")
+        q = dict(BBOX, start=start, format="json", limit=500, orderby="time")
+        status, txt = get("https://www.seismicportal.eu/fdsnws/event/1/query?" + urllib.parse.urlencode(q))
+    if status == 204 or not txt.strip():
+        return []                                   # FDSN "no events" answer
+    out = []
+    for f in json.loads(txt).get("features", []):
+        p = f.get("properties", {}); g = (f.get("geometry") or {}).get("coordinates") or [None, None, None]
+        lat = p.get("lat", g[1]); lon = p.get("lon", g[0])
+        if lat is None or lon is None or p.get("mag") is None:
+            continue
+        out.append({"id": "eq-" + str(p.get("unid") or f.get("id")), "time": p.get("time"),
+                    "mag": round(float(p["mag"]), 1), "magtype": p.get("magtype"),
+                    "depth_km": p.get("depth") if p.get("depth") is not None else (abs(g[2]) if g[2] is not None else None),
+                    "lat": round(float(lat), 3), "lon": round(float(lon), 3),
+                    "region": p.get("flynn_region"), "source": p.get("auth")})
+    return out
+
+
+# ---------------------------------------------------------------- fire hotspots (NASA FIRMS)
+def fetch_hotspots(key, mock=None):
+    rows = []
+    texts = []
+    if mock:
+        texts.append(("MOCK", open(os.path.join(mock, "firms.csv"), encoding="utf-8").read()))
+    else:
+        for src in FIRMS_SOURCES:
+            status, txt = get(f"https://firms.modaps.eosdis.nasa.gov/api/area/csv/{key}/{src}/{FIRMS_AREA}/{FIRE_DAYS}")
+            if not txt.lower().startswith("latitude"):
+                raise RuntimeError(f"FIRMS {src}: {txt.strip()[:120]}")   # e.g. "Invalid MAP_KEY."
+            texts.append((src, txt))
+    for src, txt in texts:
+        for r in csv.DictReader(io.StringIO(txt)):
+            try:
+                t = r["acq_time"].zfill(4)
+                when = datetime.strptime(r["acq_date"] + t, "%Y-%m-%d%H%M").replace(tzinfo=timezone.utc)
+                conf = r.get("confidence", "")
+                conf = {"l": "low", "n": "nominal", "h": "high"}.get(conf, conf)
+                if conf.isdigit():
+                    conf = "low" if int(conf) < 30 else ("high" if int(conf) >= 80 else "nominal")
+                rows.append({"lat": float(r["latitude"]), "lon": float(r["longitude"]), "time": when.isoformat(),
+                             "conf": conf, "frp": float(r.get("frp") or 0), "sensor": r.get("instrument") or src})
+            except (KeyError, ValueError):
+                continue
+    return rows
+
+def cluster(points, link_km=1.5):
+    """Group hotspot pixels that are within link_km of each other into one fire."""
+    groups, seen = [], [False] * len(points)
+    for i in range(len(points)):
+        if seen[i]:
+            continue
+        stack, members = [i], []
+        seen[i] = True
+        while stack:
+            k = stack.pop(); members.append(points[k])
+            for j in range(len(points)):
+                if not seen[j] and km(points[k]["lat"], points[k]["lon"], points[j]["lat"], points[j]["lon"]) <= link_km:
+                    seen[j] = True; stack.append(j)
+        groups.append(members)
+    return groups
+
+
+# ---------------------------------------------------------------- alerts
+def telegram(text):
+    tok, chat = os.environ.get("TELEGRAM_BOT_TOKEN"), os.environ.get("TELEGRAM_CHAT_ID")
+    if not tok or not chat:
+        return False
+    data = urllib.parse.urlencode({"chat_id": chat, "text": text}).encode()
+    try:
+        urllib.request.urlopen(urllib.request.Request(f"https://api.telegram.org/bot{tok}/sendMessage", data=data, headers=UA), timeout=20)
+        return True
+    except Exception as e:                     # never let an alert failure stop the update
+        print("Telegram failed:", e)
+        return False
+
+
+def main():
+    mock = sys.argv[sys.argv.index("--mock") + 1] if "--mock" in sys.argv else None
+    base = json.load(open(BASE, encoding="utf-8"))
+    ctx = Context(base)
+    try:
+        prev = json.load(open(OUT, encoding="utf-8"))
+    except Exception:
+        prev = {}
+    out = {"checked_at": now_utc().isoformat(timespec="seconds"), "sources": {}, "quakes": [], "fires": [], "hotspots": [], "alerts": []}
+
+    # Earthquakes
+    try:
+        qs = fetch_quakes(mock)
+        for q in qs:
+            q.update(ctx.enrich(q["lat"], q["lon"], 30))
+            q["alert"] = q["mag"] >= QUAKE_ALERT_MAG or (q["mag"] >= QUAKE_NEAR_MAG and q["pop_within"] > 0)
+        out["quakes"] = sorted(qs, key=lambda q: q["time"] or "", reverse=True)
+        out["sources"]["emsc"] = {"ok": True, "count": len(qs), "window_days": QUAKE_DAYS}
+    except Exception as e:
+        out["quakes"] = prev.get("quakes", [])
+        out["sources"]["emsc"] = {"ok": False, "error": str(e)[:200], "window_days": QUAKE_DAYS,
+                                  "stale_since": (prev.get("sources", {}).get("emsc") or {}).get("ok_at") or prev.get("checked_at")}
+    if out["sources"]["emsc"].get("ok"):
+        out["sources"]["emsc"]["ok_at"] = out["checked_at"]
+
+    # Fire hotspots
+    key = os.environ.get("FIRMS_MAP_KEY", "").strip()
+    try:
+        if not key and not mock:
+            raise RuntimeError("No FIRMS_MAP_KEY set: add it as a repository secret")
+        pts = fetch_hotspots(key, mock)
+        fires = []
+        for g in cluster(pts):
+            lat = sum(p["lat"] for p in g) / len(g); lon = sum(p["lon"] for p in g) / len(g)
+            times = sorted(p["time"] for p in g)
+            ind = next((n for n, a, b, r in INDUSTRIAL if km(lat, lon, a, b) <= r), None)
+            confs = {p["conf"] for p in g}
+            f = {"id": f"fire-{times[0][:13]}-{lat:.2f}-{lon:.2f}", "lat": round(lat, 4), "lon": round(lon, 4),
+                 "first_seen": times[0], "last_seen": times[-1], "pixels": len(g),
+                 "max_frp": round(max(p["frp"] for p in g), 1),
+                 "confidence": "high" if "high" in confs else ("nominal" if "nominal" in confs else "low"),
+                 "sensors": sorted({p["sensor"] for p in g}), "industrial": ind}
+            f.update(ctx.enrich(lat, lon, FIRE_ALERT_KM))
+            f["alert"] = (ind is None and f["confidence"] != "low" and f["pop_within"] > 0)
+            fires.append(f)
+        out["fires"] = sorted(fires, key=lambda f: f["last_seen"], reverse=True)
+        out["hotspots"] = [[round(p["lat"], 4), round(p["lon"], 4), p["time"], p["conf"], p["frp"]] for p in pts]
+        out["sources"]["firms"] = {"ok": True, "count": len(pts), "fires": len(fires), "window_days": FIRE_DAYS, "ok_at": out["checked_at"]}
+    except Exception as e:
+        out["fires"], out["hotspots"] = prev.get("fires", []), prev.get("hotspots", [])
+        out["sources"]["firms"] = {"ok": False, "error": str(e)[:200], "window_days": FIRE_DAYS,
+                                   "stale_since": (prev.get("sources", {}).get("firms") or {}).get("ok_at")}
+
+    # Alerts (new ones only are messaged)
+    try:
+        sent = set(json.load(open(STATE, encoding="utf-8")))
+    except Exception:
+        sent = set()
+    for f in out["fires"]:
+        if f["alert"]:
+            out["alerts"].append({"id": f["id"], "type": "fire", "time": f["last_seen"],
+                "en": f"Fire hotspot near {f['community']} ({f['district']}): {f['pop_within']:,} residents within {FIRE_ALERT_KM} km. Nearest station {f['station']} ({f['station_km']} km).",
+                "el": f"Εστία πυρκαγιάς κοντά σε {f['community_el']}: {f['pop_within']:,} κάτοικοι σε {FIRE_ALERT_KM} χλμ. Πλησιέστερος σταθμός {f['station_el']} ({f['station_km']} χλμ.)."})
+    for q in out["quakes"]:
+        if q["alert"]:
+            where = f"near {q['community']}" if q["onland"] or q["km_to_community"] < 15 else f"{q['km_to_community']} km from {q['community']}"
+            out["alerts"].append({"id": q["id"], "type": "quake", "time": q["time"],
+                "en": f"M{q['mag']} earthquake {where}: {q['pop_within']:,} residents within 30 km.",
+                "el": f"Σεισμός {q['mag']} κοντά σε {q['community_el']}: {q['pop_within']:,} κάτοικοι σε 30 χλμ."})
+    out["alerts"].sort(key=lambda a: a["time"] or "", reverse=True)
+    for a in out["alerts"]:
+        if a["id"] not in sent and not mock:
+            telegram("Cyprus Resilience Picture\n" + a["en"] + "\nNot an official warning. Emergency: 112")
+            sent.add(a["id"])
+    os.makedirs(os.path.dirname(STATE), exist_ok=True)
+    json.dump(sorted(sent)[-2000:], open(STATE, "w", encoding="utf-8"))
+
+    json.dump(out, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    s = out["sources"]
+    print(f"checked {out['checked_at']} | quakes: {s['emsc']} | fires: {s['firms']} | alerts: {len(out['alerts'])}")
+
+
+if __name__ == "__main__":
+    main()

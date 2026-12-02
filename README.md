@@ -1,0 +1,75 @@
+# Cyprus Resilience Picture: live version
+
+A dashboard of wildfire, earthquake and response-gap risk for every community in Cyprus. It updates itself every 15 minutes with new earthquakes (EMSC) and satellite fire hotspots (NASA FIRMS).
+
+> **Not an official warning system.** It uses public data and can lag hours behind real events. In an emergency call **112**.
+
+---
+
+## Setup (about 20 minutes, no coding)
+
+### 1. Get a free NASA FIRMS key
+1. Go to https://firms.modaps.eosdis.nasa.gov/api/map_key/
+2. Enter your email address. The key (a long string of letters and numbers) arrives by email.
+
+### 2. Create a GitHub account and a repository
+1. Sign up at https://github.com (free).
+2. Click **New repository**. Name it something like `cyprus-resilience`, set it to **Public**, and click **Create repository**.
+3. On the empty repository page, click **uploading an existing file**. Drag in **everything inside this folder**, including the hidden `.github` folder, then click **Commit changes**.
+   - On a Mac, press `Cmd + Shift + .` in Finder to show the hidden `.github` folder. On Windows, turn on *View › Hidden items*.
+   - If the browser won't upload the folder, create the file by hand: **Add file › Create new file**, name it `.github/workflows/update-live.yml`, and paste in the contents of that file.
+
+### 3. Add your key as a secret
+1. In the repository, go to **Settings › Secrets and variables › Actions › New repository secret**.
+2. Name: `FIRMS_MAP_KEY`. Value: your key from step 1. Click **Add secret**.
+
+### 4. Turn on the website
+1. Go to **Settings › Pages**.
+2. Under **Build and deployment › Source**, choose **GitHub Actions**.
+
+### 5. Run it the first time
+1. Go to the **Actions** tab. If asked, click **I understand my workflows, go ahead and enable them**.
+2. Click **Update live data and publish site**, then **Run workflow**.
+3. After 1–2 minutes it turns green. Your site is at `https://<your-username>.github.io/cyprus-resilience/`.
+
+After that it runs on its own every 15 minutes.
+
+### 6. Optional: Telegram alerts on your phone
+1. In Telegram, message **@BotFather**, send `/newbot` and follow the steps. Copy the **token** it gives you.
+2. Send any message to your new bot. Then open `https://api.telegram.org/bot<TOKEN>/getUpdates` in a browser and copy the number after `"chat":{"id":`.
+3. Add two more secrets (as in step 3): `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID`.
+
+You'll then get one message per new alert.
+
+---
+
+## What counts as an alert
+Change these in `scripts/fetch_live.py`, near the top:
+- **Fire:** a hotspot cluster (not low confidence, not a known industrial site) within **5 km** of a community with residents.
+- **Earthquake:** **M4.0+** anywhere in the box around Cyprus, or **M3.0+** within **30 km** of a community with residents.
+
+## Things to check in the first weeks
+- **Industrial heat sources.** Power stations and cement works show up as permanent "fires". Three are pre-marked (Vasilikos, Dhekelia, Moni) with **approximate** coordinates. If any other spot shows up every day, add it to the `INDUSTRIAL` list.
+- **Is it still running?** The Live panel shows "checked X min ago". If that's more than an hour, open the **Actions** tab to see the error. GitHub can pause schedules in repositories that see no activity for a long time. If that happens, click **Enable workflow**.
+- **Source outages.** If EMSC or FIRMS is down, the panel says "unavailable" and keeps the last good data. Nothing breaks.
+
+## How it works
+| File | What it does |
+|---|---|
+| `index.html` | The dashboard. Loads `live.json` and checks again every 5 minutes |
+| `live.json` | Latest live data, rewritten by the script every 15 minutes |
+| `scripts/fetch_live.py` | Downloads earthquakes and hotspots, and matches each to the nearest community, station and hospital |
+| `data/base.json` | The static base: communities, boundaries, risk scores, stations, hospitals |
+| `state/alerts_sent.json` | Remembers which alerts were already sent, so you aren't messaged twice |
+| `.github/workflows/update-live.yml` | The 15-minute schedule and website publishing |
+| `pipeline/` | Scripts that rebuild the base data from the raw sources |
+| `tests/` | **Made-up** sample data for checking the script: `python scripts/fetch_live.py --mock tests` |
+
+## Data sources and credits
+- Earthquakes: EMSC-CSEM SeismicPortal, https://www.seismicportal.eu (CC BY 4.0)
+- Fire hotspots: NASA FIRMS, part of NASA's LANCE, https://earthdata.nasa.gov/firms
+- Burnt areas: EFFIS / Copernicus Emergency Management Service, © European Union (CC BY 4.0)
+- Communities and population: Eurostat GISCO LAU 2024, © EuroGeographics for the administrative boundaries
+- Fire stations: Cyprus Fire Service. Hospitals: OKYPY (State Health Services Organisation)
+
+Only open, unclassified data. No personal data. Nobody is identified, tracked or targeted.

@@ -1,0 +1,4 @@
+{"type":"FeatureCollection","metadata":{"note":"MADE-UP TEST DATA for checking the script. Not real events."},"features":[
+{"type":"Feature","id":"TEST001","geometry":{"type":"Point","coordinates":[32.20,34.60,-15]},"properties":{"unid":"TEST001","time":"2026-12-01T22:14:05.0Z","mag":4.3,"magtype":"ml","depth":15,"lat":34.60,"lon":32.20,"flynn_region":"CYPRUS REGION","auth":"TEST"}},
+{"type":"Feature","id":"TEST002","geometry":{"type":"Point","coordinates":[33.02,34.70,-10]},"properties":{"unid":"TEST002","time":"2026-12-02T08:40:00.0Z","mag":2.1,"magtype":"ml","depth":10,"lat":34.70,"lon":33.02,"flynn_region":"CYPRUS","auth":"TEST"}},
+{"type":"Feature","id":"TEST003","geometry":{"type":"Point","coordinates":[33.20,35.05,-8]},"properties":{"unid":"TEST003","time":"2026-12-02T11:02:30.0Z","mag":3.4,"magtype":"ml","depth":8,"lat":35.05,"lon":33.20,"flynn_region":"CYPRUS","auth":"TEST"}}]}
