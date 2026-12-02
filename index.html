@@ -376,7 +376,7 @@ x_tools:"Planning tools",x_tools_s:"Work through an incident, test station cover
   sr:{title:"SITUATION REPORT",demo:"Cyprus Resilience Picture · open-data demonstrator · not an official document",time:"Time",loc:"Location",type:"Type",wild:"Wildfire",wind:"Wind",fw:"Fire weather today",s1:"1. Communities at risk",s2:"2. Resources",s3:"3. Suggested reception towns",s4:"4. Public warning (draft)",s5:"5. Notes",tot:"Total",live:"source: live satellite hotspot",firstseen:"first detected",caveat:"Indicative zones from distance and wind only; straight-line distances; public data. Not an official warning. Emergency: 112."},
   live_t:"Live situation",live_fires:"Fire hotspots, last 48 hours",live_quakes:"Earthquakes, last 7 days",t_lf:"Live fire hotspots (●)",t_lq:"Live earthquakes, 7 days (◎)",
   lk_f:"Active fires (48 h)",lk_q:"Earthquakes (7 days)",lk_a:"Alerts",checked:"checked",ago:(n,u)=>`${n} ${u} ago`,u:{m:"min",h:"h",d:"d"},justnow:"just now",
-  src_ok:"working",src_bad:"unavailable",src_e:"Earthquakes (EMSC)",src_f:"Fires (NASA FIRMS)",waiting:"Waiting for the first live update…",
+  src_ok:"working",src_bad:"unavailable",src_e:"Earthquakes (EMSC)",src_f:"Fires (NASA FIRMS)",src_w:"Fire weather (Open-Meteo)",waiting:"Waiting for the first live update…",
   offline:"Live feed only loads on the published website. This copy shows the base data.",nofire:"No fire hotspots detected in the last 48 hours.",noquake:"No earthquakes in the last 7 days.",
   alert:"ALERT",ind:"likely industrial heat",low:"low confidence",near:"near",within:(p,r)=>`${p} residents within ${r} km`,stn:"Station",hosp:"A&E",px:n=>`${n} satellite pixel${n===1?"":"s"}`,offshore:k=>`${k} km offshore`,
   liveTip:"Live fire hotspot",liveQ:"Live earthquake",maxm:m=>`strongest M${m}`},
@@ -446,7 +446,7 @@ x_tools:"Εργαλεία σχεδιασμού",x_tools_s:"Επεξεργαστ�
   sr:{title:"ΑΝΑΦΟΡΑ ΚΑΤΑΣΤΑΣΗΣ",demo:"Εικόνα Ανθεκτικότητας Κύπρου · επίδειξη με ανοικτά δεδομένα · όχι επίσημο έγγραφο",time:"Ώρα",loc:"Τοποθεσία",type:"Είδος",wild:"Πυρκαγιά",wind:"Άνεμος",fw:"Καιρός πυρκαγιάς σήμερα",s1:"1. Κοινότητες σε κίνδυνο",s2:"2. Δυνάμεις",s3:"3. Προτεινόμενοι τόποι υποδοχής",s4:"4. Προειδοποίηση κοινού (προσχέδιο)",s5:"5. Σημειώσεις",tot:"Σύνολο",live:"πηγή: ζωντανή δορυφορική εστία",firstseen:"πρώτος εντοπισμός",caveat:"Ενδεικτικές ζώνες μόνο από απόσταση και άνεμο· ευθύγραμμες αποστάσεις· δημόσια δεδομένα. Όχι επίσημη προειδοποίηση. Έκτακτη ανάγκη: 112."},
   live_t:"Τρέχουσα κατάσταση",live_fires:"Εστίες πυρκαγιάς, τελευταίες 48 ώρες",live_quakes:"Σεισμοί, τελευταίες 7 ημέρες",t_lf:"Ζωντανές εστίες πυρκαγιάς (●)",t_lq:"Ζωντανοί σεισμοί, 7 ημέρες (◎)",
   lk_f:"Ενεργές πυρκαγιές (48 ώρες)",lk_q:"Σεισμοί (7 ημέρες)",lk_a:"Ειδοποιήσεις",checked:"έλεγχος",ago:(n,u)=>`πριν ${n} ${u}`,u:{m:"λεπτά",h:"ώρες",d:"ημ."},justnow:"μόλις τώρα",
-  src_ok:"λειτουργεί",src_bad:"μη διαθέσιμο",src_e:"Σεισμοί (EMSC)",src_f:"Πυρκαγιές (NASA FIRMS)",waiting:"Αναμονή για την πρώτη ενημέρωση…",
+  src_ok:"λειτουργεί",src_bad:"μη διαθέσιμο",src_e:"Σεισμοί (EMSC)",src_f:"Πυρκαγιές (NASA FIRMS)",src_w:"Καιρός πυρκαγιάς (Open-Meteo)",waiting:"Αναμονή για την πρώτη ενημέρωση…",
   offline:"Τα ζωντανά δεδομένα φορτώνουν μόνο στη δημοσιευμένη ιστοσελίδα. Εδώ εμφανίζονται τα βασικά δεδομένα.",nofire:"Δεν εντοπίστηκαν εστίες πυρκαγιάς τις τελευταίες 48 ώρες.",noquake:"Δεν σημειώθηκαν σεισμοί τις τελευταίες 7 ημέρες.",
   alert:"ΕΙΔΟΠΟΙΗΣΗ",ind:"πιθανή βιομηχανική πηγή",low:"χαμηλή βεβαιότητα",near:"κοντά σε",within:(p,r)=>`${p} κάτοικοι σε ${r} χλμ.`,stn:"Σταθμός",hosp:"ΤΑΕΠ",px:n=>`${n} δορυφορικά εικονοστοιχεία`,offshore:k=>`${k} χλμ. στη θάλασσα`,
   liveTip:"Ζωντανή εστία πυρκαγιάς",liveQ:"Ζωντανός σεισμός",maxm:m=>`ισχυρότερος ${m}`}
@@ -946,7 +946,7 @@ function renderLive(){
   if(LIVE_STATE==="offline"){ st.innerHTML=`<span class="dot" style="background:#6b7682"></span>${t("offline")}`; K.innerHTML=""; F.innerHTML=Q.innerHTML=`<div class="empty">–</div>`; return; }
   if(LIVE_STATE!=="ok"){ st.innerHTML=`<span class="dot" style="background:#e6b84c"></span>${t("waiting")}`; K.innerHTML=""; F.innerHTML=Q.innerHTML=`<div class="empty">–</div>`; return; }
   const ok=Object.values(LIVE.sources).every(s=>s.ok);
-  st.innerHTML=`<span class="dot" style="background:${ok?"#7fd18b":"#ff8a6a"}"></span>${t("checked")} ${ago(LIVE.checked_at)} · ${srcLine("emsc",t("src_e"))} · ${srcLine("firms",t("src_f"))}`;
+  st.innerHTML=`<span class="dot" style="background:${ok?"#7fd18b":"#ff8a6a"}"></span>${t("checked")} ${ago(LIVE.checked_at)} · ${srcLine("emsc",t("src_e"))} · ${srcLine("firms",t("src_f"))}${LIVE.sources.weather?` · ${srcLine("weather",t("src_w"))}`:""}`;
   const real=LIVE.fires.filter(f=>!f.industrial), mq=LIVE.quakes.length?Math.max(...LIVE.quakes.map(q=>q.mag)):null;
   K.innerHTML=[[t("lk_f"),real.length,""],[t("lk_q"),LIVE.quakes.length,mq!=null?T[L].maxm(fmt1(mq)):""],[t("lk_a"),LIVE.alerts.length,""]]
     .map(x=>`<div class="live-k"><div class="k">${x[0]}</div><div class="v">${x[1]}</div>${x[2]?`<div class="b muted" style="font-size:12px">${x[2]}</div>`:""}</div>`).join("");
