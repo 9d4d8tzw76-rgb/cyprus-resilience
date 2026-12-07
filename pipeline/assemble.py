@@ -39,6 +39,20 @@ el = [
     f"<b>Η πρόσβαση σε νοσοκομείο είναι το αθέατο κενό.</b> {fe(fh.population.sum())} κάτοικοι σε {len(fh)} κοινότητες ζουν 30+ χλμ. από δημόσιο νοσοκομείο με ΤΑΕΠ. Μεγαλύτερες: {names(fh_top, 'name_el')}.",
     f"<b>Η σεισμική απειλή είναι κυρίως στη θάλασσα.</b> Το {off:.0f}% των {len(q4)} σεισμών ≥ 4 από το 2000 έγινε στη θάλασσα. {fe(seis_top.population.sum())} κάτοικοι ζουν στο τεταρτημόριο των κοινοτήτων με τους περισσότερους σεισμούς ≥ 3 σε ακτίνα 30 χλμ.",
 ]
+# ways out and power/water cascade (added when the data carries them)
+if "exits" in d and "infra" in d:
+    ex = d["exits"]; cc = c.set_index("code")
+    one = [k for k, v in ex.items() if v[0] == 1]; two = [k for k, v in ex.items() if v[0] == 2]
+    p1 = cc.loc[one].population.sum(); p2 = cc.loc[two].population.sum()
+    top1 = cc.loc[one].sort_values("population", ascending=False).head(3)
+    IF = d["infra"]; sc = IF["scenarios"]["eve"]; av = IF["assume"]["avail"]
+    vas = next(x for x in IF["power"] if x["id"] == "vas")
+    rest = sum(x["mw"] for x in IF["power"] if x["id"] != "vas") * av + sc["solar"] + sc["wind"]
+    short = max(0, sc["demand"] - rest); vd = next(x for x in IF["desal"] if x.get("site") == "vas")
+    en += [f"<b>Some villages have only one way out.</b> {len(one)} communities ({f(p1)} residents) depend on a single paved road, and {len(two)} more ({f(p2)} residents) on two. Largest single-road communities: {names(top1, 'name_en')}.",
+           f"<b>One site carries the evening grid.</b> On a hot summer evening (about {f(sc['demand'])} MW, as on the July 2026 record day), losing Vasilikos ({f(vas['mw'])} MW) would leave about {f(round(short, -1))} MW, {100*short/sc['demand']:.0f}% of demand, unmet, and take its {f(vd['m3'])} m³/day desalination plant with it."]
+    el += [f"<b>Κάποια χωριά έχουν μόνο μία έξοδο.</b> {len(one)} κοινότητες ({fe(p1)} κάτοικοι) εξαρτώνται από έναν μόνο ασφαλτοστρωμένο δρόμο και άλλες {len(two)} ({fe(p2)} κάτοικοι) από δύο. Μεγαλύτερες με έναν δρόμο: {names(top1, 'name_el')}.",
+           f"<b>Ένας χώρος σηκώνει το βραδινό φορτίο.</b> Σε ένα ζεστό θερινό βράδυ (περίπου {fe(sc['demand'])} MW, όπως την ημέρα ρεκόρ του Ιουλίου 2026), η απώλεια του Βασιλικού ({fe(vas['mw'])} MW) θα άφηνε ακάλυπτα περίπου {fe(round(short, -1))} MW, το {100*short/sc['demand']:.0f}% της ζήτησης, και θα έθετε εκτός και τη μονάδα αφαλάτωσης των {fe(vd['m3'])} m³/ημέρα στον ίδιο χώρο."]
 html = open(TPL).read()
 html = (html.replace("__DATA__", json.dumps(d, ensure_ascii=False, separators=(",", ":")))
         .replace("__INSIGHTS_EN__", "".join(f"<li>{i}</li>" for i in en)).replace("__INSIGHTS_EL__", "".join(f"<li>{i}</li>" for i in el))

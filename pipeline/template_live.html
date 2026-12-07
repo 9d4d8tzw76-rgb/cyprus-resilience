@@ -8,7 +8,7 @@
 :root{
   color-scheme:dark;
   --page:#0b0f14; --surface-1:#141a21; --surface-2:#1a222b; --line:#26303b; --grid:#232c36; --axis:#3a4552;
-  --ink:#e8ecf0; --ink-2:#9aa5b1; --ink-3:#6b7682;
+  --ink:#e8ecf0; --ink-2:#a9b3be; --ink-3:#939eaa;
   --accent:#6aabf1; --accent-dim:#1b64be;
   --r1:#8a5528; --r2:#c0682a; --r3:#ec8a3c; --r4:#ffc27a; --none:#222a33;
   --station:#e8ecf0; --quake:#6aabf1;
@@ -126,6 +126,16 @@ body.el [lang=en], body:not(.el) [lang=el]{display:none!important}
 .zone{border-left:3px solid #ff5a36;padding:4px 0 4px 8px;margin:6px 0}
 .zone.z2{border-color:#ec8a3c}
 .zone .zt{font-weight:600}.zone .zb{font-size:12px;color:var(--ink-2)}
+.zone.zx{border-color:#ff8a6a;background:rgba(255,90,54,.08)}
+.tabs{flex-wrap:wrap}
+.chk{display:flex;gap:7px;align-items:flex-start;font-size:12.5px;margin:3px 0;color:var(--ink-2);cursor:pointer}.chk input{margin-top:2px}
+.chk.off{color:#ff8a6a}
+.sub{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3);margin:10px 0 3px}
+.chain{list-style:none;padding:0;margin:8px 0 0;font-size:12.5px;color:var(--ink-2)}
+.chain li{border-left:3px solid var(--line);padding:3px 0 3px 8px;margin:0 0 5px}.chain li b{color:var(--ink)}
+.chain li.bad{border-color:#ff5a36}.chain li.warn{border-color:#ec8a3c}.chain li.ok{border-color:#7fd18b}
+.assume{display:grid;grid-template-columns:1fr 84px;gap:4px 8px;align-items:center;font-size:12px;margin-top:6px}.assume input{width:84px}
+.srcs-mini{font-size:11.5px;color:var(--ink-3);margin:6px 0 0;padding-left:16px}
 .mini{width:100%;border-collapse:collapse;font-size:12px;margin-top:4px}
 .mini td,.mini th{padding:3px 4px;border-bottom:1px solid var(--grid);text-align:left;color:var(--ink-2)}
 .mini td.num,.mini th.num{text-align:right;font-variant-numeric:tabular-nums}
@@ -143,6 +153,13 @@ body.el [lang=en], body:not(.el) [lang=el]{display:none!important}
 .sitrep p,.sitrep li{font-size:13px;color:var(--ink)} .sitrep ul{margin:4px 0;padding-left:18px}
 textarea.warn{width:100%;min-height:110px;background:var(--surface-2);color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:8px;font:13px/1.45 var(--font)}
 input.num{width:70px;background:var(--surface-2);color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:5px 6px;font:12.5px var(--font)}
+.sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.skip{position:absolute;left:8px;top:-60px;background:#ffc27a;color:#16110b;padding:8px 12px;border-radius:4px;font-weight:600;z-index:100;text-decoration:none}
+.skip:focus{top:8px}
+.btn:focus-visible,.tabs button:focus-visible,.seg button:focus-visible,.lang button:focus-visible,.li:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible,.reset:focus-visible{outline:2px solid #ffc27a;outline-offset:2px}
+.find-comm{display:flex;gap:6px;margin-bottom:8px}
+.find-comm input{flex:1;min-width:0;background:var(--surface-2);color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:6px 8px;font:13px var(--font)}
+@media (prefers-reduced-motion: reduce){ .pulse{animation:none} }
 @media print{
   body.modal-open .wrap{display:none!important}
   body.modal-open #modal{position:static;background:#fff;padding:0}
@@ -156,6 +173,7 @@ input.num{width:70px;background:var(--surface-2);color:var(--ink);border:1px sol
 </style>
 </head>
 <body>
+<a class="skip" href="#mainMap" data-t="x_skip"></a>
 <div class="wrap">
 <header>
   <div>
@@ -195,6 +213,7 @@ input.num{width:70px;background:var(--surface-2);color:var(--ink);border:1px sol
     <button data-v="seismic" aria-pressed="false" data-t="L_seismic"></button>
     <button data-v="response" aria-pressed="false" data-t="L_response"></button>
     <button data-v="weather" aria-pressed="false" data-t="L_weather"></button>
+    <button data-v="exits" aria-pressed="false" data-t="L_exits"></button>
   </div></label>
   <label><span data-t="from"></span><select id="fFrom"></select></label>
   <label><span data-t="to"></span><select id="fTo"></select></label>
@@ -203,7 +222,7 @@ input.num{width:70px;background:var(--surface-2);color:var(--ink);border:1px sol
 
 <div class="kpis" id="kpis"></div>
 
-<div class="main">
+<main class="main" id="mainMap" tabindex="-1">
   <div class="panel">
     <div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><h2 id="mapTitle"></h2><button class="btn" id="zoomBtn" hidden></button></div>
     <div class="ph" id="mapSub"></div>
@@ -216,6 +235,7 @@ input.num{width:70px;background:var(--surface-2);color:var(--ink);border:1px sol
       <label><input type="checkbox" id="tQuakes"> <span data-t="t_eq"></span></label>
       <label><input type="checkbox" id="tLiveF" checked> <span data-t="t_lf"></span></label>
       <label><input type="checkbox" id="tLiveQ" checked> <span data-t="t_lq"></span></label>
+      <label><input type="checkbox" id="tCrit"> <span data-t="t_crit"></span></label>
     </div>
   </div>
   <div class="side">
@@ -223,15 +243,18 @@ input.num{width:70px;background:var(--surface-2);color:var(--ink);border:1px sol
       <h2 data-t="x_tools"></h2>
       <div class="ph" data-t="x_tools_s"></div>
       <div class="tabs" role="tablist">
-        <button role="tab" data-tab="inc" aria-selected="true" data-t="x_tab_inc"></button>
-        <button role="tab" data-tab="cov" aria-selected="false" data-t="x_tab_cov"></button>
-        <button role="tab" data-tab="wx" aria-selected="false" data-t="x_tab_wx"></button>
+        <button role="tab" id="tab-inc" data-tab="inc" aria-selected="true" aria-controls="toolBody" data-t="x_tab_inc"></button>
+        <button role="tab" id="tab-cov" data-tab="cov" aria-selected="false" aria-controls="toolBody" tabindex="-1" data-t="x_tab_cov"></button>
+        <button role="tab" id="tab-wx" data-tab="wx" aria-selected="false" aria-controls="toolBody" tabindex="-1" data-t="x_tab_wx"></button>
+        <button role="tab" id="tab-exits" data-tab="exits" aria-selected="false" aria-controls="toolBody" tabindex="-1" data-t="x_tab_exits"></button>
+        <button role="tab" id="tab-casc" data-tab="casc" aria-selected="false" aria-controls="toolBody" tabindex="-1" data-t="x_tab_casc"></button>
       </div>
-      <div id="toolBody"></div>
+      <div id="toolBody" role="tabpanel" aria-labelledby="tab-inc"></div>
     </div>
     <div class="panel">
       <h2 data-t="detail"></h2>
       <div class="ph" data-t="detail_s"></div>
+      <div class="find-comm"><label class="sr-only" for="findComm" data-t="x_find"></label><input id="findComm" list="commList" autocomplete="off"><datalist id="commList"></datalist></div>
       <div id="detailBody"></div>
     </div>
     <div class="panel">
@@ -244,7 +267,7 @@ input.num{width:70px;background:var(--surface-2);color:var(--ink);border:1px sol
       <div class="scen-out" id="scenOut"></div>
     </div>
   </div>
-</div>
+</main>
 
 <div class="charts">
   <div class="panel chart"><h2 id="c1t"></h2><div class="ph" id="c1s"></div><div id="c1"></div></div>
@@ -297,12 +320,16 @@ input.num{width:70px;background:var(--surface-2);color:var(--ink);border:1px sol
     <li><b>Local Administrative Units (LAU) 2024, 1:1M, with population</b>, Eurostat GISCO. © EuroGeographics for the administrative boundaries. Commercial reuse terms to be confirmed before any paid deployment.</li>
     <li><b>Fire stations</b>: 15 sites from the Cyprus Fire Service list (ERATOSTHENES data hub; no licence stated) plus 16 rural stations named in the Fire Service station directory as republished by Cyprus Police News (3 Aug 2021), placed at their community's centre.</li>
     <li><b>Hospitals</b>: public general hospitals with A&amp;E run by the State Health Services Organisation (OKYPY), per the UK FCDO list of hospitals in Cyprus; placed at their community's centre.</li>
+    <li><b>Roads and site positions</b>: © OpenStreetMap contributors, Open Database License 1.0 (Geofabrik Cyprus extract, 6 Dec 2026). Used for the ways-out analysis and to place power and desalination plants.</li>
+    <li><b>Power stations</b>: installed capacity from the Electricity Authority of Cyprus (EAC) power plant capacity page. <b>Demand and availability</b>: Cyprus Transmission System Operator figures as reported by Cyprus Mail (22 Jul and 10 Aug 2026) and CBN (8 Jul 2025).</li>
+    <li><b>Desalination</b>: supply areas from the Water Development Department (WDD) desalination page and the EIB Vasilikos–Nicosia conveyor record; capacities as reported by Cyprus Mail (5 Apr and 28 Jun 2026) and Politis (2025); EAC for the Vasilikos plant.</li>
   </ul>
-  <div lang="en"><b>Known limits.</b> Distances are straight-line from community centres, not road travel time; rural station and hospital positions are approximate. EFFIS maps only larger fires (about 75–80% of burnt area). Earthquake counts fall after 2016 because contributing catalogues changed, so they are used as a <i>spatial</i> measure, not a trend. Population covers government-controlled areas only. Rural hospitals (e.g. Polis Chrysochous, Kyperounta) are not counted as A&amp;E. No fire-danger index, road network or utility layer yet.</div>
-  <div lang="el"><b>Περιορισμοί.</b> Οι αποστάσεις είναι ευθύγραμμες από το κέντρο κάθε κοινότητας, όχι χρόνος οδικής μετάβασης· οι θέσεις αγροτικών σταθμών και νοσοκομείων είναι κατά προσέγγιση. Το EFFIS χαρτογραφεί μόνο μεγάλες πυρκαγιές (περίπου 75–80% της καμένης έκτασης). Ο αριθμός σεισμών μειώνεται μετά το 2016 λόγω αλλαγών στους καταλόγους, γι' αυτό χρησιμοποιείται μόνο <i>χωρικά</i>. Ο πληθυσμός αφορά μόνο τις ελεγχόμενες από την Κυβέρνηση περιοχές. Τα αγροτικά νοσοκομεία (π.χ. Πόλη Χρυσοχούς, Κυπερούντα) δεν υπολογίζονται ως ΤΑΕΠ. Δεν περιλαμβάνονται ακόμη δείκτης κινδύνου πυρκαγιάς, οδικό δίκτυο ή υποδομές κοινής ωφέλειας.</div>
+  <div lang="en"><b>Known limits.</b> Distances are straight-line from community centres, not road travel time; rural station and hospital positions are approximate. EFFIS maps only larger fires (about 75–80% of burnt area). Earthquake counts fall after 2016 because contributing catalogues changed, so they are used as a <i>spatial</i> measure, not a trend. Population covers government-controlled areas only. Rural hospitals (e.g. Polis Chrysochous, Kyperounta) are not counted as A&amp;E. Ways out use OpenStreetMap, whose road coverage and surface tags are incomplete. The power and water cascade is an indicative chain from public figures, not a grid or hydraulic model.</div>
+  <div lang="el"><b>Περιορισμοί.</b> Οι αποστάσεις είναι ευθύγραμμες από το κέντρο κάθε κοινότητας, όχι χρόνος οδικής μετάβασης· οι θέσεις αγροτικών σταθμών και νοσοκομείων είναι κατά προσέγγιση. Το EFFIS χαρτογραφεί μόνο μεγάλες πυρκαγιές (περίπου 75–80% της καμένης έκτασης). Ο αριθμός σεισμών μειώνεται μετά το 2016 λόγω αλλαγών στους καταλόγους, γι' αυτό χρησιμοποιείται μόνο <i>χωρικά</i>. Ο πληθυσμός αφορά μόνο τις ελεγχόμενες από την Κυβέρνηση περιοχές. Τα αγροτικά νοσοκομεία (π.χ. Πόλη Χρυσοχούς, Κυπερούντα) δεν υπολογίζονται ως ΤΑΕΠ. Οι οδοί διαφυγής βασίζονται στο OpenStreetMap, του οποίου η κάλυψη δρόμων και οι ενδείξεις επιφάνειας είναι ελλιπείς. Η αλυσίδα ρεύματος και νερού είναι ενδεικτική, από δημόσια στοιχεία, όχι μοντέλο ηλεκτρικού ή υδραυλικού δικτύου.</div>
 </footer>
 </div>
 <div id="tip" role="tooltip"></div>
+<div id="announce" class="sr-only" aria-live="polite"></div>
 <div id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal-card">
   <div class="modal-head"><b id="modalTitle"></b><div class="row" style="margin:0"><button class="btn" id="mCopy" data-t="x_copy"></button><button class="btn" id="mPrint" data-t="x_print"></button><button class="btn" id="mClose" data-t="x_close"></button></div></div>
   <div id="modalBody"></div></div></div>
@@ -349,7 +376,7 @@ x_tools:"Planning tools",x_tools_s:"Work through an incident, test station cover
   x_wind:(dir,ws,to,src)=>`Wind ${src}: from ${dir}, ${ws} km/h, pushing fire towards ${to}`,x_src_fc:"(forecast)",x_src_man:"(set by hand)",x_src_def:"(assumed, no forecast)",
   x_set_wind:"Set wind",x_from:"from",x_apply:"Apply",x_auto:"Use forecast",
   x_z1:"Evacuate first",x_z1d:d=>`within 3 km, or downwind up to ${d} km`,x_z2:"Prepare to evacuate",x_z2d:d=>`within 6 km, or downwind up to ${d} km`,
-  x_comm:n=>`${n} ${n===1?"community":"communities"}`,kmh:"km/h",x_zs:["First","Prepare"],x_zoom_in:"Zoom to incident",x_zoom_out:"Whole island",x_wind_s:(dir,ws,to,src)=>`from ${dir}, ${ws} km/h, towards ${to} ${src}`,x_people:"people",
+  x_comm:n=>`${n} ${n===1?"community":"communities"}`,x_skip:"Skip to the map and tools",x_find:"Find a community",x_find_ph:"Find a community…",x_post_at:n=>`Add post at ${n}`,x_rm_pick:"Mark a station unavailable…",x_ann_post:n=>`Temporary post added at ${n}`,x_ann_inc:(n,a,b)=>`Incident set near ${n}. Evacuate first: ${a} people. Prepare: ${b} people.`,x_ann_sel:n=>`Selected ${n}`,x_val:"Value",x_item:"Item",kmh:"km/h",x_zs:["First","Prepare"],x_zoom_in:"Zoom to incident",x_zoom_out:"Whole island",x_wind_s:(dir,ws,to,src)=>`from ${dir}, ${ws} km/h, towards ${to} ${src}`,x_people:"people",
   x_th:["Community","km","Direction","People","Zone"],x_reception:"Suggested reception towns (upwind, 8–40 km)",x_none_rec:"None found in range; choose manually.",
   x_stations:"Nearest stations",x_hospital:"Nearest A&E",x_sitrep:"Situation report",x_warn:"Public warning text",
   x_ind_note:"Indicative rule of thumb from distance and wind direction, not a fire-spread model. Decisions stay with the incident commander.",
@@ -376,8 +403,8 @@ x_tools:"Planning tools",x_tools_s:"Work through an incident, test station cover
   sr:{title:"SITUATION REPORT",demo:"Cyprus Resilience Picture · open-data demonstrator · not an official document",time:"Time",loc:"Location",type:"Type",wild:"Wildfire",wind:"Wind",fw:"Fire weather today",s1:"1. Communities at risk",s2:"2. Resources",s3:"3. Suggested reception towns",s4:"4. Public warning (draft)",s5:"5. Notes",tot:"Total",live:"source: live satellite hotspot",firstseen:"first detected",caveat:"Indicative zones from distance and wind only; straight-line distances; public data. Not an official warning. Emergency: 112."},
   live_t:"Live situation",live_fires:"Fire hotspots, last 48 hours",live_quakes:"Earthquakes, last 7 days",t_lf:"Live fire hotspots (●)",t_lq:"Live earthquakes, 7 days (◎)",
   lk_f:"Active fires (48 h)",lk_q:"Earthquakes (7 days)",lk_a:"Alerts",checked:"checked",ago:(n,u)=>`${n} ${u} ago`,u:{m:"min",h:"h",d:"d"},justnow:"just now",
-  src_ok:"working",src_bad:"unavailable",src_e:"Earthquakes (EMSC)",src_f:"Fires (NASA FIRMS)",waiting:"Waiting for the first live update…",
-  offline:"Live feed only loads on the published website. This copy shows the base data.",nofire:"No fire hotspots detected in the last 48 hours.",noquake:"No earthquakes in the last 7 days.",
+  src_ok:"working",src_bad:"unavailable",src_e:"Earthquakes (EMSC)",src_f:"Fires (NASA FIRMS)",src_w:"Fire weather (Open-Meteo)",waiting:"Waiting for the first live update…",
+  offline:"Live data isn't available here right now. Showing the base data.",nofire:"No fire hotspots detected in the last 48 hours.",noquake:"No earthquakes in the last 7 days.",
   alert:"ALERT",ind:"likely industrial heat",low:"low confidence",near:"near",within:(p,r)=>`${p} residents within ${r} km`,stn:"Station",hosp:"A&E",px:n=>`${n} satellite pixel${n===1?"":"s"}`,offshore:k=>`${k} km offshore`,
   liveTip:"Live fire hotspot",liveQ:"Live earthquake",maxm:m=>`strongest M${m}`},
  el:{district:"Επαρχία",layer:"Επίπεδο χάρτη",L_risk:"Σύνθετος κίνδυνος",L_wildfire:"Πυρκαγιές",L_seismic:"Σεισμοί",L_response:"Κενό ανταπόκρισης",from:"Πυρκαγιές από",to:"έως",reset:"Επαναφορά",
@@ -419,7 +446,7 @@ x_tools:"Εργαλεία σχεδιασμού",x_tools_s:"Επεξεργαστ�
   x_wind:(dir,ws,to,src)=>`Άνεμος ${src}: από ${dir}, ${ws} χλμ./ώρα, ωθεί τη φωτιά προς ${to}`,x_src_fc:"(πρόγνωση)",x_src_man:"(χειροκίνητα)",x_src_def:"(εκτίμηση, χωρίς πρόγνωση)",
   x_set_wind:"Ορισμός ανέμου",x_from:"από",x_apply:"Εφαρμογή",x_auto:"Χρήση πρόγνωσης",
   x_z1:"Άμεση απομάκρυνση",x_z1d:d=>`σε 3 χλμ., ή κατά τη φορά του ανέμου έως ${d} χλμ.`,x_z2:"Ετοιμότητα απομάκρυνσης",x_z2d:d=>`σε 6 χλμ., ή κατά τη φορά του ανέμου έως ${d} χλμ.`,
-  x_comm:n=>`${n} ${n===1?"κοινότητα":"κοινότητες"}`,kmh:"χλμ./ώρα",x_zs:["Άμεση","Ετοιμότητα"],x_zoom_in:"Εστίαση στο συμβάν",x_zoom_out:"Όλη η Κύπρος",x_wind_s:(dir,ws,to,src)=>`από ${dir}, ${ws} χλμ./ώρα, προς ${to} ${src}`,x_people:"άτομα",
+  x_comm:n=>`${n} ${n===1?"κοινότητα":"κοινότητες"}`,x_skip:"Μετάβαση στον χάρτη και τα εργαλεία",x_find:"Αναζήτηση κοινότητας",x_find_ph:"Αναζήτηση κοινότητας…",x_post_at:n=>`Προσωρινό σημείο: ${n}`,x_rm_pick:"Σημείωση μη διαθέσιμου σταθμού…",x_ann_post:n=>`Προστέθηκε προσωρινό σημείο: ${n}`,x_ann_inc:(n,a,b)=>`Συμβάν στην περιοχή ${n}. Άμεση απομάκρυνση: ${a} άτομα. Ετοιμότητα: ${b} άτομα.`,x_ann_sel:n=>`Επιλέχθηκε: ${n}`,x_val:"Τιμή",x_item:"Στοιχείο",kmh:"χλμ./ώρα",x_zs:["Άμεση","Ετοιμότητα"],x_zoom_in:"Εστίαση στο συμβάν",x_zoom_out:"Όλη η Κύπρος",x_wind_s:(dir,ws,to,src)=>`από ${dir}, ${ws} χλμ./ώρα, προς ${to} ${src}`,x_people:"άτομα",
   x_th:["Κοινότητα","χλμ.","Κατεύθυνση","Άτομα","Ζώνη"],x_reception:"Προτεινόμενοι τόποι υποδοχής (αντίθετα από τον άνεμο, 8–40 χλμ.)",x_none_rec:"Δεν βρέθηκαν σε αυτή την απόσταση· επιλέξτε χειροκίνητα.",
   x_stations:"Πλησιέστεροι σταθμοί",x_hospital:"Πλησιέστερο ΤΑΕΠ",x_sitrep:"Αναφορά κατάστασης",x_warn:"Κείμενο προειδοποίησης",
   x_ind_note:"Ενδεικτικός κανόνας με βάση την απόσταση και τον άνεμο, όχι μοντέλο εξάπλωσης. Οι αποφάσεις ανήκουν στον επικεφαλής του συμβάντος.",
@@ -446,11 +473,91 @@ x_tools:"Εργαλεία σχεδιασμού",x_tools_s:"Επεξεργαστ�
   sr:{title:"ΑΝΑΦΟΡΑ ΚΑΤΑΣΤΑΣΗΣ",demo:"Εικόνα Ανθεκτικότητας Κύπρου · επίδειξη με ανοικτά δεδομένα · όχι επίσημο έγγραφο",time:"Ώρα",loc:"Τοποθεσία",type:"Είδος",wild:"Πυρκαγιά",wind:"Άνεμος",fw:"Καιρός πυρκαγιάς σήμερα",s1:"1. Κοινότητες σε κίνδυνο",s2:"2. Δυνάμεις",s3:"3. Προτεινόμενοι τόποι υποδοχής",s4:"4. Προειδοποίηση κοινού (προσχέδιο)",s5:"5. Σημειώσεις",tot:"Σύνολο",live:"πηγή: ζωντανή δορυφορική εστία",firstseen:"πρώτος εντοπισμός",caveat:"Ενδεικτικές ζώνες μόνο από απόσταση και άνεμο· ευθύγραμμες αποστάσεις· δημόσια δεδομένα. Όχι επίσημη προειδοποίηση. Έκτακτη ανάγκη: 112."},
   live_t:"Τρέχουσα κατάσταση",live_fires:"Εστίες πυρκαγιάς, τελευταίες 48 ώρες",live_quakes:"Σεισμοί, τελευταίες 7 ημέρες",t_lf:"Ζωντανές εστίες πυρκαγιάς (●)",t_lq:"Ζωντανοί σεισμοί, 7 ημέρες (◎)",
   lk_f:"Ενεργές πυρκαγιές (48 ώρες)",lk_q:"Σεισμοί (7 ημέρες)",lk_a:"Ειδοποιήσεις",checked:"έλεγχος",ago:(n,u)=>`πριν ${n} ${u}`,u:{m:"λεπτά",h:"ώρες",d:"ημ."},justnow:"μόλις τώρα",
-  src_ok:"λειτουργεί",src_bad:"μη διαθέσιμο",src_e:"Σεισμοί (EMSC)",src_f:"Πυρκαγιές (NASA FIRMS)",waiting:"Αναμονή για την πρώτη ενημέρωση…",
-  offline:"Τα ζωντανά δεδομένα φορτώνουν μόνο στη δημοσιευμένη ιστοσελίδα. Εδώ εμφανίζονται τα βασικά δεδομένα.",nofire:"Δεν εντοπίστηκαν εστίες πυρκαγιάς τις τελευταίες 48 ώρες.",noquake:"Δεν σημειώθηκαν σεισμοί τις τελευταίες 7 ημέρες.",
+  src_ok:"λειτουργεί",src_bad:"μη διαθέσιμο",src_e:"Σεισμοί (EMSC)",src_f:"Πυρκαγιές (NASA FIRMS)",src_w:"Καιρός πυρκαγιάς (Open-Meteo)",waiting:"Αναμονή για την πρώτη ενημέρωση…",
+  offline:"Τα ζωντανά δεδομένα δεν είναι διαθέσιμα εδώ αυτή τη στιγμή. Εμφανίζονται τα βασικά δεδομένα.",nofire:"Δεν εντοπίστηκαν εστίες πυρκαγιάς τις τελευταίες 48 ώρες.",noquake:"Δεν σημειώθηκαν σεισμοί τις τελευταίες 7 ημέρες.",
   alert:"ΕΙΔΟΠΟΙΗΣΗ",ind:"πιθανή βιομηχανική πηγή",low:"χαμηλή βεβαιότητα",near:"κοντά σε",within:(p,r)=>`${p} κάτοικοι σε ${r} χλμ.`,stn:"Σταθμός",hosp:"ΤΑΕΠ",px:n=>`${n} δορυφορικά εικονοστοιχεία`,offshore:k=>`${k} χλμ. στη θάλασσα`,
   liveTip:"Ζωντανή εστία πυρκαγιάς",liveQ:"Ζωντανός σεισμός",maxm:m=>`ισχυρότερος ${m}`}
 };
+Object.assign(T.en,{L_exits:"Ways out",t_crit:"Power and desalination plants",x_tab_exits:"Ways out",x_tab_casc:"Cascade",
+  m_exits:["Ways out: paved routes from each village","Separate paved routes from the village centre to 4 km beyond it, from OpenStreetMap roads. ✕ marks the single road that a one-route village depends on."],
+  ex_leg:["1 route","2 routes","3 routes","4 or more","Not assessed"],
+  ex_tip:(n,a)=>`Paved routes out: ${n} (${a} counting dirt tracks)`, ex_na:"Ways out: not assessed",
+  ex_choke:(r,k)=>`Single point: ${r||"unnamed road"}, ${k} km from the village`,
+  x_ex_intro:"Counts the separate paved roads out of each village, from OpenStreetMap. A village with one or two routes can be cut off by a single fire front, landslide or crash.",
+  x_ex_sum:(n1,p1,n2,p2)=>`<b>${n1}</b> communities (${p1} residents) have <b>one</b> paved road out. Another <b>${n2}</b> (${p2} residents) have <b>two</b>.`,
+  x_ex_hot:(k,d)=>`<b>${k}</b> of them have High or Very high fire weather on ${d}.`,
+  x_ex_th:["Community","Routes","Fire wx","Residents","Single point"],
+  x_ex_na:n=>`${n} communities not assessed: OpenStreetMap has no paved road at the village centre, or residents live away from the mapped village.`,
+  x_ex_method:"Method: maximum flow on OpenStreetMap roads inside the government-controlled area and the Bases, so routes into the north do not count. Untagged roads are assumed paved; roads tagged unpaved count only in the dirt-track figure. Check single points on the ground before relying on them.",
+  x_ex_inc_t:"Ways out",
+  x_ex_all_in:(n,z,r)=>`Every paved route out of <b>${n}</b> passes through the “${z}” zone (${r}).`,
+  x_ex_limited:l=>`In the zones with only one or two paved routes out: ${l}.`,
+  x_ex_none_inc:"No community in the zones depends on only one or two paved routes.",
+  x_routes:"Paved routes out",x_routes_v:(n,a)=>`${n} (${a} with dirt tracks)`,x_routes_na:"Not assessed",
+  x_casc_intro:"Switch off a power station or desalination plant and see what fails next: electricity first, then drinking water. Click a plant on the map or tick it below.",
+  x_casc_scen:"Time of day",x_casc_2011:"Replay 2011: lose Vasilikos",x_casc_clear:"Clear",x_casc_power:"Power stations",x_casc_water:"Desalination plants",
+  x_casc_site:"A whole-site loss (fire, explosion) also takes out plants on the same site",
+  x_casc_prot:"Protect desalination plants from rotating power cuts",
+  x_casc_ok:"Nothing is switched off. Supply covers demand in this scenario.",
+  c_gen:(l,a,d)=>`<b>Generation:</b> ${l} MW lost. About ${a} MW available against ${d} MW demand.`,
+  c_short:(m,p)=>`<b>Shortfall:</b> ${m} MW, ${p}% of demand.`,
+  c_noshort:"<b>No shortfall:</b> the remaining plants and renewables cover demand.",
+  c_cuts:(p,n)=>`<b>Electricity:</b> about ${p}% of customers in rotating cuts at any time, roughly ${n} residents.`,
+  c_cuts_prot:(p,n,m)=>`<b>Electricity:</b> with desalination (${m} MW) protected, everyone else faces rotating cuts at ${p}%, roughly ${n} residents at any time.`,
+  c_water:(s,l,c,n)=>`<b>Water, ${s}:</b> ${l}% of desalination capacity offline. Drinking-water supply down about ${c}% for ${n} residents.`,
+  c_first:x=>`First felt in: ${x}.`, c_viacuts:"Rotating power cuts also reach the remaining plants.", c_water_ok:s=>`<b>Water, ${s}:</b> no loss.`,
+  c_hosp:"<b>Hospitals:</b> the 6 public A&amp;E hospitals would rely on priority feeders and backup generators. Confirm generator fuel hours with OKYPY.",
+  c_appeal:(m,p)=>`<b>To avoid rotating cuts:</b> demand must fall by ${m} MW (${p}%), for example through a public appeal or cuts by large users.`,
+  c_desal_mw:m=>`Desalination plants draw about ${m} MW.`, c_siteloss:n=>`Lost with the site: ${n}.`,
+  x_casc_assume:"Assumptions (edit to match official figures)",
+  a_lbl:{demand:"Demand (MW)",solar:"Solar output (MW)",wind:"Wind output (MW)",avail:"Conventional availability (%)",share:"Desalination share of drinking water (%)",kwh:"Desalination energy (kWh/m³)"},
+  x_casc_src:"Sources and what is not modelled",x_casc_map:"Show water impact on map",
+  m_casc:"Cascade: drinking-water supply loss by network",
+  m_casc_s:p=>(p>0?`Electricity: about ${p}% of customers in rotating cuts. `:"")+"Colour: drinking-water reduction in each community's supply network.",
+  casc_leg:["No loss","Under 10%","10–25%","25% or more","Not connected"],
+  c_off:"out of service",c_m3:"m³/day",c_tip_on:"Click to switch off (Cascade tab)",c_tip_off:"Out of service. Click to restore (Cascade tab)",
+  x_casc_note:"Indicative chain from public figures, not a grid model. The TSO, EAC and WDD hold the real numbers; with them this becomes an operational tool.",
+  ann_casc:(l,p)=>`Cascade updated: ${l} MW lost, ${p}% of customers in rotating cuts.`});
+Object.assign(T.el,{L_exits:"Οδοί διαφυγής",t_crit:"Σταθμοί ηλεκτροπαραγωγής και αφαλάτωσης",x_tab_exits:"Έξοδοι",x_tab_casc:"Αλυσίδα",
+  m_exits:["Οδοί διαφυγής: ασφαλτοστρωμένες έξοδοι κάθε χωριού","Ξεχωριστές ασφαλτοστρωμένες διαδρομές από το κέντρο του χωριού έως 4 χλμ. πέρα από αυτό, από τους δρόμους του OpenStreetMap. Το ✕ δείχνει τον μοναδικό δρόμο από τον οποίο εξαρτάται ένα χωριό με μία έξοδο."],
+  ex_leg:["1 έξοδος","2 έξοδοι","3 έξοδοι","4 ή περισσότερες","Δεν αξιολογήθηκε"],
+  ex_tip:(n,a)=>`Ασφαλτοστρωμένες έξοδοι: ${n} (${a} μαζί με χωματόδρομους)`, ex_na:"Οδοί διαφυγής: δεν αξιολογήθηκε",
+  ex_choke:(r,k)=>`Μοναδικό σημείο: ${r||"ανώνυμος δρόμος"}, ${k} χλμ. από το χωριό`,
+  x_ex_intro:"Μετρά τους ξεχωριστούς ασφαλτοστρωμένους δρόμους εξόδου από κάθε χωριό, με βάση το OpenStreetMap. Ένα χωριό με μία ή δύο εξόδους μπορεί να αποκοπεί από ένα μέτωπο πυρκαγιάς, μια κατολίσθηση ή ένα τροχαίο.",
+  x_ex_sum:(n1,p1,n2,p2)=>`<b>${n1}</b> κοινότητες (${p1} κάτοικοι) έχουν <b>μία</b> ασφαλτοστρωμένη έξοδο. Άλλες <b>${n2}</b> (${p2} κάτοικοι) έχουν <b>δύο</b>.`,
+  x_ex_hot:(k,d)=>`<b>${k}</b> από αυτές έχουν Υψηλό ή Πολύ υψηλό καιρό πυρκαγιάς (${d}).`,
+  x_ex_th:["Κοινότητα","Έξοδοι","Καιρός","Κάτοικοι","Μοναδικό σημείο"],
+  x_ex_na:n=>`Δεν αξιολογήθηκαν ${n} κοινότητες: το OpenStreetMap δεν έχει ασφαλτοστρωμένο δρόμο στο κέντρο του χωριού ή οι κάτοικοι δεν ζουν στο χαρτογραφημένο χωριό.`,
+  x_ex_method:"Μέθοδος: μέγιστη ροή στους δρόμους του OpenStreetMap εντός των ελεγχόμενων από την Κυβέρνηση περιοχών και των Βάσεων, ώστε να μη μετρούν διαδρομές προς τα κατεχόμενα. Δρόμοι χωρίς ένδειξη επιφάνειας θεωρούνται ασφαλτοστρωμένοι· όσοι σημειώνονται ως χωματόδρομοι μετρούν μόνο στον δεύτερο αριθμό. Επιβεβαιώστε τα μοναδικά σημεία επί τόπου πριν βασιστείτε σε αυτά.",
+  x_ex_inc_t:"Οδοί διαφυγής",
+  x_ex_all_in:(n,z,r)=>`Κάθε ασφαλτοστρωμένη έξοδος από <b>${n}</b> περνά από τη ζώνη «${z}» (${r}).`,
+  x_ex_limited:l=>`Στις ζώνες, με μόνο μία ή δύο ασφαλτοστρωμένες εξόδους: ${l}.`,
+  x_ex_none_inc:"Καμία κοινότητα στις ζώνες δεν εξαρτάται από μόνο μία ή δύο εξόδους.",
+  x_routes:"Ασφαλτοστρωμένες έξοδοι",x_routes_v:(n,a)=>`${n} (${a} με χωματόδρομους)`,x_routes_na:"Δεν αξιολογήθηκε",
+  x_casc_intro:"Θέστε εκτός λειτουργίας έναν σταθμό ηλεκτροπαραγωγής ή αφαλάτωσης και δείτε τι ακολουθεί: πρώτα το ρεύμα, μετά το πόσιμο νερό. Πατήστε έναν σταθμό στον χάρτη ή επιλέξτε τον παρακάτω.",
+  x_casc_scen:"Ώρα της ημέρας",x_casc_2011:"Επανάληψη 2011: απώλεια Βασιλικού",x_casc_clear:"Καθαρισμός",x_casc_power:"Σταθμοί ηλεκτροπαραγωγής",x_casc_water:"Μονάδες αφαλάτωσης",
+  x_casc_site:"Η απώλεια ολόκληρου του χώρου (πυρκαγιά, έκρηξη) θέτει εκτός και τις μονάδες στον ίδιο χώρο",
+  x_casc_prot:"Προστασία των μονάδων αφαλάτωσης από τις εκ περιτροπής διακοπές ρεύματος",
+  x_casc_ok:"Τίποτα δεν είναι εκτός λειτουργίας. Η παραγωγή καλύπτει τη ζήτηση σε αυτό το σενάριο.",
+  c_gen:(l,a,d)=>`<b>Παραγωγή:</b> χάνονται ${l} MW. Διαθέσιμα περίπου ${a} MW έναντι ζήτησης ${d} MW.`,
+  c_short:(m,p)=>`<b>Έλλειμμα:</b> ${m} MW, το ${p}% της ζήτησης.`,
+  c_noshort:"<b>Χωρίς έλλειμμα:</b> οι υπόλοιποι σταθμοί και οι ΑΠΕ καλύπτουν τη ζήτηση.",
+  c_cuts:(p,n)=>`<b>Ρεύμα:</b> περίπου ${p}% των καταναλωτών σε εκ περιτροπής διακοπές ανά πάσα στιγμή, περίπου ${n} κάτοικοι.`,
+  c_cuts_prot:(p,n,m)=>`<b>Ρεύμα:</b> με προστατευμένη την αφαλάτωση (${m} MW), όλοι οι άλλοι έχουν εκ περιτροπής διακοπές στο ${p}%, περίπου ${n} κάτοικοι ανά πάσα στιγμή.`,
+  c_water:(s,l,c,n)=>`<b>Νερό, ${s}:</b> ${l}% της δυναμικότητας αφαλάτωσης εκτός. Μείωση πόσιμου νερού περίπου ${c}% για ${n} κατοίκους.`,
+  c_first:x=>`Πρώτα επηρεάζονται: ${x}.`, c_viacuts:"Οι εκ περιτροπής διακοπές ρεύματος επηρεάζουν και τις υπόλοιπες μονάδες.", c_water_ok:s=>`<b>Νερό, ${s}:</b> καμία απώλεια.`,
+  c_hosp:"<b>Νοσοκομεία:</b> τα 6 δημόσια νοσοκομεία με ΤΑΕΠ θα στηρίζονταν σε γραμμές προτεραιότητας και εφεδρικές γεννήτριες. Επιβεβαιώστε τις ώρες καυσίμου με τον ΟΚΥπΥ.",
+  c_appeal:(m,p)=>`<b>Για αποφυγή διακοπών:</b> η ζήτηση πρέπει να μειωθεί κατά ${m} MW (${p}%), π.χ. με έκκληση προς το κοινό ή περικοπές μεγάλων καταναλωτών.`,
+  c_desal_mw:m=>`Οι μονάδες αφαλάτωσης καταναλώνουν περίπου ${m} MW.`, c_siteloss:n=>`Χάνεται μαζί με τον χώρο: ${n}.`,
+  x_casc_assume:"Παραδοχές (προσαρμόστε στα επίσημα στοιχεία)",
+  a_lbl:{demand:"Ζήτηση (MW)",solar:"Παραγωγή φωτοβολταϊκών (MW)",wind:"Αιολική παραγωγή (MW)",avail:"Διαθεσιμότητα συμβατικών (%)",share:"Μερίδιο αφαλάτωσης στο πόσιμο νερό (%)",kwh:"Ενέργεια αφαλάτωσης (kWh/m³)"},
+  x_casc_src:"Πηγές και όσα δεν περιλαμβάνονται",x_casc_map:"Επίπτωση στο νερό στον χάρτη",
+  m_casc:"Αλυσίδα: μείωση πόσιμου νερού ανά δίκτυο",
+  m_casc_s:p=>(p>0?`Ρεύμα: περίπου ${p}% των καταναλωτών σε εκ περιτροπής διακοπές. `:"")+"Χρώμα: μείωση πόσιμου νερού στο δίκτυο κάθε κοινότητας.",
+  casc_leg:["Καμία απώλεια","Κάτω από 10%","10–25%","25% και άνω","Εκτός δικτύων"],
+  c_off:"εκτός λειτουργίας",c_m3:"m³/ημέρα",c_tip_on:"Πατήστε για θέση εκτός λειτουργίας (καρτέλα Αλυσίδα)",c_tip_off:"Εκτός λειτουργίας. Πατήστε για επαναφορά (καρτέλα Αλυσίδα)",
+  x_casc_note:"Ενδεικτική αλυσίδα από δημόσια στοιχεία, όχι μοντέλο δικτύου. Ο ΔΣΜΚ, η ΑΗΚ και το ΤΑΥ έχουν τα πραγματικά στοιχεία· με αυτά γίνεται επιχειρησιακό εργαλείο.",
+  ann_casc:(l,p)=>`Η αλυσίδα ενημερώθηκε: χάνονται ${l} MW, ${p}% των καταναλωτών σε εκ περιτροπής διακοπές.`});
 let L = "en"; const t = k => T[L][k];
 const $ = s => document.querySelector(s);
 const loc = () => L==="el"?"el-GR":"en-GB";
@@ -483,6 +590,8 @@ function fillSelects(){
   sH.innerHTML = ["wildfire","seismic","response"].map(h=>`<option value="${h}">${t("H_"+h)}</option>`).join("");
   fD.value=v1; sD.value=v2; sH.value=v3;
   document.querySelectorAll("[data-t]").forEach(el=>el.textContent=t(el.dataset.t));
+  const fc=document.getElementById("findComm"); if(fc){ fc.placeholder=t("x_find_ph");
+    document.getElementById("commList").innerHTML=C.map(c=>`<option value="${cn(c)} · ${dn(c.district)}"></option>`).join(""); }
 }
 $("#fFrom").innerHTML = YEARS.map(y=>`<option>${y}</option>`).join("");
 $("#fTo").innerHTML = YEARS.map(y=>`<option>${y}</option>`).join(""); $("#fTo").value="2026";
@@ -490,9 +599,9 @@ fD.onchange = ()=>{ S.district=fD.value; if(S.district!=="All"&&S.district!=="Ke
 $("#fFrom").onchange = ()=>{ S.from=+$("#fFrom").value; if(S.from>S.to){S.to=S.from;$("#fTo").value=S.to;} render(); };
 $("#fTo").onchange = ()=>{ S.to=+$("#fTo").value; if(S.to<S.from){S.from=S.to;$("#fFrom").value=S.from;} render(); };
 document.querySelectorAll("#fLayer button").forEach(b=>b.onclick=()=>{ document.querySelectorAll("#fLayer button").forEach(x=>x.setAttribute("aria-pressed",x===b)); S.layer=b.dataset.v; S.quake=null; render(); });
-$("#reset").onclick = ()=>{ S.zoom=false; S.inc=null; S.incWind=null; S.posts=[]; S.removed=new Set(); WHATIF=null; S.quake=null; if(S.mode) setMode(S.mode); S.district="All";S.from=2016;S.to=2026;S.layer="risk";S.sel=null; fD.value="All";$("#fFrom").value=2016;$("#fTo").value=2026; document.querySelectorAll("#fLayer button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.v==="risk")); render(); };
+$("#reset").onclick = ()=>{ S.cOff=new Set(); S.cA={}; S.zoom=false; S.inc=null; S.incWind=null; S.posts=[]; S.removed=new Set(); WHATIF=null; S.quake=null; if(S.mode) setMode(S.mode); S.district="All";S.from=2016;S.to=2026;S.layer="risk";S.sel=null; fD.value="All";$("#fFrom").value=2016;$("#fTo").value=2026; document.querySelectorAll("#fLayer button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.v==="risk")); render(); };
 sD.onchange = sH.onchange = renderScenario;
-$("#tStations").onchange = $("#tQuakes").onchange = $("#tHosp").onchange = $("#tLiveF").onchange = $("#tLiveQ").onchange = drawMap;
+$("#tStations").onchange = $("#tQuakes").onchange = $("#tHosp").onchange = $("#tLiveF").onchange = $("#tLiveQ").onchange = $("#tCrit").onchange = drawMap;
 document.querySelectorAll(".lang button").forEach(b=>b.onclick=()=>{ L=b.dataset.l; document.body.classList.toggle("el",L==="el"); document.documentElement.lang=L;
   document.querySelectorAll(".lang button").forEach(x=>x.setAttribute("aria-pressed",x===b)); fillSelects(); render(); });
 
@@ -562,6 +671,16 @@ function layerSpec(burn){
     val:c=>mmiAt(q,c), col:v=>v<3?css("--none"):v<4?r[0]:v<5?r[1]:v<6?r[2]:r[3],
     legend:[[t("mmi")[0],css("--none")],[t("mmi")[1],r[0]],[t("mmi")[2],r[1]],[t("mmi")[3],r[2]],[t("mmi")[4],r[3]]],
     tip:c=>{const v=mmiAt(q,c); return [`${t("x_mmi")} ${roman(v)} (${fmt1(v)})`, scored(c)?`${t("pop")}: ${fmt(c.population)}`:t("nodata")];}}; }
+  if(S.layer==="exits") return {m:t("m_exits"),
+    val:c=>{ const e=exitsOf(c); return e?e[0]:null; }, col:v=>v==null?css("--none"):v<=1?r[3]:v===2?r[2]:v===3?r[1]:r[0],
+    legend:t("ex_leg").map((l,i)=>[l,i<4?r[3-i]:css("--none")]),
+    tip:c=>{ const e=exitsOf(c); if(!scored(c)) return [t("nodata")]; if(!e) return [t("ex_na"),`${t("pop")}: ${fmt(c.population)}`];
+      return [T[L].ex_tip(e[0],e[1]), e[0]===1&&e[2][0]?T[L].ex_choke(e[2][0][2],fmt1(e[2][0][3])):"", `${t("pop")}: ${fmt(c.population)}`]; }};
+  if(S.layer==="cascade"){ const K=cascade();
+    return {m:[t("m_casc"), T[L].m_casc_s(Math.round(100*K.shedHomes))],
+    val:c=>{ const k=sysOf(c); return k?K.sys[k].cut:null; }, col:v=>v==null?css("--none"):v<0.01?r[0]:v<0.10?r[1]:v<0.25?r[2]:r[3],
+    legend:t("casc_leg").map((l,i)=>[l,i<4?r[i]:css("--none")]),
+    tip:c=>{ const k=sysOf(c); if(!k) return [t("nodata")]; const S2=K.sys[k]; return [`${IF.systems[k][L]}`, `${fmt1(100*S2.cut)}%`, scored(c)?`${t("pop")}: ${fmt(c.population)}`:t("nodata")]; }}; }
   const WI=whatIfActive();
   return {m:WI?[t("m_resp")[0]+" · "+t("x_whatif"), t("x_whatif_s")]:t("m_resp"),
     val:c=>scored(c)?kmSt(c):null, col:v=>v==null?css("--none"):v<5?r[0]:v<8?r[1]:v<10?r[2]:r[3],
@@ -573,7 +692,7 @@ let SPEC=null;
 function drawMap(){
   applyView();
   SPEC=layerSpec(burnByCode());
-  $("#mapTitle").textContent=SPEC.m[0]; $("#mapSub").textContent=SPEC.m[1];
+  $("#mapTitle").textContent=SPEC.m[0]; $("#mapSub").textContent=SPEC.m[1]; svg.setAttribute("aria-label", SPEC.m[0]+". "+t("x_find")+": "+t("detail"));
   let h="";
   for(const c of C){ h+=`<path class="c${inDist(c)?"":" dim"}" data-c="${c.code}" d="${PATHS[c.code]}" fill="${SPEC.col(SPEC.val(c))}"/>`; }
   if(S.sel) h+=`<path d="${PATHS[S.sel]}" fill="none" stroke="#fff" stroke-width="1.8" pointer-events="none"/>`;
@@ -594,6 +713,14 @@ function drawMap(){
     LIVE.fires.forEach((f,i)=>{ const [x,y]=px(f.lon,f.lat); const col=f.industrial?"#9aa5b1":(f.confidence==="low"?"#c98a6e":"#ff5a36");
       h+=`<circle cx="${x}" cy="${y}" r="5.5" fill="${col}" stroke="#0b0f14" stroke-width="1.5" data-lf="${i}"/>`; }); }
   S.posts.forEach((p,i)=>{ const [x,y]=px(p.lon,p.lat); h+=`<circle cx="${x}" cy="${y}" r="7" fill="#7fd18b" stroke="#0b0f14" stroke-width="1.5" data-post="${i}"/><path d="M${x},${y-4}V${y+4}M${x-4},${y}H${x+4}" stroke="#0b0f14" stroke-width="2" pointer-events="none"/>`; });
+  if(S.layer==="exits"){ for(const c of C){ const e=exitsOf(c); if(!e||!(e[0]===1||(c.code===S.sel&&e[0]<=2))) continue;
+      e[2].forEach((p,i)=>{ const [x,y]=px(p[0],p[1]); h+=`<g data-ck="${c.code}|${i}"><circle cx="${x}" cy="${y}" r="7" fill="rgba(0,0,0,.001)" data-ck="${c.code}|${i}"/><path d="M${x-4},${y-4}L${x+4},${y+4}M${x+4},${y-4}L${x-4},${y+4}" stroke="#ff5a36" stroke-width="2.4" stroke-linecap="round" pointer-events="none"/></g>`; }); } }
+  if($("#tCrit").checked||S.tab==="casc"){ const K=cascade();
+    for(const p of IF.power){ const [x,y]=px(p.lon,p.lat), off=K.offIds.has(p.id);
+      h+=`<rect x="${x-7}" y="${y-7}" width="14" height="14" rx="2" fill="#0b0f14" stroke="${off?"#ff8a6a":"#e6b84c"}" stroke-width="1.8"${off?' stroke-dasharray="3 2"':""} data-ps="${p.id}"/>`+
+        (off?`<path d="M${x-5},${y-5}L${x+5},${y+5}M${x+5},${y-5}L${x-5},${y+5}" stroke="#ff8a6a" stroke-width="2" pointer-events="none"/>`:`<path d="M${x+1.5},${y-5}L${x-3},${y+1}H${x}L${x-1.5},${y+5}L${x+3},${y-1}H${x}Z" fill="#e6b84c" pointer-events="none"/>`); }
+    for(const p of IF.desal){ const [x,y]=px(p.lon,p.lat), off=K.offIds.has(p.id);
+      h+=`<path d="M${x},${y-7}C${x+5},${y-1} ${x+5},${y+5} ${x},${y+5}C${x-5},${y+5} ${x-5},${y-1} ${x},${y-7}Z" fill="${off?"#0b0f14":"#5fb7e6"}" stroke="${off?"#ff8a6a":"#0b0f14"}" stroke-width="1.5"${off?' stroke-dasharray="2 2"':""} data-ds="${p.id}"/>`; } }
   if(S.inc){ const [x,y]=px(S.inc.lon,S.inc.lat); h+=`<path d="M${x},${y-11}L${x+4},${y-3}L${x+11},${y-3}L${x+5},${y+2}L${x+8},${y+10}L${x},${y+5}L${x-8},${y+10}L${x-5},${y+2}L${x-11},${y-3}L${x-4},${y-3}Z" fill="#ff5a36" stroke="#fff" stroke-width="1.4" data-inc="1"/>`; }
   svg.innerHTML=h;
   $("#legend").innerHTML=SPEC.legend.map(([l,c])=>`<span><i class="sw" style="background:${c}"></i>${l}</span>`).join("");
@@ -606,16 +733,22 @@ svg.addEventListener("mousemove",e=>{ const d=e.target.dataset;
   else if(d.lq){ const q=LIVE.quakes[+d.lq]; showTip(e,`${t("liveQ")} M${fmt1(q.mag)}`,[ago(q.time), quakeWhere(q), T[L].within(fmt(q.pop_within),30), q.depth_km!=null?`${t("depth")} ${fmt1(q.depth_km)} ${t("km")}`:""]); }
   else if(d.post){ showTip(e,t("x_post"),[nearestComm(S.posts[+d.post]).name, t("x_post_rm")]); }
   else if(d.inc){ showTip(e,t("x_incident"),[nearestCommLbl(S.inc)]); }
+  else if(d.ck){ const [code,i]=d.ck.split("|"), c=byCode[code], p=D.exits[code][2][+i]; showTip(e,cn(c),[T[L].ex_choke(p[2],fmt1(p[3])), T[L].ex_tip(D.exits[code][0],D.exits[code][1])]); }
+  else if(d.ps){ const p=IF.power.find(x=>x.id===d.ps), off=cascade().offIds.has(p.id); showTip(e,p[L],[`${fmt(p.mw)} MW`, off?t("c_off"):"", off?t("c_tip_off"):t("c_tip_on")]); }
+  else if(d.ds){ const p=IF.desal.find(x=>x.id===d.ds), off=cascade().offIds.has(p.id); showTip(e,p[L],[`${fmt(p.m3)} ${t("c_m3")}`, L==="el"?p.serves_el:p.serves_en, off?t("c_off"):"", off?t("c_tip_off"):t("c_tip_on")]); }
   else if(d.q){ const [y,m,dp]=d.q.split("|"); showTip(e,`${t("quake")} M${m}`,[`${t("year")} ${y}`, dp?`${t("depth")} ${dp} ${t("km")}`:""]); }
   else hideTip(); });
 svg.addEventListener("mouseleave",hideTip);
 function svgLonLat(e){ const pt=svg.createSVGPoint(); pt.x=e.clientX; pt.y=e.clientY; const p=pt.matrixTransform(svg.getScreenCTM().inverse());
   return {lon:p.x/(KX*V.sc)+V.lon0, lat:V.lat1-p.y/V.sc}; }
 svg.addEventListener("click",e=>{ const d=e.target.dataset;
-  if(S.mode==="incident"){ const ll=svgLonLat(e); S.inc={lat:ll.lat,lon:ll.lon,src:"map"}; S.incWind=null; S.zoom=true; setMode(null); S.tab="inc"; renderTools(); drawMap(); return; }
+  if(S.mode==="incident"){ const ll=svgLonLat(e); S.inc={lat:ll.lat,lon:ll.lon,src:"map"}; S.incWind=null; S.zoom=true; S.mode=null; setMode(null); S.tab="inc"; renderTools(); drawMap(); announceIncident(); return; }
   if(S.mode==="post"){ if(d.post!=null){ S.posts.splice(+d.post,1); } else { const ll=svgLonLat(e); S.posts.push({lat:ll.lat,lon:ll.lon,type:"Temporary"}); } WHATIF=null; renderTools(); drawMap(); return; }
   if(S.mode==="remove"){ if(d.s!=null){ const i=+d.s; S.removed.has(i)?S.removed.delete(i):S.removed.add(i); WHATIF=null; renderTools(); drawMap(); } return; }
-  if(d.c){ S.sel=d.c; drawMap(); renderDetail(); } });
+  if((d.ps||d.ds)&&S.tab==="casc"){ toggleSite(d.ps||d.ds); return; }
+  if(d.ps||d.ds){ S.tab="casc"; toggleSite(d.ps||d.ds); return; }
+  if(d.ck){ S.sel=d.ck.split("|")[0]; drawMap(); renderDetail(); return; }
+  if(d.c){ S.sel=d.c; drawMap(); renderDetail(); if(S.tab==="exits") renderTools(); } });
 
 // detail
 function renderDetail(){
@@ -636,6 +769,7 @@ function renderDetail(){
      <dt>${t("eq")}</dt><dd>${c.eq_m3_30km} (max ${c.eq_max_mag_30km!=null?fmt1(c.eq_max_mag_30km):"–"})</dd>
      <dt>${t("ns")}</dt><dd>${sn(ns)}, ${fmt1(c.km_to_station)} ${t("km")}</dd>
      <dt>${t("nh")}</dt><dd>${sn(nh)}, ${fmt1(c.km_to_hospital)} ${t("km")}</dd>
+     ${scored(c)?`<dt>${t("x_routes")}</dt><dd>${exitsOf(c)?T[L].x_routes_v(exitsOf(c)[0],exitsOf(c)[1])+(exitsOf(c)[0]===1&&exitsOf(c)[2][0]?`<br><span class="muted">${T[L].ex_choke(exitsOf(c)[2][0][2],fmt1(exitsOf(c)[2][0][3]))}</span>`:""):t("x_routes_na")}</dd>`:""}
    </dl>`;
 }
 
@@ -671,7 +805,8 @@ const kfmt=v=>v>=1000?(v/1000).toLocaleString(loc(),{maximumFractionDigits:1})+"
 function vbar(el, labels, vals, o={}){
   const w=420,h=220,m={l:40,r:8,t:14,b:26}, iw=w-m.l-m.r, ih=h-m.t-m.b;
   const ticks=axisTicks(Math.max(...vals,1)), max=ticks[ticks.length-1], bw=iw/labels.length, barW=Math.min(30,bw-2);
-  let s=`<svg viewBox="0 0 ${w} ${h}" role="img">`;
+  const ttl=(o.title||"").replace(/"/g,"&quot;");
+  let s=`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${ttl}"><title>${ttl}</title>`;
   for(const tk of ticks){ const y=m.t+ih-ih*tk/max; s+=`<line x1="${m.l}" x2="${w-m.r}" y1="${y}" y2="${y}" stroke="${css("--grid")}"/><text class="tick" x="${m.l-6}" y="${y+3.5}" text-anchor="end">${kfmt(tk)}</text>`; }
   labels.forEach((l,i)=>{ const v=vals[i], bh=ih*v/max, x=m.l+bw*i+(bw-barW)/2, y=m.t+ih-bh, hl=o.hl&&o.hl(i), r=Math.min(4,bh/2);
     if(bh>0) s+=`<path d="M${x},${m.t+ih}V${y+r}Q${x},${y} ${x+r},${y}H${x+barW-r}Q${x+barW},${y} ${x+barW},${y+r}V${m.t+ih}Z" fill="${hl?css("--r4"):css("--accent-dim")}"/>`;
@@ -679,19 +814,22 @@ function vbar(el, labels, vals, o={}){
     s+=`<text x="${m.l+bw*i+bw/2}" y="${h-8}" text-anchor="middle">${l}</text>`;
     if(o.label&&o.label(i)) s+=`<text x="${x+barW/2}" y="${y-4}" text-anchor="middle" style="fill:${css("--ink")}">${o.label(i)}</text>`; });
   s+=`<line x1="${m.l}" x2="${w-m.r}" y1="${m.t+ih}" y2="${m.t+ih}" stroke="${css("--axis")}"/></svg>`;
-  el.innerHTML=s; bindHover(el, i=>[o.tl?o.tl(i):labels[i], o.tip?o.tip(i):fmt(vals[i])]);
+  el.innerHTML=s+srTable(o.title, labels.map((l,i)=>o.tl?o.tl(i):l), vals.map((v,i)=>o.tip?[].concat(o.tip(i)).join(" · "):fmt(v))); bindHover(el, i=>[o.tl?o.tl(i):labels[i], o.tip?o.tip(i):fmt(vals[i])]);
 }
 function hbar(el, labels, vals, o={}){
   const rowH=20, w=420, m={l:o.lw||130,r:46,t:4,b:4}, h=m.t+m.b+rowH*labels.length, iw=w-m.l-m.r, max=Math.max(...vals,1);
-  let s=`<svg viewBox="0 0 ${w} ${h}" role="img">`;
+  const ttl=(o.title||"").replace(/"/g,"&quot;");
+  let s=`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${ttl}"><title>${ttl}</title>`;
   labels.forEach((l,i)=>{ const y=m.t+i*rowH, bw=iw*vals[i]/max, r=Math.min(4,bw/2);
     s+=`<text x="${m.l-8}" y="${y+rowH/2+4}" text-anchor="end">${l}</text>`;
     if(bw>0) s+=`<path d="M${m.l},${y+4}H${m.l+bw-r}Q${m.l+bw},${y+4} ${m.l+bw},${y+4+r}V${y+rowH-4-r}Q${m.l+bw},${y+rowH-4} ${m.l+bw-r},${y+rowH-4}H${m.l}Z" fill="${o.col?o.col(i):css("--accent-dim")}"/>`;
     s+=`<text x="${m.l+bw+6}" y="${y+rowH/2+4}" style="fill:${css("--ink")}">${o.vfmt?o.vfmt(vals[i]):fmt(vals[i])}</text>`;
     s+=`<rect x="0" y="${y}" width="${w}" height="${rowH}" fill="transparent" data-i="${i}"/>`; });
   s+=`<line x1="${m.l}" x2="${m.l}" y1="0" y2="${h}" stroke="${css("--axis")}"/></svg>`;
-  el.innerHTML=s; bindHover(el, i=>[o.tl?o.tl(i):labels[i], o.tip?o.tip(i):fmt(vals[i])]);
+  el.innerHTML=s+srTable(o.title, labels.map((l,i)=>o.tl?o.tl(i):l), vals.map((v,i)=>o.tip?[].concat(o.tip(i)).join(" · "):(o.vfmt?o.vfmt(v):fmt(v)))); bindHover(el, i=>[o.tl?o.tl(i):labels[i], o.tip?o.tip(i):fmt(vals[i])]);
 }
+function srTable(title, labels, vals){ const e=x=>String(x).replace(/</g,"&lt;");
+  return `<table class="sr-only"><caption>${e(title||"")}</caption><tr><th scope="col">${t("x_item")}</th><th scope="col">${t("x_val")}</th></tr>${labels.map((l,i)=>`<tr><th scope="row">${e(l)}</th><td>${e(vals[i])}</td></tr>`).join("")}</table>`; }
 function bindHover(el, f){ el.onmousemove=e=>{ const i=e.target.dataset&&e.target.dataset.i; if(i==null){hideTip();return;} const [a,...l]=f(+i); showTip(e,a,[].concat(...l)); }; el.onmouseleave=hideTip; }
 const short = s => s.length>20?s.slice(0,19)+"…":s;
 
@@ -702,36 +840,41 @@ function renderCharts(){
   const a=yv.slice(0,5).reduce((x,y)=>x+y,0), b=yv.slice(5,10).reduce((x,y)=>x+y,0), pk=yv.indexOf(Math.max(...yv));
   $("#c1t").textContent = a>0 ? T[L].c1t(fmt1(b/a)) : T[L].c1tb(scope);
   $("#c1s").textContent = T[L].c1s(scope);
-  vbar($("#c1"), YEARS.map(y=>"'"+String(y).slice(2)), yv, {hl:i=>i===pk, label:i=>i===pk?kfmt(yv[i])+" "+t("ha"):"", tl:i=>String(YEARS[i]), tip:i=>`${fmt(yv[i])} ${t("ha")}`+(inP(i)?"":` (${t("out")})`)});
+  vbar($("#c1"), YEARS.map(y=>"'"+String(y).slice(2)), yv, {title:$("#c1t").textContent, hl:i=>i===pk, label:i=>i===pk?kfmt(yv[i])+" "+t("ha"):"", tl:i=>String(YEARS[i]), tip:i=>`${fmt(yv[i])} ${t("ha")}`+(inP(i)?"":` (${t("out")})`)});
   const mv=[...Array(12)].map((_,i)=>D.burn.filter(x=>x[2]===i+1&&x[1]>=S.from&&x[1]<=S.to&&keep(x[0])).reduce((p,q)=>p+q[3],0));
   const tot=mv.reduce((x,y)=>x+y,0), ss=mv.slice(4,9).reduce((x,y)=>x+y,0);
   $("#c2t").textContent = tot? T[L].c2t(fmt1(100*ss/tot), fmt1(100*mv[6]/tot)) : t("c2n");
   $("#c2s").textContent = T[L].c2s(scope,S.from,S.to);
-  vbar($("#c2"), t("months"), mv, {hl:i=>i===6, tip:i=>`${fmt(mv[i])} ${t("ha")} · ${tot?fmt1(100*mv[i]/tot):0}%`});
+  vbar($("#c2"), t("months"), mv, {title:$("#c2t").textContent, hl:i=>i===6, tip:i=>`${fmt(mv[i])} ${t("ha")} · ${tot?fmt1(100*mv[i]/tot):0}%`});
   const top=C.filter(c=>scored(c)&&inDist(c)).sort((x,y)=>x.rank-y.rank).slice(0,10);
   const topD={}; top.forEach(c=>topD[c.district]=(topD[c.district]||0)+1); const lead=Object.entries(topD).sort((x,y)=>y[1]-x[1])[0];
   $("#c3t").textContent = top.length? (dsel==="All"?T[L].c3t(lead[1],dn(lead[0])):T[L].c3tb(dn(dsel))) : t("c3n");
   $("#c3s").textContent = t("c3s");
-  hbar($("#c3"), top.map(c=>short(cn(c))), top.map(c=>c.risk_score), {lw:150, col:i=>css(BAND_COL[top[i].risk_band]), vfmt:fmt1,
+  hbar($("#c3"), top.map(c=>short(cn(c))), top.map(c=>c.risk_score), {title:$("#c3t").textContent, lw:150, col:i=>css(BAND_COL[top[i].risk_band]), vfmt:fmt1,
     tl:i=>cn(top[i]), tip:i=>{const c=top[i]; return [`${dn(c.district)} · ${t("pop")} ${fmt(c.population)}`,`${fmt1(c.risk_score)} · ${t("rank")} ${c.rank}`,`${fmt1(c.km_to_station)} ${t("km")} · ${c.eq_m3_30km} M3+ · ${fmt1(c.burnt_share_pct)}%`];}});
   const bands=[[0,5,"< 5"],[5,8,"5–8"],[8,10,"8–10"],[10,12,"10–12"],[12,999,"≥ 12"]];
   const cs=C.filter(c=>scored(c)&&inDist(c)), P=sumPop(cs);
   const bv=bands.map(([lo,hi])=>sumPop(cs.filter(c=>c.km_to_station>=lo&&c.km_to_station<hi))), far=bv[3]+bv[4];
   $("#c4t").textContent = P?T[L].c4t(fmt(far),fmt1(100*far/P)):t("nores");
   $("#c4s").textContent = T[L].c4s(scope);
-  hbar($("#c4"), bands.map(x=>`${x[2]} ${t("km")}`), bv, {lw:80, col:i=>i>=3?css("--r4"):css("--accent-dim"), vfmt:kfmt, tip:i=>`${fmt(bv[i])} ${t("people")} · ${P?fmt1(100*bv[i]/P):0}%`});
+  hbar($("#c4"), bands.map(x=>`${x[2]} ${t("km")}`), bv, {title:$("#c4t").textContent, lw:80, col:i=>i>=3?css("--r4"):css("--accent-dim"), vfmt:kfmt, tip:i=>`${fmt(bv[i])} ${t("people")} · ${P?fmt1(100*bv[i]/P):0}%`});
   const ds=DIST.filter(d=>d!=="Keryneia").map(d=>{ const x=C.filter(c=>c.district===d&&scored(c)), h=x.filter(c=>c.risk_band==="High"||c.risk_band==="Very high"); return {d, n:h.length, pop:sumPop(h), p:sumPop(x)}; }).sort((a,b)=>b.pop-a.pop);
   $("#c5t").textContent = T[L].c5t(dn(ds[0].d), fmt(ds[0].pop));
   $("#c5s").textContent = t("c5s");
-  hbar($("#c5"), ds.map(x=>dn(x.d)), ds.map(x=>x.pop), {lw:90, vfmt:kfmt, col:i=>ds[i].d===dsel?css("--r4"):css("--accent-dim"), tip:i=>T[L].c5tip(fmt(ds[i].pop),ds[i].n,fmt1(100*ds[i].pop/ds[i].p))});
+  hbar($("#c5"), ds.map(x=>dn(x.d)), ds.map(x=>x.pop), {title:$("#c5t").textContent, lw:90, vfmt:kfmt, col:i=>ds[i].d===dsel?css("--r4"):css("--accent-dim"), tip:i=>T[L].c5tip(fmt(ds[i].pop),ds[i].n,fmt1(100*ds[i].pop/ds[i].p))});
   const mb=[[3,3.5,"M3.0–3.4"],[3.5,4,"M3.5–3.9"],[4,4.5,"M4.0–4.4"],[4.5,5,"M4.5–4.9"],[5,9,"M5.0+"]];
   const qv=mb.map(([lo,hi])=>D.quakes.filter(q=>q.m>=lo&&q.m<hi).length), q4=D.quakes.filter(q=>q.m>=4), off=q4.filter(q=>q.off).length;
   $("#c6t").textContent = T[L].c6t(q4.length, fmt1(100*off/q4.length));
   $("#c6s").textContent = t("c6s");
-  hbar($("#c6"), mb.map(x=>x[2]), qv, {lw:80, col:i=>i>=2?css("--r3"):css("--accent-dim"), tip:i=>`${fmt(qv[i])} ${t("ev")}`});
+  hbar($("#c6"), mb.map(x=>x[2]), qv, {title:$("#c6t").textContent, lw:80, col:i=>i>=2?css("--r3"):css("--accent-dim"), tip:i=>`${fmt(qv[i])} ${t("ev")}`});
   const t25=C.filter(scored).sort((x,y)=>x.rank-y.rank).slice(0,25), th=t("th");
   $("#tbl").innerHTML=`<table class="t"><tr>${th.map((x,i)=>`<th${i>=3?' class="num"':''}>${x}</th>`).join("")}</tr>${t25.map(c=>`<tr><td>${c.rank}</td><td>${cn(c)}</td><td>${dn(c.district)}</td><td class="num">${fmt(c.population)}</td><td class="num">${fmt1(c.burnt_share_pct)}</td><td class="num">${c.eq_m3_30km}</td><td class="num">${fmt1(c.km_to_station)}</td><td class="num">${fmt1(c.km_to_hospital)}</td><td class="num">${fmt1(c.risk_score)}</td></tr>`).join("")}</table>`;
 }
+
+// ---------- community search (keyboard route to every community) ----------
+document.getElementById("findComm").addEventListener("change",e=>{ const v=e.target.value.trim(); if(!v) return;
+  const c=C.find(c=>`${cn(c)} · ${dn(c.district)}`===v)||C.find(c=>cn(c).toLowerCase()===v.toLowerCase().split(" · ")[0]);
+  if(!c) return; S.sel=c.code; drawMap(); renderDetail(); renderTools(); announce(T[L].x_ann_sel(cn(c))); });
 
 // ---------- planning tools ----------
 Object.assign(S,{mode:null, inc:null, incWind:null, posts:[], removed:new Set(), tab:"inc", wday:0, quake:null});
@@ -777,6 +920,42 @@ function mmiAt(q,c){ const epi=hav(q,c), dep=(q.depth_km!=null?q.depth_km:10), R
 const roman=v=>["I","II","III","IV","V","VI","VII","VIII","IX","X"][Math.min(9,Math.max(0,Math.round(v)-1))];
 function feltCounts(q){ let f=0,m=0; for(const c of C){ if(!scored(c)) continue; const I=mmiAt(q,c); if(I>=3.5) f+=c.population; if(I>=4.5) m+=c.population; } return {f,m}; }
 
+// ways out (OpenStreetMap roads, computed offline)
+const EXD=D.exits||{};
+function exitsOf(c){ const e=EXD[c.code]; return e&&e[0]>0?e:null; }
+function zoneOf(p,A){ const d=hav(S.inc,p), b=bearing(S.inc,p), dw=A.w.ws>=5&&angDiff(b,A.down)<=30; return (d<=3||(dw&&d<=A.Dd))?1:((d<=6||(dw&&d<=2*A.Dd))?2:0); }
+function exitThreats(A){ const all=[], lim=[];
+  for(const c of C){ const e=exitsOf(c); if(!scored(c)||!e||e[0]>2||!e[2].length) continue;
+    const zs=e[2].map(p=>zoneOf({lon:p[0],lat:p[1]},A));
+    if(zs.every(z=>z>0)) all.push({c,e,z:Math.min(...zs)});
+    const r=A.rows.find(r=>r.c.code===c.code); if(r) lim.push({c,e,z:r.z}); }
+  all.sort((a,b)=>a.z-b.z||b.c.population-a.c.population); lim.sort((a,b)=>a.e[0]-b.e[0]||a.z-b.z); return {all,lim}; }
+const roadList=e=>[...new Set(e[2].map(p=>p[2]||(L==="el"?"ανώνυμος δρόμος":"unnamed road")))].join(", ");
+
+// power and water cascade (public figures; see sources)
+const IF=D.infra;
+Object.assign(S,{cOff:new Set(), cScen:"eve", cProt:false, cSite:true, cA:{}});
+const SYS_OF=(()=>{ const m={}; for(const [k,v] of Object.entries(IF.systems)) for(const d of v.districts) m[d]=k; return m; })();
+const sysOf=c=>scored(c)?SYS_OF[c.district]||null:null;
+function cAssume(){ const sc=IF.scenarios[S.cScen];
+  return Object.assign({demand:sc.demand,solar:sc.solar,wind:sc.wind,avail:Math.round(IF.assume.avail*100),share:Math.round(IF.assume.desal_share*100),kwh:IF.assume.kwh_m3}, S.cA[S.cScen]||{}); }
+function cascade(){ const A=cAssume(), offIds=new Set(S.cOff), siteLost=[];
+  if(S.cSite) for(const d of IF.desal) if(d.site&&S.cOff.has(d.site)&&!S.cOff.has(d.id)){ offIds.add(d.id); siteLost.push(d); }
+  const lostMW=IF.power.filter(p=>offIds.has(p.id)).reduce((a,p)=>a+p.mw,0);
+  const conv=IF.power.filter(p=>!offIds.has(p.id)).reduce((a,p)=>a+p.mw,0)*A.avail/100;
+  const supply=conv+A.solar+A.wind, short=Math.max(0,A.demand-supply);
+  const desalMW=IF.desal.filter(d=>!offIds.has(d.id)).reduce((a,d)=>a+d.m3,0)*A.kwh/24/1000;
+  const shedAll=A.demand>0?Math.min(1,short/A.demand):0;
+  const shedHomes=S.cProt?Math.min(1,short/Math.max(1,A.demand-desalMW)):shedAll, desalCut=S.cProt?0:shedAll;
+  const sys={};
+  for(const k of Object.keys(IF.systems)){ const pl=IF.desal.filter(d=>d.sys===k), tot=pl.reduce((a,d)=>a+d.m3,0);
+    const on=pl.filter(d=>!offIds.has(d.id)).reduce((a,d)=>a+d.m3,0)*(1-desalCut), lost=tot?1-on/tot:0;
+    const pop=sumPop(C.filter(c=>sysOf(c)===k)); const hit=pl.filter(d=>offIds.has(d.id));
+    sys[k]={tot,on,lost,cut:lost*A.share/100,pop,hit}; }
+  const resid=sumPop(C.filter(scored));
+  return {A,offIds,siteLost,lostMW,supply,short,desalMW,shedAll,shedHomes,desalCut,sys,resid}; }
+function toggleSite(id){ S.cOff.has(id)?S.cOff.delete(id):S.cOff.add(id); renderTools(); drawMap(); const K=cascade(); announce(T[L].ann_casc(fmt(K.lostMW),Math.round(100*K.shedHomes))); }
+
 // incident analysis
 function incidentAnalysis(){ if(!S.inc) return null;
   const w=S.incWind||windAt(S.inc)||{wd:315,ws:20,src:"def"}, down=(w.wd+180)%360, Dd=Math.round((3+w.ws/4)*10)/10;
@@ -791,6 +970,7 @@ function incidentAnalysis(){ if(!S.inc) return null;
   const z1=rows.filter(r=>r.z===1), z2=rows.filter(r=>r.z===2);
   return {w,down,Dd,rows,z1,z2,pop1:sumPop(z1.map(r=>r.c)),pop2:sumPop(z2.map(r=>r.c)),reception,stations,hosp,near:nearestComm(S.inc)}; }
 
+function announceIncident(){ const A=incidentAnalysis(); if(A) announce(T[L].x_ann_inc(A.near.name, fmt(A.pop1), fmt(A.pop2))); }
 function overlayZones(){ if(!S.inc) return ""; const A=incidentAnalysis(), [cx,cy]=px(S.inc.lon,S.inc.lat).map(Number), k=V.sc/111;
   const wedge=(R)=>{ let d=`M${cx},${cy}`; for(let a=A.down-30;a<=A.down+30.01;a+=5){ d+=`L${(cx+Math.sin(a*RAD)*R*k).toFixed(1)},${(cy-Math.cos(a*RAD)*R*k).toFixed(1)}`; } return d+"Z"; };
   let h=`<g pointer-events="none">`;
@@ -801,13 +981,15 @@ function overlayZones(){ if(!S.inc) return ""; const A=incidentAnalysis(), [cx,c
   for(const r of A.z1) h+=`<path d="${PATHS[r.c.code]}" fill="none" stroke="#ff5a36" stroke-width="1.6"/>`;
   return h+`</g>`; }
 
+function announce(msg){ const a=$("#announce"); a.textContent=""; setTimeout(()=>{ a.textContent=msg; },50); }
 function setMode(m){ S.mode=(S.mode===m)?null:m; svg.classList.toggle("cross",!!S.mode);
   const b=$("#mapMode"); b.classList.toggle("show",!!S.mode); b.textContent=S.mode==="incident"?t("x_mode_inc"):S.mode==="post"?t("x_mode_post"):S.mode==="remove"?t("x_mode_rm"):"";
   renderTools(); }
 document.addEventListener("keydown",e=>{ if(e.key==="Escape"){ if(!$("#modal").hidden) closeModal(); else if(S.mode) setMode(S.mode); } });
 
 function renderTools(){
-  document.querySelectorAll("#tools [data-tab]").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===S.tab));
+  document.querySelectorAll("#tools [data-tab]").forEach(b=>{ const on=b.dataset.tab===S.tab; b.setAttribute("aria-selected",on); b.tabIndex=on?0:-1; });
+  $("#toolBody").setAttribute("aria-labelledby","tab-"+S.tab);
   const B=$("#toolBody"); let h="";
   if(S.tab==="inc"){
     const fires=(LIVE&&LIVE.fires||[]).filter(f=>!f.industrial);
@@ -820,12 +1002,16 @@ function renderTools(){
       h=`<div class="a" style="font-weight:600">${T[L].x_inc_near(A.near.name)}</div>${starts}
         <div class="b" style="font-size:12.5px;color:var(--ink-2)">${T[L].x_wind(compass(w.wd),w.ws,compass(A.down),src)}</div>
         <div class="row"><span class="muted" style="font-size:12px">${t("x_set_wind")}: ${t("x_from")}</span>
-          <select data-act="wd" style="min-width:0">${t("compass").map((c,i)=>`<option value="${i*45}"${Math.round(w.wd/45)%8===i?" selected":""}>${c}</option>`).join("")}</select>
+          <select data-act="wd" style="min-width:0" aria-label="${t("x_set_wind")}">${t("compass").map((c,i)=>`<option value="${i*45}"${Math.round(w.wd/45)%8===i?" selected":""}>${c}</option>`).join("")}</select>
           <input class="num" type="number" min="0" max="120" value="${w.ws}" data-act="ws" aria-label="km/h"> <span class="muted" style="font-size:12px">${t("kmh")}</span>
           <button class="btn" data-act="applywind">${t("x_apply")}</button>${S.incWind?`<button class="btn" data-act="autowind">${t("x_auto")}</button>`:""}</div>
         <div class="zone"><div class="zt">${t("x_z1")}: ${fmt(A.pop1)} ${t("x_people")} · ${T[L].x_comm(A.z1.length)}</div><div class="zb">${T[L].x_z1d(fmt1(A.Dd))}</div></div>
         <div class="zone z2"><div class="zt">${t("x_z2")}: ${fmt(A.pop2)} ${t("x_people")} · ${T[L].x_comm(A.z2.length)}</div><div class="zb">${T[L].x_z2d(fmt1(2*A.Dd))}</div></div>
         ${A.rows.length?`<table class="mini"><tr>${t("x_th").map((x,i)=>`<th${i===1||i===3?' class="num"':""}>${x}</th>`).join("")}</tr>${A.rows.slice(0,10).map(r=>`<tr><td>${cn(r.c)}</td><td class="num">${fmt1(r.d)}</td><td>${compass(r.b)}</td><td class="num">${fmt(r.c.population)}</td><td><span style="color:${r.z===1?"#ff8a6a":"#ffc27a"}">${t("x_zs")[r.z-1]}</span></td></tr>`).join("")}</table>`:""}
+        ${(()=>{ const X=exitThreats(A); const zn=z=>z===1?t("x_z1"):t("x_z2");
+          return `<div style="margin-top:8px;font-size:12.5px"><b>${t("x_ex_inc_t")}</b></div>`+
+            X.all.slice(0,4).map(x=>`<div class="zone zx"><div class="zb" style="color:var(--ink)">⚠ ${T[L].x_ex_all_in(cn(x.c),zn(x.z),roadList(x.e))}</div></div>`).join("")+
+            `<div style="font-size:12.5px;color:var(--ink-2)">${X.lim.length?T[L].x_ex_limited(X.lim.slice(0,8).map(x=>`${cn(x.c)} (${x.e[0]})`).join(", ")):t("x_ex_none_inc")}</div>`; })()}
         <div style="margin-top:8px;font-size:12.5px"><b>${t("x_reception")}</b><br>${A.reception.length?A.reception.map(r=>`${cn(r.c)} (${fmt1(r.d)} ${t("km")}, ${compass(r.b)})`).join(" · "):t("x_none_rec")}</div>
         <div style="margin-top:6px;font-size:12.5px"><b>${t("x_stations")}</b>: ${A.stations.map(x=>`${sn(x.s)} ${fmt1(x.d)} ${t("km")}`).join(" · ")}<br><b>${t("x_hospital")}</b>: ${sn(A.hosp.h)} ${fmt1(A.hosp.d)} ${t("km")}</div>
         <div class="row" style="margin-top:10px"><button class="btn pri" data-act="sitrep">${t("x_sitrep")}</button><button class="btn" data-act="warn">${t("x_warn")}</button></div>
@@ -837,7 +1023,9 @@ function renderTools(){
     const gained=wi?cs.filter(c=>base(c)>=10&&WHATIF.what[c.code]<10).sort((a,b)=>b.population-a.population):[];
     const lost=wi?cs.filter(c=>base(c)<10&&WHATIF.what[c.code]>=10).sort((a,b)=>b.population-a.population):[];
     h=`<div class="body muted" style="font-size:12.5px">${t("x_cov_intro")}</div>
-      <div class="row"><button class="btn${S.mode==="post"?" on":""}" data-act="modepost">${t("x_add_post")}</button><button class="btn${S.mode==="remove"?" on":""}" data-act="moderm">${t("x_rm_st")}</button>${wi?`<button class="btn" data-act="resetcov">${t("x_reset")}</button>`:""}</div>
+      <div class="row"><button class="btn${S.mode==="post"?" on":""}" data-act="modepost" aria-pressed="${S.mode==="post"}">${t("x_add_post")}</button><button class="btn${S.mode==="remove"?" on":""}" data-act="moderm" aria-pressed="${S.mode==="remove"}">${t("x_rm_st")}</button>${wi?`<button class="btn" data-act="resetcov">${t("x_reset")}</button>`:""}</div>
+      <div class="row">${S.sel?`<button class="btn" data-act="postsel">${T[L].x_post_at(cn(byCode[S.sel]))}</button>`:""}
+        <select data-act="rmsel" aria-label="${t("x_rm_st")}"><option value="">${t("x_rm_pick")}</option>${D.stations.map((st,i)=>`<option value="${i}">${S.removed.has(i)?"✕ ":""}${sn(st)}</option>`).join("")}</select></div>
       <div class="row" style="gap:18px;margin-top:8px"><div><div class="muted" style="font-size:11px;text-transform:uppercase;letter-spacing:.06em">${t("x_cov_before")}</div><div class="big2">${fmt(before)}</div></div>
       <div><div class="muted" style="font-size:11px;text-transform:uppercase;letter-spacing:.06em">${t("x_cov_after")}</div><div class="big2">${fmt(after)} ${wi&&dlt!==0?`<span class="delta${dlt>0?" neg":""}" style="font-size:14px">${dlt>0?"+":"−"}${fmt(Math.abs(dlt))}</span>`:""}</div></div></div>
       <div class="muted" style="font-size:12px">${t("x_cov_people")}</div>
@@ -845,6 +1033,45 @@ function renderTools(){
       ${lost.length?`<div style="margin-top:6px;font-size:12.5px"><b style="color:#ff8a6a">${t("x_lost")}</b>: ${lost.slice(0,6).map(c=>`${cn(c)} (${fmt(c.population)})`).join(", ")}${lost.length>6?` +${lost.length-6}`:""}</div>`:""}
       ${S.posts.length?`<div style="margin-top:6px;font-size:12.5px"><b>${t("x_posts")}</b>: ${S.posts.map(p=>nearestComm(p).name).join(", ")}</div>`:""}
       ${S.removed.size?`<div style="margin-top:6px;font-size:12.5px"><b>${t("x_unavail")}</b>: ${[...S.removed].map(i=>sn(D.stations[i])).join(", ")}</div>`:""}`;
+  } else if(S.tab==="exits"){
+    const days=wxDays(); if(S.wday>=days.length) S.wday=0; const day=days.length?fmtDay(days[S.wday]):null;
+    const rows=C.filter(scored).map(c=>({c,e:exitsOf(c),fw:days.length?wxFor(c,S.wday):null}));
+    const one=rows.filter(r=>r.e&&r.e[0]===1), two=rows.filter(r=>r.e&&r.e[0]===2), na=rows.filter(r=>!r.e).length;
+    const lim=one.concat(two).sort((a,b)=>a.e[0]-b.e[0]||(b.fw||0)-(a.fw||0)||b.c.population-a.c.population);
+    const hot=lim.filter(r=>(r.fw||0)>=35).length;
+    h=`<div class="body muted" style="font-size:12.5px">${t("x_ex_intro")}</div>
+      <div style="font-size:13px;margin:6px 0">${T[L].x_ex_sum(one.length,fmt(sumPop(one.map(r=>r.c))),two.length,fmt(sumPop(two.map(r=>r.c))))}${day?` ${T[L].x_ex_hot(hot,day)}`:""}</div>
+      <div class="row">${days.map((d,i)=>`<button class="btn${i===S.wday?" on":""}" data-act="wday" data-i="${i}">${fmtDay(d)}</button>`).join("")}<button class="btn" data-act="exmap">${t("x_show_map")}</button></div>
+      <table class="mini"><tr>${t("x_ex_th").map((x,i)=>`<th${i>=1&&i<=3?' class="num"':""}>${x}</th>`).join("")}</tr>${lim.slice(0,12).map(r=>`<tr><td><a href="#" data-act="exsel" data-code="${r.c.code}">${cn(r.c)}</a></td><td class="num">${r.e[0]} <span class="muted">(${r.e[1]})</span></td><td class="num">${r.fw!=null?fmt1(r.fw):"–"}</td><td class="num">${fmt(r.c.population)}</td><td>${r.e[0]===1&&r.e[2][0]?`${r.e[2][0][2]||(L==="el"?"ανώνυμος":"unnamed")} · ${fmt1(r.e[2][0][3])} ${t("km")}`:"–"}</td></tr>`).join("")}</table>
+      <div class="tool-note">${T[L].x_ex_na(na)} ${t("x_ex_method")}</div>`;
+  } else if(S.tab==="casc"){
+    const K=cascade(), A=K.A, sc=IF.scenarios;
+    const site=(p,unit,val)=>{ const off=K.offIds.has(p.id), via=!S.cOff.has(p.id)&&off;
+      return `<label class="chk${off?" off":""}"><input type="checkbox" data-act="site" data-id="${p.id}"${S.cOff.has(p.id)?" checked":""}${via?" disabled":""}> <span>${p[L]} · ${fmt(val)} ${unit}${off?` · ${t("c_off")}`:""}</span></label>`; };
+    const any=S.cOff.size>0, items=[];
+    if(any){ items.push([K.lostMW>0?"warn":"ok", T[L].c_gen(fmt(K.lostMW),fmt(K.supply),fmt(A.demand))]);
+      if(K.siteLost.length) items.push(["warn", T[L].c_siteloss(K.siteLost.map(d=>d[L]).join(", "))]);
+      if(K.short>0){ items.push(["bad", T[L].c_short(fmt(K.short),Math.round(100*K.shedAll))]);
+        items.push(["bad", S.cProt?T[L].c_cuts_prot(Math.round(100*K.shedHomes),fmt(K.shedHomes*K.resid),fmt(K.desalMW)):T[L].c_cuts(Math.round(100*K.shedAll),fmt(K.shedAll*K.resid))]); }
+      else items.push(["ok", t("c_noshort")]);
+      for(const [k,v] of Object.entries(K.sys)){ const nm=IF.systems[k][L];
+        if(v.lost>0.0005){ const first=[...new Set(v.hit.map(d=>L==="el"?d.serves_el:d.serves_en))].join("; ");
+          items.push([v.cut>=0.1?"bad":"warn", T[L].c_water(nm,Math.round(100*v.lost),Math.round(100*v.cut),fmt(v.pop))+(first?` ${T[L].c_first(first)}`:"")+(K.desalCut>0?` ${t("c_viacuts")}`:"")]); }
+        else items.push(["ok", T[L].c_water_ok(nm)]); }
+      if(K.short>0){ items.push(["warn", t("c_hosp")]); items.push(["warn", T[L].c_appeal(fmt(K.short),Math.round(100*K.shedAll))]); } }
+    const lbl=t("a_lbl");
+    h=`<div class="body muted" style="font-size:12.5px">${t("x_casc_intro")}</div>
+      <div class="row"><label class="sr-only" for="cScen">${t("x_casc_scen")}</label><select id="cScen" data-act="cscen" aria-label="${t("x_casc_scen")}">${Object.entries(sc).map(([k,v])=>`<option value="${k}"${k===S.cScen?" selected":""}>${v[L]}</option>`).join("")}</select>
+        <button class="btn" data-act="c2011">${t("x_casc_2011")}</button>${any?`<button class="btn" data-act="cclear">${t("x_casc_clear")}</button>`:""}</div>
+      <div class="sub">${t("x_casc_power")}</div>${IF.power.map(p=>site(p,"MW",p.mw)).join("")}
+      <div class="sub">${t("x_casc_water")}</div>${IF.desal.map(p=>site(p,t("c_m3"),p.m3)).join("")}
+      <label class="chk" style="margin-top:8px"><input type="checkbox" data-act="csite"${S.cSite?" checked":""}> <span>${t("x_casc_site")}</span></label>
+      <label class="chk"><input type="checkbox" data-act="cprot"${S.cProt?" checked":""}> <span>${t("x_casc_prot")}</span></label>
+      ${any?`<ol class="chain">${items.map(([c,x])=>`<li class="${c}">${x}</li>`).join("")}</ol><div class="muted" style="font-size:12px;margin-top:4px">${T[L].c_desal_mw(fmt(K.desalMW))}</div>
+        <div class="row" style="margin-top:8px"><button class="btn" data-act="cmap">${t("x_casc_map")}</button></div>`:`<div class="empty">${t("x_casc_ok")}</div>`}
+      <details style="margin-top:8px"><summary>${t("x_casc_assume")}</summary><div class="assume">${["demand","solar","wind","avail","share","kwh"].map(k=>`<label for="ca_${k}">${lbl[k]}</label><input class="num" type="number" id="ca_${k}" data-act="cass" data-k="${k}" value="${A[k]}" step="${k==="kwh"?0.1:1}" min="0">`).join("")}</div></details>
+      <details><summary>${t("x_casc_src")}</summary><ul class="srcs-mini">${[sc[S.cScen].src, IF.assume.src.avail, IF.assume.src.desal_share, IF.assume.src.kwh_m3, ...IF.power.map(p=>`${p.en}: ${p.src}`), ...IF.desal.map(p=>`${p.en}: ${p.src}`)].map(x=>`<li>${x}</li>`).join("")}<li>${L==="el"?IF.not_modelled_el:IF.not_modelled_en}</li></ul></details>
+      <div class="tool-note">${t("x_casc_note")}</div>`;
   } else {
     const days=wxDays();
     if(!days.length){ h=`<div class="body muted" style="font-size:12.5px">${t("x_wx_intro")}</div><div class="empty">${t("x_wx_none")}</div>`; }
@@ -863,10 +1090,13 @@ function renderTools(){
   }
   B.innerHTML=h;
 }
-$("#tools").addEventListener("click",e=>{ const tab=e.target.closest("[data-tab]"); if(tab){ S.tab=tab.dataset.tab; if(S.mode) setMode(S.mode); renderTools(); return; }
+$("#tools").addEventListener("keydown",e=>{ const tab=e.target.closest("[data-tab]"); if(!tab||!["ArrowLeft","ArrowRight","Home","End"].includes(e.key)) return;
+  const order=["inc","cov","wx","exits","casc"], n=order.length; let i=order.indexOf(S.tab); i=e.key==="Home"?0:e.key==="End"?n-1:(i+(e.key==="ArrowRight"?1:n-1))%n;
+  const was=S.tab; S.tab=order[i]; if(S.mode) setMode(S.mode); renderTools(); if(was==="casc"||S.tab==="casc") drawMap(); $("#tab-"+S.tab).focus(); e.preventDefault(); });
+$("#tools").addEventListener("click",e=>{ const tab=e.target.closest("[data-tab]"); if(tab){ const was=S.tab; S.tab=tab.dataset.tab; if(S.mode) setMode(S.mode); renderTools(); if(was==="casc"||S.tab==="casc") drawMap(); return; }
   const a=e.target.closest("[data-act]"); if(!a||a.tagName==="SELECT"||a.tagName==="INPUT") return; const act=a.dataset.act;
   if(act==="place") setMode("incident");
-  else if(act==="usesel"){ const c=byCode[S.sel]; S.inc={lat:c.lat,lon:c.lon,src:"comm"}; S.incWind=null; S.zoom=true; renderTools(); drawMap(); }
+  else if(act==="usesel"){ const c=byCode[S.sel]; S.inc={lat:c.lat,lon:c.lon,src:"comm"}; S.incWind=null; S.zoom=true; renderTools(); drawMap(); announceIncident(); }
   else if(act==="clearinc"){ S.inc=null; S.incWind=null; S.zoom=false; renderTools(); drawMap(); }
   else if(act==="applywind"){ S.incWind={wd:+$('#toolBody [data-act="wd"]').value, ws:Math.max(0,+$('#toolBody [data-act="ws"]').value||0), src:"man"}; renderTools(); drawMap(); }
   else if(act==="autowind"){ S.incWind=null; renderTools(); drawMap(); }
@@ -874,18 +1104,35 @@ $("#tools").addEventListener("click",e=>{ const tab=e.target.closest("[data-tab]
   else if(act==="warn") openWarning();
   else if(act==="modepost") setMode("post");
   else if(act==="moderm") setMode("remove");
+  else if(act==="postsel"){ const c=byCode[S.sel]; S.posts.push({lat:c.lat,lon:c.lon,type:"Temporary"}); WHATIF=null; renderTools(); drawMap(); announce(T[L].x_ann_post(cn(c))); }
   else if(act==="resetcov"){ S.posts=[]; S.removed=new Set(); WHATIF=null; renderTools(); drawMap(); }
   else if(act==="wday"){ S.wday=+a.dataset.i; renderTools(); if(S.layer==="weather") drawMap(); }
   else if(act==="wxmap"){ setLayer("weather"); }
+  else if(act==="exmap"){ setLayer("exits"); }
+  else if(act==="exsel"){ e.preventDefault(); S.sel=a.dataset.code; if(S.layer!=="exits") setLayer("exits"); else drawMap(); renderDetail(); announce(T[L].x_ann_sel(cn(byCode[S.sel]))); }
+  else if(act==="c2011"){ S.cOff=new Set(["vas"]); S.cScen="eve"; renderTools(); drawMap(); const K=cascade(); announce(T[L].ann_casc(fmt(K.lostMW),Math.round(100*K.shedHomes))); }
+  else if(act==="cclear"){ S.cOff=new Set(); renderTools(); if(S.layer==="cascade") setLayer("risk"); else drawMap(); }
+  else if(act==="cmap"){ setLayer("cascade"); }
 });
-$("#tools").addEventListener("change",e=>{ if(e.target.dataset.act==="usefire"&&e.target.value!==""){ const f=(LIVE.fires||[]).filter(f=>!f.industrial)[+e.target.value];
+$("#tools").addEventListener("change",e=>{ const ca=e.target.dataset.act;
+  if(ca==="site"){ const id=e.target.dataset.id; toggleSite(id); const el=$(`#toolBody [data-id="${id}"]`); if(el) el.focus(); return; }
+  if(ca==="csite"||ca==="cprot"){ if(ca==="csite") S.cSite=e.target.checked; else S.cProt=e.target.checked; renderTools(); drawMap(); const el=$(`#toolBody [data-act="${ca}"]`); if(el) el.focus(); return; }
+  if(ca==="cscen"){ S.cScen=e.target.value; renderTools(); drawMap(); const el=$("#cScen"); if(el) el.focus(); return; }
+  if(ca==="cass"){ const k=e.target.dataset.k, v=Math.max(0,+e.target.value||0); S.cA[S.cScen]=Object.assign({},S.cA[S.cScen]||{},{[k]:v}); renderTools(); drawMap();
+    const d=$("#toolBody details"); if(d) d.open=true; const el=$("#ca_"+k); if(el) el.focus(); return; }
+  if(e.target.dataset.act==="rmsel"&&e.target.value!==""){ const i=+e.target.value; S.removed.has(i)?S.removed.delete(i):S.removed.add(i); WHATIF=null; renderTools(); drawMap(); const sel=$('#toolBody [data-act="rmsel"]'); if(sel) sel.focus(); return; }
+  if(e.target.dataset.act==="usefire"&&e.target.value!==""){ const f=(LIVE.fires||[]).filter(f=>!f.industrial)[+e.target.value];
   S.inc={lat:f.lat,lon:f.lon,src:"fire",fire:f}; S.incWind=null; S.zoom=true; renderTools(); drawMap(); } });
 function setLayer(v){ S.layer=v; if(v!=="shaking") S.quake=null; document.querySelectorAll("#fLayer button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.v===v)); drawMap(); }
 
 // modal, situation report, warning
 let MODAL_TEXT="";
-function openModal(title,html,text){ $("#modalTitle").textContent=title; $("#modalBody").innerHTML=html; MODAL_TEXT=text; $("#modal").hidden=false; document.body.classList.add("modal-open"); $("#mClose").focus(); }
-function closeModal(){ $("#modal").hidden=true; document.body.classList.remove("modal-open"); }
+let MODAL_OPENER=null;
+function openModal(title,html,text){ MODAL_OPENER=document.activeElement; $("#modalTitle").textContent=title; $("#modalBody").innerHTML=html; MODAL_TEXT=text; $("#modal").hidden=false; document.body.classList.add("modal-open"); $("#mClose").focus(); }
+function closeModal(){ $("#modal").hidden=true; document.body.classList.remove("modal-open"); if(MODAL_OPENER&&document.contains(MODAL_OPENER)) MODAL_OPENER.focus(); }
+$("#modal").addEventListener("keydown",e=>{ if(e.key!=="Tab") return; const f=[...$("#modal").querySelectorAll("button,textarea,[href],input,select")].filter(x=>!x.disabled&&x.offsetParent!==null);
+  if(!f.length) return; const first=f[0], last=f[f.length-1];
+  if(e.shiftKey&&document.activeElement===first){ last.focus(); e.preventDefault(); } else if(!e.shiftKey&&document.activeElement===last){ first.focus(); e.preventDefault(); } });
 $("#mClose").onclick=closeModal;
 $("#zoomBtn").onclick=()=>{ S.zoom=!S.zoom; drawMap(); }; $("#modal").addEventListener("click",e=>{ if(e.target.id==="modal") closeModal(); });
 $("#mPrint").onclick=()=>window.print();
@@ -900,7 +1147,7 @@ function smsParts(txt,lang){ const n=[...txt].length, uni=lang==="el"||/[^\x00-\
 function openWarning(){ const A=incidentAnalysis(); if(!A) return;
   const en=warningText("en",A), el=warningText("el",A);
   const box=(lang,txt,label)=>`<div style="margin-top:10px"><div class="row" style="justify-content:space-between"><b>${label}</b><span class="muted" style="font-size:12px" data-count="${lang}">${T[L].x_chars([...txt].length,smsParts(txt,lang))}</span></div>
-    <textarea class="warn" data-lang="${lang}">${txt}</textarea><div class="row"><button class="btn" data-copy="${lang}">${t("x_copy")}</button></div></div>`;
+    <textarea class="warn" data-lang="${lang}" aria-label="${t("x_warn_t")}: ${label}">${txt}</textarea><div class="row"><button class="btn" data-copy="${lang}">${t("x_copy")}</button></div></div>`;
   openModal(t("x_warn_t"), `<div class="note" style="margin-top:0">${t("x_warn_note")}</div>${box("el",el,"Ελληνικά")}${box("en",en,"English")}`, el+"\n\n"+en);
   $("#modalBody").querySelectorAll("textarea.warn").forEach(ta=>ta.addEventListener("input",()=>{ $("#modalBody").querySelector(`[data-count="${ta.dataset.lang}"]`).textContent=T[L].x_chars([...ta.value].length,smsParts(ta.value,ta.dataset.lang));
     MODAL_TEXT=[...$("#modalBody").querySelectorAll("textarea.warn")].map(x=>x.value).join("\n\n"); }));
@@ -917,12 +1164,14 @@ function openSitrep(){ const A=incidentAnalysis(); if(!A) return; const R=t("sr"
     <h3>${R.s1}</h3><p><b>${t("x_z1")}</b>: ${fmt(A.pop1)} ${t("x_people")} · ${T[L].x_comm(A.z1.length)}</p><ul>${A.z1.map(r=>`<li>${line(r)}</li>`).join("")||"<li>–</li>"}</ul>
     <p><b>${t("x_z2")}</b>: ${fmt(A.pop2)} ${t("x_people")} · ${T[L].x_comm(A.z2.length)}</p><ul>${A.z2.map(r=>`<li>${line(r)}</li>`).join("")||"<li>–</li>"}</ul>
     <p><b>${R.tot}</b>: ${fmt(A.pop1+A.pop2)} ${t("x_people")}</p>
+    ${(()=>{ const X=exitThreats(A); const zn=z=>z===1?t("x_z1"):t("x_z2"); return `<p><b>${t("x_ex_inc_t")}</b></p><ul>${X.all.map(x=>`<li>${T[L].x_ex_all_in(cn(x.c),zn(x.z),roadList(x.e))}</li>`).join("")}<li>${X.lim.length?T[L].x_ex_limited(X.lim.map(x=>`${cn(x.c)} (${x.e[0]})`).join(", ")):t("x_ex_none_inc")}</li></ul>`; })()}
     <h3>${R.s2}</h3><ul>${A.stations.map(x=>`<li>${sn(x.s)} — ${fmt1(x.d)} ${t("km")}</li>`).join("")}<li>${t("x_hospital")}: ${sn(A.hosp.h)} — ${fmt1(A.hosp.d)} ${t("km")}</li>${S.removed.size?`<li>${t("x_unavail")}: ${[...S.removed].map(i=>sn(D.stations[i])).join(", ")}</li>`:""}</ul>
     <h3>${R.s3}</h3><ul>${A.reception.map(r=>`<li>${cn(r.c)} — ${fmt1(r.d)} ${t("km")} ${compass(r.b)} (${fmt(r.c.population)})</li>`).join("")||`<li>${t("x_none_rec")}</li>`}</ul>
     <h3>${R.s4}</h3><p>${esc(warn)}</p>
     <h3>${R.s5}</h3><p>${R.caveat}</p></div>`;
   const text=[`${R.title} — ${R.demo}`, ...parts.map(p=>`${p[0]}: ${p[1]}`), "", R.s1,
-    `${t("x_z1")}: ${fmt(A.pop1)} ${t("x_people")}`, ...A.z1.map(r=>"- "+line(r)), `${t("x_z2")}: ${fmt(A.pop2)} ${t("x_people")}`, ...A.z2.map(r=>"- "+line(r)), "",
+    `${t("x_z1")}: ${fmt(A.pop1)} ${t("x_people")}`, ...A.z1.map(r=>"- "+line(r)), `${t("x_z2")}: ${fmt(A.pop2)} ${t("x_people")}`, ...A.z2.map(r=>"- "+line(r)),
+    ...(()=>{ const X=exitThreats(A); const zn=z=>z===1?t("x_z1"):t("x_z2"); const st=x=>x.replace(/<[^>]+>/g,""); return [t("x_ex_inc_t")+":", ...X.all.map(x=>"- "+st(T[L].x_ex_all_in(cn(x.c),zn(x.z),roadList(x.e)))), "- "+(X.lim.length?T[L].x_ex_limited(X.lim.map(x=>`${cn(x.c)} (${x.e[0]})`).join(", ")):t("x_ex_none_inc"))]; })(), "",
     R.s2, ...A.stations.map(x=>`- ${sn(x.s)} ${fmt1(x.d)} ${t("km")}`), `- ${t("x_hospital")}: ${sn(A.hosp.h)} ${fmt1(A.hosp.d)} ${t("km")}`, "",
     R.s3, ...(A.reception.length?A.reception.map(r=>`- ${cn(r.c)} ${fmt1(r.d)} ${t("km")}`):[`- ${t("x_none_rec")}`]), "", R.s4, warn, "", R.caveat].join("\n");
   openModal(t("x_sitrep_t"), html, text); }
@@ -946,19 +1195,20 @@ function renderLive(){
   if(LIVE_STATE==="offline"){ st.innerHTML=`<span class="dot" style="background:#6b7682"></span>${t("offline")}`; K.innerHTML=""; F.innerHTML=Q.innerHTML=`<div class="empty">–</div>`; return; }
   if(LIVE_STATE!=="ok"){ st.innerHTML=`<span class="dot" style="background:#e6b84c"></span>${t("waiting")}`; K.innerHTML=""; F.innerHTML=Q.innerHTML=`<div class="empty">–</div>`; return; }
   const ok=Object.values(LIVE.sources).every(s=>s.ok);
-  st.innerHTML=`<span class="dot" style="background:${ok?"#7fd18b":"#ff8a6a"}"></span>${t("checked")} ${ago(LIVE.checked_at)} · ${srcLine("emsc",t("src_e"))} · ${srcLine("firms",t("src_f"))}`;
+  st.innerHTML=`<span class="dot" style="background:${ok?"#7fd18b":"#ff8a6a"}"></span>${t("checked")} ${ago(LIVE.checked_at)} · ${srcLine("emsc",t("src_e"))} · ${srcLine("firms",t("src_f"))}${LIVE.sources.weather?` · ${srcLine("weather",t("src_w"))}`:""}`;
   const real=LIVE.fires.filter(f=>!f.industrial), mq=LIVE.quakes.length?Math.max(...LIVE.quakes.map(q=>q.mag)):null;
   K.innerHTML=[[t("lk_f"),real.length,""],[t("lk_q"),LIVE.quakes.length,mq!=null?T[L].maxm(fmt1(mq)):""],[t("lk_a"),LIVE.alerts.length,""]]
     .map(x=>`<div class="live-k"><div class="k">${x[0]}</div><div class="v">${x[1]}</div>${x[2]?`<div class="b muted" style="font-size:12px">${x[2]}</div>`:""}</div>`).join("");
   const fires=[...LIVE.fires].sort((a,b)=>(b.alert-a.alert)||(!!a.industrial-!!b.industrial)||(b.last_seen>a.last_seen?1:-1)).slice(0,5);
-  F.innerHTML = fires.length? fires.map(f=>`<div class="li" data-code="${f.community_code}"><div class="a">${L==="el"?f.community_el:f.community} <span class="muted" style="font-weight:400">· ${dn(f.district)}</span>${f.alert?`<span class="tag alert">${t("alert")}</span>`:""}${f.industrial?`<span class="tag ind">${t("ind")}</span>`:""}${f.confidence==="low"?`<span class="tag low">${t("low")}</span>`:""}</div>
+  F.innerHTML = fires.length? fires.map(f=>`<div class="li" tabindex="0" data-code="${f.community_code}"><div class="a">${L==="el"?f.community_el:f.community} <span class="muted" style="font-weight:400">· ${dn(f.district)}</span>${f.alert?`<span class="tag alert">${t("alert")}</span>`:""}${f.industrial?`<span class="tag ind">${t("ind")}</span>`:""}${f.confidence==="low"?`<span class="tag low">${t("low")}</span>`:""}</div>
       <div class="b">${ago(f.last_seen)} · ${T[L].px(f.pixels)} · ${T[L].within(fmt(f.pop_within),f.radius_km)}</div>
       <div class="b">${t("stn")}: ${L==="el"?f.station_el:f.station} ${fmt1(f.station_km)} ${t("km")} · ${t("hosp")}: ${fmt1(f.hospital_km)} ${t("km")}</div>
       ${f.industrial?"":`<div class="row" style="margin:4px 0 0"><button class="btn" data-plan="${LIVE.fires.indexOf(f)}">${t("x_plan")}</button></div>`}</div>`).join("") : `<div class="empty">${t("nofire")}</div>`;
   const qs=LIVE.quakes.slice(0,6);
-  Q.innerHTML = qs.length? qs.map((q,i)=>{ const fc=feltCounts(q); return `<div class="li" data-code="${q.community_code}" data-qi="${i}"><div class="a">M${fmt1(q.mag)} · ${quakeWhere(q)}${q.alert?`<span class="tag alert">${t("alert")}</span>`:""}</div>
+  Q.innerHTML = qs.length? qs.map((q,i)=>{ const fc=feltCounts(q); return `<div class="li" tabindex="0" data-code="${q.community_code}" data-qi="${i}"><div class="a">M${fmt1(q.mag)} · ${quakeWhere(q)}${q.alert?`<span class="tag alert">${t("alert")}</span>`:""}</div>
       <div class="b">${ago(q.time)} · ${T[L].within(fmt(q.pop_within),30)}${q.depth_km!=null?` · ${t("depth")} ${fmt1(q.depth_km)} ${t("km")}`:""}</div>
       <div class="b">${fc.f>0?T[L].x_felt(fmt(fc.f),fmt(fc.m)):t("x_notfelt")} · <u>${t("x_show_shake")}</u></div></div>`; }).join("") : `<div class="empty">${t("noquake")}</div>`;
+  document.querySelectorAll("#live .li").forEach(el=>el.onkeydown=(e)=>{ if((e.key==="Enter"||e.key===" ")&&e.target===el){ e.preventDefault(); el.click(); } });
   document.querySelectorAll("#live .li").forEach(el=>el.onclick=(e)=>{ const pb=e.target.closest("[data-plan]");
     if(pb){ const f=LIVE.fires[+pb.dataset.plan]; S.inc={lat:f.lat,lon:f.lon,src:"fire",fire:f}; S.incWind=null; S.zoom=true; S.tab="inc"; renderTools(); drawMap(); $("#tools").scrollIntoView({behavior:"smooth",block:"start"}); return; }
     S.sel=el.dataset.code; if(el.dataset.qi!=null){ S.quake=LIVE.quakes[+el.dataset.qi]; setLayer("shaking"); } else drawMap();

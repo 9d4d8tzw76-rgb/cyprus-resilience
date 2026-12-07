@@ -70,7 +70,22 @@ Change these in `scripts/fetch_live.py`, near the top:
 | `state/alerts_sent.json` | Remembers which alerts were already sent, so you aren't messaged twice |
 | `.github/workflows/update-live.yml` | The 15-minute schedule and website publishing |
 | `pipeline/` | Scripts that rebuild the base data from the raw sources |
+| `data/exits.json`, `data/community_exits.csv` | Paved routes out of every community, with the single road each one depends on (from OpenStreetMap) |
 | `tests/` | **Made-up** sample data (earthquakes, hotspots, weather) for checking the script: `python scripts/fetch_live.py --mock tests` |
+
+## Ways out and the power–water cascade
+**Ways out** (map layer and tool tab) counts how many separate paved roads lead out of each village, using OpenStreetMap roads inside the government-controlled area and the Bases. A ✕ on the map marks the one road a single-route village depends on. When you place an incident, the tool warns if every paved route out of a village passes through a danger zone.
+
+**Cascade** (tool tab) lets you switch off a power station or desalination plant and shows what follows: the electricity shortfall, how many people would face rotating cuts, and how much drinking water each network loses. "Replay 2011" switches off Vasilikos. Every figure is from a public source and can be edited under *Assumptions*.
+
+These are calculated once, not live. To refresh them with a newer OpenStreetMap file (download `cyprus-latest.osm.pbf` from download.geofabrik.de):
+```
+python3 -I pipeline/extract_osm.py cyprus-latest.osm.pbf osm/
+python3 -I pipeline/extract_areas.py cyprus-latest.osm.pbf osm/
+python3 -I pipeline/compute_exits.py osm/ lau_cy.geojson out/dashboard_data.json osm/
+python3 -I pipeline/add_infra.py out/ osm/exits.json pipeline/infra_config.json
+python3 -I pipeline/assemble.py out/ pipeline/template_live.html index.html
+```
 
 ## Data sources and credits
 - Earthquakes: EMSC-CSEM SeismicPortal, https://www.seismicportal.eu (CC BY 4.0)
@@ -80,5 +95,7 @@ Change these in `scripts/fetch_live.py`, near the top:
 - Burnt areas: EFFIS / Copernicus Emergency Management Service, © European Union (CC BY 4.0)
 - Communities and population: Eurostat GISCO LAU 2024, © EuroGeographics for the administrative boundaries
 - Fire stations: Cyprus Fire Service. Hospitals: OKYPY (State Health Services Organisation)
+- Roads and plant positions: © OpenStreetMap contributors, Open Database License 1.0 (Geofabrik extract)
+- Power stations: EAC. Demand and availability: Cyprus TSO figures as reported in the press. Desalination: Water Development Department, EAC and press reports (each figure's source is listed in the dashboard)
 
 Only open, unclassified data. No personal data. Nobody is identified, tracked or targeted.
