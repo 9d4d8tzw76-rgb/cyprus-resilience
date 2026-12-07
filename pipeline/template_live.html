@@ -122,6 +122,10 @@ body.el [lang=en], body:not(.el) [lang=el]{display:none!important}
 #tab-inc{--c:#ff7a5c}#tab-cov{--c:#5fd08f}#tab-wx{--c:#f2b84b}#tab-exits{--c:#c39bff}#tab-casc{--c:#62bff0}
 #tools{border-top:5px solid var(--tabc,var(--line))}
 #tools[data-active=inc]{--tabc:#ff7a5c}#tools[data-active=cov]{--tabc:#5fd08f}#tools[data-active=wx]{--tabc:#f2b84b}#tools[data-active=exits]{--tabc:#c39bff}#tools[data-active=casc]{--tabc:#62bff0}
+#mapPanel{border-top:5px solid var(--tabc,var(--line))}
+.tool-badge{display:inline-block;background:var(--tabc);color:#0b0f14;font:650 13px/1 var(--font);padding:6px 10px;border-radius:4px;white-space:nowrap}
+.tool-legend{margin-top:8px;font-size:13px;color:var(--ink);border-left:5px solid var(--tabc);padding:4px 0 4px 9px}
+.mlab{font:650 12px var(--font);paint-order:stroke;stroke:#0b0f14;stroke-width:3.5px;stroke-linejoin:round;pointer-events:none}
 #toolBody .tool-title{font-size:15px;font-weight:650;color:var(--tabc);margin:0 0 6px}
 .btn{background:var(--surface-2);color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:6px 10px;font:12.5px var(--font);cursor:pointer}
 .btn:hover{border-color:var(--axis)} .btn.on{background:#3a2a1a;border-color:#ec8a3c;color:#ffc27a}
@@ -227,12 +231,13 @@ input.num{width:70px;background:var(--surface-2);color:var(--ink);border:1px sol
 <div class="kpis" id="kpis"></div>
 
 <main class="main" id="mainMap" tabindex="-1">
-  <div class="panel">
-    <div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><h2 id="mapTitle"></h2><button class="btn" id="zoomBtn" hidden></button></div>
+  <div class="panel" id="mapPanel">
+    <div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><h2 id="mapTitle"></h2><div style="display:flex;gap:8px;align-items:center"><span class="tool-badge" id="toolBadge"></span><button class="btn" id="zoomBtn" hidden></button></div></div>
     <div class="ph" id="mapSub"></div>
     <div class="mapmode" id="mapMode" role="status"></div>
     <svg id="map" role="img" aria-label="Map of Cyprus communities"></svg>
     <div class="legend" id="legend"></div>
+    <div class="tool-legend" id="toolLegend"></div>
     <div class="toggles">
       <label><input type="checkbox" id="tStations" checked> <span data-t="t_st"></span></label>
       <label><input type="checkbox" id="tHosp" checked> <span data-t="t_ho"></span></label>
@@ -522,6 +527,22 @@ Object.assign(T.en,{L_exits:"Ways out",t_crit:"Power and desalination plants",x_
   c_off:"out of service",c_m3:"m³/day",c_tip_on:"Click to switch off (Cascade tab)",c_tip_off:"Out of service. Click to restore (Cascade tab)",
   x_casc_note:"Indicative chain from public figures, not a grid model. The TSO, EAC and WDD hold the real numbers; with them this becomes an operational tool.",
   ann_casc:(l,p)=>`Cascade updated: ${l} MW lost, ${p}% of customers in rotating cuts.`});
+Object.assign(T.en,{badge:x=>`On the map: ${x}`,
+  tl_inc:"Incident: red circle and wedge are the danger zones. Villages outlined and named in red evacuate first.",
+  tl_inc0:"Incident: place an incident to draw its danger zones here in red.",
+  tl_cov:"Coverage: green outlines mark communities 10 km or more from a fire station; the largest are named. Green + is a temporary post.",
+  tl_wx:"Fire weather: amber outlines mark high-risk communities with High or Very high fire weather on the chosen day; the top ones are named.",
+  tl_wx0:"Fire weather: no forecast loaded yet, so nothing is marked.",
+  tl_exits:"Ways out: purple ✕ marks the only road out of a village. Purple outlines mark villages with one paved route (thick) or two (thin).",
+  tl_casc:"Cascade: blue squares are power stations, blue drops are desalination plants. Red, crossed-out ones are out of service."});
+Object.assign(T.el,{badge:x=>`Στον χάρτη: ${x}`,
+  tl_inc:"Συμβάν: ο κόκκινος κύκλος και ο τομέας είναι οι ζώνες κινδύνου. Τα χωριά με κόκκινο περίγραμμα και όνομα απομακρύνονται πρώτα.",
+  tl_inc0:"Συμβάν: τοποθετήστε ένα συμβάν για να σχεδιαστούν εδώ οι ζώνες κινδύνου με κόκκινο.",
+  tl_cov:"Κάλυψη: το πράσινο περίγραμμα δείχνει κοινότητες 10+ χλμ. από πυροσβεστικό σταθμό· οι μεγαλύτερες έχουν όνομα. Το πράσινο + είναι προσωρινό σημείο.",
+  tl_wx:"Καιρός πυρκαγιάς: το πορτοκαλί περίγραμμα δείχνει κοινότητες υψηλού κινδύνου με Υψηλό ή Πολύ υψηλό καιρό πυρκαγιάς την επιλεγμένη ημέρα· οι κορυφαίες έχουν όνομα.",
+  tl_wx0:"Καιρός πυρκαγιάς: δεν έχει φορτωθεί ακόμη πρόγνωση, οπότε δεν σημειώνεται κάτι.",
+  tl_exits:"Οδοί διαφυγής: το μωβ ✕ δείχνει τον μοναδικό δρόμο εξόδου ενός χωριού. Το μωβ περίγραμμα δείχνει χωριά με μία (παχύ) ή δύο (λεπτό) ασφαλτοστρωμένες εξόδους.",
+  tl_casc:"Αλυσίδα: τα μπλε τετράγωνα είναι σταθμοί ηλεκτροπαραγωγής, οι μπλε σταγόνες μονάδες αφαλάτωσης. Όσα είναι κόκκινα και διαγραμμένα είναι εκτός λειτουργίας."});
 Object.assign(T.el,{L_exits:"Οδοί διαφυγής",t_crit:"Σταθμοί ηλεκτροπαραγωγής και αφαλάτωσης",x_tab_exits:"Έξοδοι",x_tab_casc:"Αλυσίδα",
   m_exits:["Οδοί διαφυγής: ασφαλτοστρωμένες έξοδοι κάθε χωριού","Ξεχωριστές ασφαλτοστρωμένες διαδρομές από το κέντρο του χωριού έως 4 χλμ. πέρα από αυτό, από τους δρόμους του OpenStreetMap. Το ✕ δείχνει τον μοναδικό δρόμο από τον οποίο εξαρτάται ένα χωριό με μία έξοδο."],
   ex_leg:["1 έξοδος","2 έξοδοι","3 έξοδοι","4 ή περισσότερες","Δεν αξιολογήθηκε"],
@@ -692,6 +713,28 @@ function layerSpec(burn){
     tip:c=>[T[L].tipKm(fmt1(kmSt(c)),sn(nearest(c,activeStations()))), scored(c)?`${t("pop")}: ${fmt(c.population)}`:t("nodata")]};
 }
 
+const TABC={inc:"#ff7a5c",cov:"#5fd08f",wx:"#f2b84b",exits:"#c39bff",casc:"#62bff0"};
+function toolOverlay(){ const col=TABC[S.tab], placed=[]; let under="", labels="";
+  const lab=(lon,lat,txt,c=col,dy=-9)=>{ const [x,y]=px(lon,lat), w=txt.length*6.6+6, b=[x-w/2,y+dy-12,x+w/2,y+dy+3];
+    if(b[0]<0||b[2]>W||b[1]<0||b[3]>H) return; if(placed.some(q=>!(b[2]<q[0]||b[0]>q[2]||b[3]<q[1]||b[1]>q[3]))) return; placed.push(b);
+    labels+=`<text class="mlab" x="${x}" y="${y+dy}" text-anchor="middle" fill="${c}">${txt.replace(/</g,"&lt;")}</text>`; };
+  let halo=""; const outline=(c,w=1.8,dash="")=>{ halo+=`<path d="${PATHS[c.code]}" fill="none" stroke="#0b0f14" stroke-width="${w+2.6}" stroke-linejoin="round" pointer-events="none"/>`;
+    under+=`<path d="${PATHS[c.code]}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linejoin="round"${dash?` stroke-dasharray="${dash}"`:""} pointer-events="none"/>`; };
+  let leg="";
+  if(S.tab==="inc"){ if(S.inc){ const A=incidentAnalysis(); A.z1.slice(0,8).forEach(r=>lab(r.c.lon,r.c.lat,cn(r.c),"#ff9a80")); leg=t("tl_inc"); } else leg=t("tl_inc0"); }
+  else if(S.tab==="cov"){ const gap=C.filter(c=>scored(c)&&kmSt(c)>=10).sort((a,b)=>b.population-a.population);
+    gap.forEach(c=>outline(c,1.8,"4 2")); gap.slice(0,7).forEach(c=>lab(c.lon,c.lat,cn(c))); leg=t("tl_cov"); }
+  else if(S.tab==="wx"){ const days=wxDays();
+    if(days.length){ const pr=C.filter(c=>scored(c)&&(c.risk_band==="High"||c.risk_band==="Very high")&&(wxFor(c,S.wday)||0)>=35).map(c=>({c,v:wxFor(c,S.wday)})).sort((a,b)=>b.c.risk_score*b.v-a.c.risk_score*a.v);
+      pr.forEach(p=>outline(p.c,2)); pr.slice(0,8).forEach(p=>lab(p.c.lon,p.c.lat,cn(p.c))); leg=t("tl_wx"); } else leg=t("tl_wx0"); }
+  else if(S.tab==="exits"){ const lim=C.filter(c=>{ const e=exitsOf(c); return scored(c)&&e&&e[0]<=2; });
+    lim.forEach(c=>outline(c,exitsOf(c)[0]===1?2.8:1.3)); lim.filter(c=>exitsOf(c)[0]===1).forEach(c=>lab(c.lon,c.lat,cn(c)));
+    if(S.sel&&exitsOf(byCode[S.sel])&&exitsOf(byCode[S.sel])[0]<=2) lab(byCode[S.sel].lon,byCode[S.sel].lat,cn(byCode[S.sel])); leg=t("tl_exits"); }
+  else if(S.tab==="casc"){ const K=cascade();
+    IF.power.forEach(p=>lab(p.lon,p.lat,p[L].replace(/ power station|Ηλεκτροπαραγωγός Σταθμός /g,""),K.offIds.has(p.id)?"#ff8a6a":col,-12));
+    IF.desal.filter(d=>K.offIds.has(d.id)).forEach(d=>lab(d.lon,d.lat,d[L],"#ff8a6a",16)); leg=t("tl_casc"); }
+  return {under:halo+under,labels,leg}; }
+
 let SPEC=null;
 function drawMap(){
   applyView();
@@ -702,7 +745,7 @@ function drawMap(){
   if(S.sel) h+=`<path d="${PATHS[S.sel]}" fill="none" stroke="#fff" stroke-width="1.8" pointer-events="none"/>`;
   if($("#tQuakes").checked) for(const q of D.quakes.filter(q=>q.m>=4)){ const [x,y]=px(q.lon,q.lat);
     h+=`<circle cx="${x}" cy="${y}" r="${((q.m-3)*3.2).toFixed(1)}" fill="none" stroke="${css("--quake")}" stroke-width="1.2" opacity=".85" data-q="${q.y}|${q.m}|${q.d??""}"/>`; }
-  h+=overlayZones();
+  h+=overlayZones(); const TOV=toolOverlay(); h+=TOV.under;
   if($("#tStations").checked) D.stations.forEach((s,i)=>{ const [x,y]=px(s.lon,s.lat);
     if(S.removed.has(i)){ h+=`<g opacity=".55"><rect x="${x-5}" y="${y-5}" width="10" height="10" fill="#0b0f14" stroke="#ff8a6a" stroke-width="1.4" stroke-dasharray="2 2" data-s="${i}"/><path d="M${x-4},${y-4}L${x+4},${y+4}M${x+4},${y-4}L${x-4},${y+4}" stroke="#ff8a6a" stroke-width="1.6" pointer-events="none"/></g>`; return; }
     h+= s.type==="Rural" ? `<path d="M${x},${y-5.5}L${x+5.5},${y}L${x},${y+5.5}L${x-5.5},${y}Z" fill="#0b0f14" stroke="${css("--station")}" stroke-width="1.4" data-s="${i}"/>`
@@ -717,16 +760,17 @@ function drawMap(){
     LIVE.fires.forEach((f,i)=>{ const [x,y]=px(f.lon,f.lat); const col=f.industrial?"#9aa5b1":(f.confidence==="low"?"#c98a6e":"#ff5a36");
       h+=`<circle cx="${x}" cy="${y}" r="5.5" fill="${col}" stroke="#0b0f14" stroke-width="1.5" data-lf="${i}"/>`; }); }
   S.posts.forEach((p,i)=>{ const [x,y]=px(p.lon,p.lat); h+=`<circle cx="${x}" cy="${y}" r="7" fill="#7fd18b" stroke="#0b0f14" stroke-width="1.5" data-post="${i}"/><path d="M${x},${y-4}V${y+4}M${x-4},${y}H${x+4}" stroke="#0b0f14" stroke-width="2" pointer-events="none"/>`; });
-  if(S.layer==="exits"){ for(const c of C){ const e=exitsOf(c); if(!e||!(e[0]===1||(c.code===S.sel&&e[0]<=2))) continue;
-      e[2].forEach((p,i)=>{ const [x,y]=px(p[0],p[1]); h+=`<g data-ck="${c.code}|${i}"><circle cx="${x}" cy="${y}" r="7" fill="rgba(0,0,0,.001)" data-ck="${c.code}|${i}"/><path d="M${x-4},${y-4}L${x+4},${y+4}M${x+4},${y-4}L${x-4},${y+4}" stroke="#ff5a36" stroke-width="2.4" stroke-linecap="round" pointer-events="none"/></g>`; }); } }
+  if(S.layer==="exits"||S.tab==="exits"){ const ck=TABC.exits; for(const c of C){ const e=exitsOf(c); if(!e||!(e[0]===1||(c.code===S.sel&&e[0]<=2))) continue;
+      e[2].forEach((p,i)=>{ const [x,y]=px(p[0],p[1]); h+=`<g data-ck="${c.code}|${i}"><circle cx="${x}" cy="${y}" r="8" fill="#0b0f14" stroke="${ck}" stroke-width="1.2" data-ck="${c.code}|${i}"/><path d="M${x-4.5},${y-4.5}L${x+4.5},${y+4.5}M${x+4.5},${y-4.5}L${x-4.5},${y+4.5}" stroke="${ck}" stroke-width="2.8" stroke-linecap="round" pointer-events="none"/></g>`; }); } }
   if($("#tCrit").checked||S.tab==="casc"){ const K=cascade();
     for(const p of IF.power){ const [x,y]=px(p.lon,p.lat), off=K.offIds.has(p.id);
-      h+=`<rect x="${x-7}" y="${y-7}" width="14" height="14" rx="2" fill="#0b0f14" stroke="${off?"#ff8a6a":"#e6b84c"}" stroke-width="1.8"${off?' stroke-dasharray="3 2"':""} data-ps="${p.id}"/>`+
-        (off?`<path d="M${x-5},${y-5}L${x+5},${y+5}M${x+5},${y-5}L${x-5},${y+5}" stroke="#ff8a6a" stroke-width="2" pointer-events="none"/>`:`<path d="M${x+1.5},${y-5}L${x-3},${y+1}H${x}L${x-1.5},${y+5}L${x+3},${y-1}H${x}Z" fill="#e6b84c" pointer-events="none"/>`); }
+      h+=`<rect x="${x-7}" y="${y-7}" width="14" height="14" rx="2" fill="#0b0f14" stroke="${off?"#ff8a6a":TABC.casc}" stroke-width="2"${off?' stroke-dasharray="3 2"':""} data-ps="${p.id}"/>`+
+        (off?`<path d="M${x-5},${y-5}L${x+5},${y+5}M${x+5},${y-5}L${x-5},${y+5}" stroke="#ff8a6a" stroke-width="2" pointer-events="none"/>`:`<path d="M${x+1.5},${y-5}L${x-3},${y+1}H${x}L${x-1.5},${y+5}L${x+3},${y-1}H${x}Z" fill="${TABC.casc}" pointer-events="none"/>`); }
     for(const p of IF.desal){ const [x,y]=px(p.lon,p.lat), off=K.offIds.has(p.id);
-      h+=`<path d="M${x},${y-7}C${x+5},${y-1} ${x+5},${y+5} ${x},${y+5}C${x-5},${y+5} ${x-5},${y-1} ${x},${y-7}Z" fill="${off?"#0b0f14":"#5fb7e6"}" stroke="${off?"#ff8a6a":"#0b0f14"}" stroke-width="1.5"${off?' stroke-dasharray="2 2"':""} data-ds="${p.id}"/>`; } }
+      h+=`<path d="M${x},${y-9}C${x+6.5},${y-1.5} ${x+6.5},${y+6} ${x},${y+6}C${x-6.5},${y+6} ${x-6.5},${y-1.5} ${x},${y-9}Z" fill="${off?"#0b0f14":TABC.casc}" stroke="${off?"#ff8a6a":"#0b0f14"}" stroke-width="1.5"${off?' stroke-dasharray="2 2"':""} data-ds="${p.id}"/>`; } }
   if(S.inc){ const [x,y]=px(S.inc.lon,S.inc.lat); h+=`<path d="M${x},${y-11}L${x+4},${y-3}L${x+11},${y-3}L${x+5},${y+2}L${x+8},${y+10}L${x},${y+5}L${x-8},${y+10}L${x-5},${y+2}L${x-11},${y-3}L${x-4},${y-3}Z" fill="#ff5a36" stroke="#fff" stroke-width="1.4" data-inc="1"/>`; }
-  svg.innerHTML=h;
+  h+=TOV.labels; svg.innerHTML=h;
+  const tc=TABC[S.tab]; $("#mapPanel").style.setProperty("--tabc",tc); $("#toolBadge").textContent=T[L].badge(t("x_tab_"+S.tab)); $("#toolLegend").textContent=TOV.leg;
   $("#legend").innerHTML=SPEC.legend.map(([l,c])=>`<span><i class="sw" style="background:${c}"></i>${l}</span>`).join("");
 }
 svg.addEventListener("mousemove",e=>{ const d=e.target.dataset;
@@ -1096,8 +1140,8 @@ function renderTools(){
 }
 $("#tools").addEventListener("keydown",e=>{ const tab=e.target.closest("[data-tab]"); if(!tab||!["ArrowLeft","ArrowRight","Home","End"].includes(e.key)) return;
   const order=["inc","cov","wx","exits","casc"], n=order.length; let i=order.indexOf(S.tab); i=e.key==="Home"?0:e.key==="End"?n-1:(i+(e.key==="ArrowRight"?1:n-1))%n;
-  const was=S.tab; S.tab=order[i]; if(S.mode) setMode(S.mode); renderTools(); if(was==="casc"||S.tab==="casc") drawMap(); $("#tab-"+S.tab).focus(); e.preventDefault(); });
-$("#tools").addEventListener("click",e=>{ const tab=e.target.closest("[data-tab]"); if(tab){ const was=S.tab; S.tab=tab.dataset.tab; if(S.mode) setMode(S.mode); renderTools(); if(was==="casc"||S.tab==="casc") drawMap(); return; }
+  const was=S.tab; S.tab=order[i]; if(S.mode) setMode(S.mode); renderTools(); drawMap(); $("#tab-"+S.tab).focus(); e.preventDefault(); });
+$("#tools").addEventListener("click",e=>{ const tab=e.target.closest("[data-tab]"); if(tab){ const was=S.tab; S.tab=tab.dataset.tab; if(S.mode) setMode(S.mode); renderTools(); drawMap(); return; }
   const a=e.target.closest("[data-act]"); if(!a||a.tagName==="SELECT"||a.tagName==="INPUT") return; const act=a.dataset.act;
   if(act==="place") setMode("incident");
   else if(act==="usesel"){ const c=byCode[S.sel]; S.inc={lat:c.lat,lon:c.lon,src:"comm"}; S.incWind=null; S.zoom=true; renderTools(); drawMap(); announceIncident(); }
@@ -1110,7 +1154,7 @@ $("#tools").addEventListener("click",e=>{ const tab=e.target.closest("[data-tab]
   else if(act==="moderm") setMode("remove");
   else if(act==="postsel"){ const c=byCode[S.sel]; S.posts.push({lat:c.lat,lon:c.lon,type:"Temporary"}); WHATIF=null; renderTools(); drawMap(); announce(T[L].x_ann_post(cn(c))); }
   else if(act==="resetcov"){ S.posts=[]; S.removed=new Set(); WHATIF=null; renderTools(); drawMap(); }
-  else if(act==="wday"){ S.wday=+a.dataset.i; renderTools(); if(S.layer==="weather") drawMap(); }
+  else if(act==="wday"){ S.wday=+a.dataset.i; renderTools(); drawMap(); }
   else if(act==="wxmap"){ setLayer("weather"); }
   else if(act==="exmap"){ setLayer("exits"); }
   else if(act==="exsel"){ e.preventDefault(); S.sel=a.dataset.code; if(S.layer!=="exits") setLayer("exits"); else drawMap(); renderDetail(); announce(T[L].x_ann_sel(cn(byCode[S.sel]))); }
