@@ -1,0 +1,57 @@
+{
+ "type": "FeatureCollection",
+ "note": "MADE-UP TEST DATA for checking the software. Not real sightings.",
+ "features": [
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     32.7101,
+     34.6752
+    ]
+   },
+   "properties": {
+    "id": "test-1",
+    "time": "2026-12-02T10:40:00Z",
+    "confidence": "confirmed",
+    "source": "Test drone",
+    "note": "Test: smoke column"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     33.3105,
+     34.7228
+    ]
+   },
+   "properties": {
+    "id": "test-2",
+    "time": "2026-12-02T11:00:00Z",
+    "confidence": "possible",
+    "source": "Test drone",
+    "note": "Test: heat near industrial site"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     32.642,
+     34.737
+    ]
+   },
+   "properties": {
+    "id": "test-3",
+    "time": "2026-12-02T11:20:00Z",
+    "confidence": "possible",
+    "source": "Test drone",
+    "note": "Test: possible smoke"
+   }
+  }
+ ]
+}

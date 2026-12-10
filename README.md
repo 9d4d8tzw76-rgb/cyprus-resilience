@@ -87,6 +87,11 @@ python3 -I pipeline/add_infra.py out/ osm/exits.json pipeline/infra_config.json
 python3 -I pipeline/assemble.py out/ pipeline/template_live.html index.html
 ```
 
+## Drone sightings and the patrol plan
+**Drone** tab: a pilot or control-room operator types in a fire sighting (or loads a GeoJSON/CSV file). The dashboard cross-checks it against NASA satellite hotspots and known industrial heat sources, then opens it as a full incident with danger zones, ways-out warnings, nearest stations and a draft public warning. A drone system can also send sightings automatically: add a repository secret `DRONE_FEED_URL` pointing at its GeoJSON or CSV feed. The format is described in `docs/DRONE_DATA_FORMAT.md`. Only location, time, confidence, source and a short note are read.
+
+**Patrol plan** tab: ranks communities for the chosen forecast day by fire weather, past burns, residents, distance from a fire station and roads out. It groups the top ones into numbered patrol areas with the best time window. The plan downloads as KML or GeoJSON.
+
 ## Data sources and credits
 - Earthquakes: EMSC-CSEM SeismicPortal, https://www.seismicportal.eu (CC BY 4.0)
 - Fire hotspots: NASA FIRMS, part of NASA's LANCE, https://earthdata.nasa.gov/firms

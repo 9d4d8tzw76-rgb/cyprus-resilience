@@ -1,45 +1,204 @@
 {
   "note": "Open-source figures for the cascade model. Each value carries its source; replace with official figures during a pilot.",
   "power": [
-    {"id": "vas", "en": "Vasilikos power station", "el": "Ηλεκτροπαραγωγός Σταθμός Βασιλικού", "mw": 868, "lon": 33.28981, "lat": 34.72986,
-     "src": "EAC power plant capacity page (868 MW: 3x130 steam, 1x38 gas turbine, 2x220 combined cycle); position OSM way 27618715"},
-    {"id": "dhk", "en": "Dhekelia power station", "el": "Ηλεκτροπαραγωγός Σταθμός Δεκέλειας", "mw": 460, "lon": 33.74505, "lat": 34.98047,
-     "src": "EAC (460 MW: 6x60 steam, 2x50 engines); position OSM way 82814444"},
-    {"id": "mon", "en": "Moni power station", "el": "Ηλεκτροπαραγωγός Σταθμός Μονής", "mw": 150, "lon": 33.18254, "lat": 34.71162,
-     "src": "EAC (150 MW: 4x37.5 gas turbines); position OSM way 24613781"}
+    {
+      "id": "vas",
+      "en": "Vasilikos power station",
+      "el": "Ηλεκτροπαραγωγός Σταθμός Βασιλικού",
+      "mw": 868,
+      "lon": 33.28981,
+      "lat": 34.72986,
+      "src": "EAC power plant capacity page (868 MW: 3x130 steam, 1x38 gas turbine, 2x220 combined cycle); position OSM way 27618715"
+    },
+    {
+      "id": "dhk",
+      "en": "Dhekelia power station",
+      "el": "Ηλεκτροπαραγωγός Σταθμός Δεκέλειας",
+      "mw": 460,
+      "lon": 33.74505,
+      "lat": 34.98047,
+      "src": "EAC (460 MW: 6x60 steam, 2x50 engines); position OSM way 82814444"
+    },
+    {
+      "id": "mon",
+      "en": "Moni power station",
+      "el": "Ηλεκτροπαραγωγός Σταθμός Μονής",
+      "mw": 150,
+      "lon": 33.18254,
+      "lat": 34.71162,
+      "src": "EAC (150 MW: 4x37.5 gas turbines); position OSM way 24613781"
+    }
   ],
   "desal": [
-    {"id": "d_dhk", "en": "Dhekelia desalination", "el": "Αφαλάτωση Δεκέλειας", "m3": 60000, "sys": "sc", "lon": 33.75789, "lat": 34.98568,
-     "serves_en": "Free Famagusta and part of Larnaca", "serves_el": "Ελεύθερη Αμμόχωστος και μέρος της Λάρνακας", "src": "Capacity: Cyprus Mail 28 Jun 2026; area: WDD; position OSM way 886794561"},
-    {"id": "d_lca", "en": "Larnaca desalination", "el": "Αφαλάτωση Λάρνακας", "m3": 60000, "sys": "sc", "lon": 33.63135, "lat": 34.86891,
-     "serves_en": "Nicosia and Larnaca", "serves_el": "Λευκωσία και Λάρνακα", "src": "Capacity: Cyprus Mail 28 Jun 2026; area: WDD; position OSM way 1221511487"},
-    {"id": "d_vas", "en": "Vasilikos desalination (EAC)", "el": "Αφαλάτωση Βασιλικού (ΑΗΚ)", "m3": 60000, "sys": "sc", "lon": 33.2955, "lat": 34.7262, "site": "vas",
-     "serves_en": "Limassol communities and, via conveyors, Nicosia", "serves_el": "Κοινότητες Λεμεσού και, μέσω αγωγών, Λευκωσία", "src": "EAC: built inside Vasilikos power station premises; area: WDD and EIB Vasilikos-Nicosia conveyor; map position approximate"},
-    {"id": "d_epi", "en": "Limassol (Episkopi) desalination", "el": "Αφαλάτωση Λεμεσού (Επισκοπή)", "m3": 40000, "sys": "sc", "lon": 32.9035, "lat": 34.64373,
-     "serves_en": "Limassol district", "serves_el": "Επαρχία Λεμεσού", "src": "Capacity: Cyprus Mail 28 Jun 2026; area: WDD; position OSM way 554321438"},
-    {"id": "d_mon", "en": "Moni mobile desalination", "el": "Κινητή αφαλάτωση Μονής", "m3": 15000, "sys": "sc", "lon": 33.18067, "lat": 34.71019, "site": "mon",
-     "serves_en": "Limassol district", "serves_el": "Επαρχία Λεμεσού", "src": "Capacity: Politis (online July 2025); position OSM way 28749940, next to Moni power station"},
-    {"id": "d_lpt", "en": "Limassol Port mobile desalination", "el": "Κινητή αφαλάτωση λιμανιού Λεμεσού", "m3": 10000, "sys": "sc", "lon": 33.015, "lat": 34.653,
-     "serves_en": "Limassol district", "serves_el": "Επαρχία Λεμεσού", "src": "Capacity: Cyprus Mail 5 Apr 2026; map position approximate (Limassol port)"},
-    {"id": "d_pfo", "en": "Paphos desalination", "el": "Αφαλάτωση Πάφου", "m3": 15000, "sys": "pf", "lon": 32.54902, "lat": 34.69771,
-     "serves_en": "Paphos district", "serves_el": "Επαρχία Πάφου", "src": "Capacity: Cyprus Mail 28 Jun 2026; position OSM way 1221512165"},
-    {"id": "d_kis", "en": "Kissonerga (Potima) mobile desalination", "el": "Κινητή αφαλάτωση Κισσόνεργας (Ποτίμα)", "m3": 12000, "sys": "pf", "lon": 32.38688, "lat": 34.84351,
-     "serves_en": "Paphos district", "serves_el": "Επαρχία Πάφου", "src": "Capacity: Politis (online July 2025); position OSM node 13100369225"}
+    {
+      "id": "d_dhk",
+      "en": "Dhekelia desalination",
+      "el": "Αφαλάτωση Δεκέλειας",
+      "m3": 60000,
+      "sys": "sc",
+      "lon": 33.75789,
+      "lat": 34.98568,
+      "serves_en": "Free Famagusta and part of Larnaca",
+      "serves_el": "Ελεύθερη Αμμόχωστος και μέρος της Λάρνακας",
+      "src": "Capacity: Cyprus Mail 28 Jun 2026; area: WDD; position OSM way 886794561"
+    },
+    {
+      "id": "d_lca",
+      "en": "Larnaca desalination",
+      "el": "Αφαλάτωση Λάρνακας",
+      "m3": 60000,
+      "sys": "sc",
+      "lon": 33.63135,
+      "lat": 34.86891,
+      "serves_en": "Nicosia and Larnaca",
+      "serves_el": "Λευκωσία και Λάρνακα",
+      "src": "Capacity: Cyprus Mail 28 Jun 2026; area: WDD; position OSM way 1221511487"
+    },
+    {
+      "id": "d_vas",
+      "en": "Vasilikos desalination (EAC)",
+      "el": "Αφαλάτωση Βασιλικού (ΑΗΚ)",
+      "m3": 60000,
+      "sys": "sc",
+      "lon": 33.2955,
+      "lat": 34.7262,
+      "site": "vas",
+      "serves_en": "Limassol communities and, via conveyors, Nicosia",
+      "serves_el": "Κοινότητες Λεμεσού και, μέσω αγωγών, Λευκωσία",
+      "src": "EAC: built inside Vasilikos power station premises; area: WDD and EIB Vasilikos-Nicosia conveyor; map position approximate"
+    },
+    {
+      "id": "d_epi",
+      "en": "Limassol (Episkopi) desalination",
+      "el": "Αφαλάτωση Λεμεσού (Επισκοπή)",
+      "m3": 40000,
+      "sys": "sc",
+      "lon": 32.9035,
+      "lat": 34.64373,
+      "serves_en": "Limassol district",
+      "serves_el": "Επαρχία Λεμεσού",
+      "src": "Capacity: Cyprus Mail 28 Jun 2026; area: WDD; position OSM way 554321438"
+    },
+    {
+      "id": "d_mon",
+      "en": "Moni mobile desalination",
+      "el": "Κινητή αφαλάτωση Μονής",
+      "m3": 15000,
+      "sys": "sc",
+      "lon": 33.18067,
+      "lat": 34.71019,
+      "site": "mon",
+      "serves_en": "Limassol district",
+      "serves_el": "Επαρχία Λεμεσού",
+      "src": "Capacity: Politis (online July 2025); position OSM way 28749940, next to Moni power station"
+    },
+    {
+      "id": "d_lpt",
+      "en": "Limassol Port mobile desalination",
+      "el": "Κινητή αφαλάτωση λιμανιού Λεμεσού",
+      "m3": 10000,
+      "sys": "sc",
+      "lon": 33.015,
+      "lat": 34.653,
+      "serves_en": "Limassol district",
+      "serves_el": "Επαρχία Λεμεσού",
+      "src": "Capacity: Cyprus Mail 5 Apr 2026; map position approximate (Limassol port)"
+    },
+    {
+      "id": "d_pfo",
+      "en": "Paphos desalination",
+      "el": "Αφαλάτωση Πάφου",
+      "m3": 15000,
+      "sys": "pf",
+      "lon": 32.54902,
+      "lat": 34.69771,
+      "serves_en": "Paphos district",
+      "serves_el": "Επαρχία Πάφου",
+      "src": "Capacity: Cyprus Mail 28 Jun 2026; position OSM way 1221512165"
+    },
+    {
+      "id": "d_kis",
+      "en": "Kissonerga (Potima) mobile desalination",
+      "el": "Κινητή αφαλάτωση Κισσόνεργας (Ποτίμα)",
+      "m3": 12000,
+      "sys": "pf",
+      "lon": 32.38688,
+      "lat": 34.84351,
+      "serves_en": "Paphos district",
+      "serves_el": "Επαρχία Πάφου",
+      "src": "Capacity: Politis (online July 2025); position OSM node 13100369225"
+    }
   ],
   "systems": {
-    "sc": {"en": "Southern Conveyor network (Nicosia, Larnaca, Limassol, Famagusta)", "el": "Δίκτυο Αγωγού Νότου (Λευκωσία, Λάρνακα, Λεμεσός, Αμμόχωστος)", "districts": ["Lefkosia", "Larnaka", "Lemesos", "Ammochostos"]},
-    "pf": {"en": "Paphos network", "el": "Δίκτυο Πάφου", "districts": ["Pafos"]}
+    "sc": {
+      "en": "Southern Conveyor network (Nicosia, Larnaca, Limassol, Famagusta)",
+      "el": "Δίκτυο Αγωγού Νότου (Λευκωσία, Λάρνακα, Λεμεσός, Αμμόχωστος)",
+      "districts": [
+        "Lefkosia",
+        "Larnaka",
+        "Lemesos",
+        "Ammochostos"
+      ]
+    },
+    "pf": {
+      "en": "Paphos network",
+      "el": "Δίκτυο Πάφου",
+      "districts": [
+        "Pafos"
+      ]
+    }
   },
   "scenarios": {
-    "mid": {"en": "Summer peak, early afternoon", "el": "Θερινή αιχμή, νωρίς το απόγευμα", "demand": 1372, "solar": 600, "wind": 30,
-            "src": "Record demand 1,372 MW at 14:45 on 23 Jul 2026 (TSO via Cyprus Mail); midday solar about 600 MW (596 MW on 7 Jul 2025, TSO via CBN)"},
-    "eve": {"en": "Summer evening, after sunset", "el": "Θερινό βράδυ, μετά τη δύση", "demand": 1100, "solar": 0, "wind": 30,
-            "src": "1,099 MW at 20:00 on the record day (TSO via Cyprus Mail); no solar after sunset"}
+    "mid": {
+      "en": "Summer peak, early afternoon",
+      "el": "Θερινή αιχμή, νωρίς το απόγευμα",
+      "demand": 1372,
+      "solar": 600,
+      "wind": 30,
+      "src": "Record demand 1,372 MW at 14:45 on 23 Jul 2026 (TSO via Cyprus Mail); midday solar about 600 MW (596 MW on 7 Jul 2025, TSO via CBN)"
+    },
+    "eve": {
+      "en": "Summer evening, after sunset",
+      "el": "Θερινό βράδυ, μετά τη δύση",
+      "demand": 1100,
+      "solar": 0,
+      "wind": 30,
+      "src": "1,099 MW at 20:00 on the record day (TSO via Cyprus Mail); no solar after sunset"
+    }
   },
-  "assume": {"avail": 0.85, "desal_share": 0.8, "kwh_m3": 3.5,
-    "src": {"avail": "1,251 MW of 1,478 MW conventional capacity available in Aug 2026 (TSO via Cyprus Mail) = 85%",
-            "desal_share": "Desalination supplies about 80% of drinking water (WDD, 2026)",
-            "kwh_m3": "Typical energy use of seawater reverse osmosis; assumption, not a Cyprus figure"}},
+  "assume": {
+    "avail": 0.85,
+    "desal_share": 0.8,
+    "kwh_m3": 3.5,
+    "src": {
+      "avail": "1,251 MW of 1,478 MW conventional capacity available in Aug 2026 (TSO via Cyprus Mail) = 85%",
+      "desal_share": "Desalination supplies about 80% of drinking water (WDD, 2026)",
+      "kwh_m3": "Typical energy use of seawater reverse osmosis; assumption, not a Cyprus figure"
+    }
+  },
   "not_modelled_en": "Not modelled: Garyllis mobile unit (10,000 m³/day, location not mapped), Vasilikos Unit 6 (160 MW, completed 2026, operating status unconfirmed), private and battery plants, transmission faults, grid stability, water storage in tanks and reservoirs.",
-  "not_modelled_el": "Δεν περιλαμβάνονται: κινητή μονάδα Γαρύλλη (10.000 m³/ημέρα, θέση μη χαρτογραφημένη), Μονάδα 6 Βασιλικού (160 MW, ολοκληρώθηκε το 2026, κατάσταση λειτουργίας ανεπιβεβαίωτη), ιδιωτικοί σταθμοί και μπαταρίες, βλάβες μεταφοράς, ευστάθεια δικτύου, αποθέματα νερού σε δεξαμενές και ταμιευτήρες."
+  "not_modelled_el": "Δεν περιλαμβάνονται: κινητή μονάδα Γαρύλλη (10.000 m³/ημέρα, θέση μη χαρτογραφημένη), Μονάδα 6 Βασιλικού (160 MW, ολοκληρώθηκε το 2026, κατάσταση λειτουργίας ανεπιβεβαίωτη), ιδιωτικοί σταθμοί και μπαταρίες, βλάβες μεταφοράς, ευστάθεια δικτύου, αποθέματα νερού σε δεξαμενές και ταμιευτήρες.",
+  "industrial": [
+    {
+      "en": "Vasilikos power station / cement works",
+      "el": "Σταθμός Βασιλικού / τσιμεντοβιομηχανία",
+      "lat": 34.722,
+      "lon": 33.312,
+      "r": 2.5
+    },
+    {
+      "en": "Dhekelia power station",
+      "el": "Ηλεκτροπαραγωγός Σταθμός Δεκέλειας",
+      "lat": 34.976,
+      "lon": 33.736,
+      "r": 2.0
+    },
+    {
+      "en": "Moni power station",
+      "el": "Ηλεκτροπαραγωγός Σταθμός Μονής",
+      "lat": 34.713,
+      "lon": 33.192,
+      "r": 2.0
+    }
+  ]
 }

@@ -15,15 +15,15 @@ Optional alerts: set TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID to get a message fo
 
 Standard library only, so it runs anywhere Python 3.9+ is installed.
 Usage:  python scripts/fetch_live.py            (live)
-        python scripts/fetch_live.py --mock DIR (use DIR/emsc.json, DIR/firms.csv and DIR/openmeteo.json instead of the internet)
+        python scripts/fetch_live.py --mock DIR (use DIR/emsc.json, DIR/firms.csv, DIR/openmeteo.json and optional DIR/drone.geojson instead of the internet)
 """
 import csv, io, json, math, os, sys, urllib.parse, urllib.request
 from datetime import datetime, timedelta, timezone
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-BASE = os.path.join(ROOT, "data", "base.json")
-OUT = os.path.join(ROOT, "live.json")
-STATE = os.path.join(ROOT, "state", "alerts_sent.json")
+BASE = os.environ.get("BASE_PATH") or os.path.join(ROOT, "data", "base.json")
+OUT = os.environ.get("LIVE_OUT") or os.path.join(ROOT, "live.json")
+STATE = os.environ.get("STATE_PATH") or os.path.join(ROOT, "state", "alerts_sent.json")
 
 BBOX = {"minlat": 34.0, "maxlat": 36.0, "minlon": 31.5, "maxlon": 35.0}   # same box as the historical catalogue
 FIRMS_AREA = "31.9,34.4,34.8,35.8"                                         # west,south,east,north
@@ -241,10 +241,89 @@ def fetch_weather(ctx, mock=None):
                 days[day] = {"date": day, "ffwi": F[i], "t": T[i], "rh": RH[i], "ws": WS[i], "wd": WD[i], "hour": t[11:16]}
         out_pts.append({"lat": round(d.get("latitude"), 3), "lon": round(d.get("longitude"), 3),
                         "days": sorted(days.values(), key=lambda x: x["date"]),
+                        "f": [round(v) if v is not None else None for v in F],
                         "ws": [round(v, 1) if v is not None else None for v in WS],
                         "wd": [round(v) if v is not None else None for v in WD]})
     return {"times": times or [], "points": out_pts,
             "bands": {"low": 20, "moderate": 35, "high": 50}, "index": "Fosberg Fire Weather Index (indicative)"}
+
+
+# ---------------------------------------------------------------- drone sightings (optional)
+# Set DRONE_FEED_URL to a GeoJSON or CSV feed and/or DRONE_INBOX to a folder where a drone system
+# drops .geojson / .json / .csv files. Format: docs/DRONE_DATA_FORMAT.md. Only location, time,
+# confidence, source and a short note are read: no images, no video, no personal data.
+DRONE_HOURS = 48
+CY_BOX = (34.4, 35.8, 32.0, 34.7)   # lat min, lat max, lon min, lon max
+
+
+def _drone_rows_from_geojson(obj):
+    feats = obj.get("features", []) if isinstance(obj, dict) else []
+    for f in feats:
+        g, p = f.get("geometry") or {}, f.get("properties") or {}
+        if g.get("type") != "Point" or len(g.get("coordinates") or []) < 2:
+            continue
+        lon, lat = g["coordinates"][:2]
+        yield {"lat": lat, "lon": lon, **{k: p.get(k) for k in ("id", "time", "confidence", "source", "note")}}
+
+
+def _drone_rows_from_csv(text):
+    for r in csv.DictReader(io.StringIO(text)):
+        r = {k.strip().lower(): (v or "").strip() for k, v in r.items() if k}
+        yield {k: r.get(k) for k in ("lat", "lon", "id", "time", "confidence", "source", "note")}
+
+
+def _drone_rows(name, text):
+    return list(_drone_rows_from_csv(text) if name.lower().endswith(".csv") else _drone_rows_from_geojson(json.loads(text)))
+
+
+def fetch_drone(ctx, mock=None):
+    url, inbox = os.environ.get("DRONE_FEED_URL", "").strip(), os.environ.get("DRONE_INBOX", "").strip()
+    if mock:
+        path = os.path.join(mock, "drone.geojson")
+        url, inbox = "", ""
+        if not os.path.exists(path):
+            return None
+        rows_mock = _drone_rows("drone.geojson", open(path, encoding="utf-8").read())
+    if not mock and not url and not inbox:
+        return None
+    rows = rows_mock if mock else []
+    if url:
+        _, txt = get(url)
+        rows += _drone_rows(url.split("?")[0], txt)
+    if inbox and os.path.isdir(inbox):
+        for fn in sorted(os.listdir(inbox)):
+            try:
+                rows += _drone_rows(fn, open(os.path.join(inbox, fn), encoding="utf-8").read())
+            except Exception as e:
+                print(f"drone inbox: skipped {fn}: {e}")
+    cutoff = now_utc() - timedelta(hours=DRONE_HOURS)
+    out, seen = [], set()
+    for r in rows:
+        try:
+            lat, lon = float(r["lat"]), float(r["lon"])
+        except (TypeError, ValueError, KeyError):
+            continue
+        if not (CY_BOX[0] <= lat <= CY_BOX[1] and CY_BOX[2] <= lon <= CY_BOX[3]):
+            continue
+        try:
+            t = datetime.fromisoformat(str(r.get("time") or "").replace("Z", "+00:00"))
+        except ValueError:
+            continue
+        if t.tzinfo is None:
+            t = t.replace(tzinfo=timezone.utc)
+        if t < cutoff and not mock:
+            continue
+        conf = "confirmed" if str(r.get("confidence") or "").lower().startswith("conf") else "possible"
+        sid = str(r.get("id") or f"drone-{t.isoformat()[:16]}-{lat:.3f}-{lon:.3f}")[:80]
+        if sid in seen:
+            continue
+        seen.add(sid)
+        d = {"id": sid, "lat": round(lat, 5), "lon": round(lon, 5), "time": t.isoformat(timespec="seconds"),
+             "confidence": conf, "source": str(r.get("source") or "Drone")[:60], "note": str(r.get("note") or "")[:200]}
+        d.update(ctx.enrich(lat, lon, FIRE_ALERT_KM))
+        d["alert"] = d["pop_within"] > 0
+        out.append(d)
+    return sorted(out, key=lambda d: d["time"], reverse=True)
 
 
 # ---------------------------------------------------------------- alerts
@@ -259,6 +338,14 @@ def telegram(text):
     except Exception as e:                     # never let an alert failure stop the update
         print("Telegram failed:", e)
         return False
+
+
+def write_atomic(path, text):
+    """Write to a temporary file, then swap it in, so the web server never serves a half-written file."""
+    tmp = path + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        f.write(text)
+    os.replace(tmp, path)
 
 
 def main():
@@ -323,6 +410,16 @@ def main():
         out["sources"]["weather"] = {"ok": False, "error": str(e)[:200],
                                      "stale_since": (prev.get("sources", {}).get("weather") or {}).get("ok_at")}
 
+    # Drone sightings (only when a feed or inbox is configured)
+    try:
+        dr = fetch_drone(ctx, mock)
+        if dr is not None:
+            out["drone"] = dr
+            out["sources"]["drone"] = {"ok": True, "count": len(dr), "ok_at": out["checked_at"]}
+    except Exception as e:
+        out["drone"] = prev.get("drone", [])
+        out["sources"]["drone"] = {"ok": False, "error": str(e)[:200], "stale_since": (prev.get("sources", {}).get("drone") or {}).get("ok_at")}
+
     # Alerts (new ones only are messaged)
     try:
         sent = set(json.load(open(STATE, encoding="utf-8")))
@@ -339,15 +436,19 @@ def main():
             out["alerts"].append({"id": q["id"], "type": "quake", "time": q["time"],
                 "en": f"M{q['mag']} earthquake {where}: {q['pop_within']:,} residents within 30 km.",
                 "el": f"Σεισμός {q['mag']} κοντά σε {q['community_el']}: {q['pop_within']:,} κάτοικοι σε 30 χλμ."})
+    for d in out.get("drone", []):
+        if d["alert"]:
+            out["alerts"].append({"id": d["id"], "type": "drone", "time": d["time"],
+                "en": f"Drone sighting ({d['confidence']}) near {d['community']} ({d['district']}) from {d['source']}: {d['pop_within']:,} residents within {FIRE_ALERT_KM} km. Nearest station {d['station']} ({d['station_km']} km).",
+                "el": f"Εντοπισμός από drone ({'επιβεβαιωμένος' if d['confidence'] == 'confirmed' else 'πιθανός'}) κοντά σε {d['community_el']}: {d['pop_within']:,} κάτοικοι σε {FIRE_ALERT_KM} χλμ. Πλησιέστερος σταθμός {d['station_el']} ({d['station_km']} χλμ.)."})
     out["alerts"].sort(key=lambda a: a["time"] or "", reverse=True)
     for a in out["alerts"]:
         if a["id"] not in sent and not mock:
             telegram("Cyprus Resilience Picture\n" + a["en"] + "\nNot an official warning. Emergency: 112")
             sent.add(a["id"])
     os.makedirs(os.path.dirname(STATE), exist_ok=True)
-    json.dump(sorted(sent)[-2000:], open(STATE, "w", encoding="utf-8"))
-
-    json.dump(out, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    write_atomic(STATE, json.dumps(sorted(sent)[-2000:]))
+    write_atomic(OUT, json.dumps(out, ensure_ascii=False, separators=(",", ":")))
     s = out["sources"]
     print(f"checked {out['checked_at']} | quakes: {s['emsc'].get('ok')} | fires: {s['firms'].get('ok')} | weather: {s['weather'].get('ok')} | alerts: {len(out['alerts'])}")
 

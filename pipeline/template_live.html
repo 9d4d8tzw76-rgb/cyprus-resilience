@@ -119,9 +119,9 @@ body.el [lang=en], body:not(.el) [lang=el]{display:none!important}
 .tabs button{--c:#8a96a3;display:flex;align-items:center;min-height:40px;background:var(--surface-2);color:var(--ink);border:1px solid var(--line);border-left:5px solid var(--c);border-radius:5px;padding:7px 9px;font:600 14px/1.2 var(--font);cursor:pointer;text-align:left}
 .tabs button:hover{background:#26313d}
 .tabs button[aria-selected=true]{background:var(--c);border-color:var(--c);color:#0b0f14;box-shadow:0 0 0 2px rgba(255,255,255,.15)}
-#tab-inc{--c:#ff7a5c}#tab-cov{--c:#5fd08f}#tab-wx{--c:#f2b84b}#tab-exits{--c:#c39bff}#tab-casc{--c:#62bff0}
+#tab-inc{--c:#ff7a5c}#tab-cov{--c:#5fd08f}#tab-wx{--c:#f2b84b}#tab-exits{--c:#c39bff}#tab-casc{--c:#62bff0}#tab-drone{--c:#ff86c8}#tab-patrol{--c:#c8e65a}
 #tools{border-top:5px solid var(--tabc,var(--line))}
-#tools[data-active=inc]{--tabc:#ff7a5c}#tools[data-active=cov]{--tabc:#5fd08f}#tools[data-active=wx]{--tabc:#f2b84b}#tools[data-active=exits]{--tabc:#c39bff}#tools[data-active=casc]{--tabc:#62bff0}
+#tools[data-active=inc]{--tabc:#ff7a5c}#tools[data-active=cov]{--tabc:#5fd08f}#tools[data-active=wx]{--tabc:#f2b84b}#tools[data-active=exits]{--tabc:#c39bff}#tools[data-active=casc]{--tabc:#62bff0}#tools[data-active=drone]{--tabc:#ff86c8}#tools[data-active=patrol]{--tabc:#c8e65a}
 #mapPanel{border-top:5px solid var(--tabc,var(--line))}
 .tool-badge{display:inline-block;background:var(--tabc);color:#0b0f14;font:650 13px/1 var(--font);padding:6px 10px;border-radius:4px;white-space:nowrap}
 .tool-legend{margin-top:8px;font-size:13px;color:var(--ink);border-left:5px solid var(--tabc);padding:4px 0 4px 9px}
@@ -143,6 +143,13 @@ body.el [lang=en], body:not(.el) [lang=el]{display:none!important}
 .chain li{border-left:3px solid var(--line);padding:3px 0 3px 8px;margin:0 0 5px}.chain li b{color:var(--ink)}
 .chain li.bad{border-color:#ff5a36}.chain li.warn{border-color:#ec8a3c}.chain li.ok{border-color:#7fd18b}
 .assume{display:grid;grid-template-columns:1fr 84px;gap:4px 8px;align-items:center;font-size:12px;margin-top:6px}.assume input{width:84px}
+.dform{display:grid;grid-template-columns:110px 1fr;gap:6px 8px;align-items:center;font-size:13px;margin:8px 0}.dform input,.dform select{width:100%;min-width:0}
+.badge{display:inline-block;font:650 12px/1 var(--font);padding:4px 7px;border-radius:3px;margin-left:6px;vertical-align:1px}
+.badge.ok{background:#7fd18b;color:#0b0f14}.badge.check{background:#ffc27a;color:#0b0f14}.badge.unconf{background:#3a4553;color:var(--ink)}
+.xc{list-style:none;padding:0;margin:6px 0 0;font-size:13px}.xc li{border-left:3px solid var(--line);padding:2px 0 2px 8px;margin:0 0 4px;color:var(--ink-2)}
+.xc li.ok{border-color:#7fd18b}.xc li.warn{border-color:#ffc27a}.xc li.info{border-color:#5a6675}
+.dlist .li{padding:8px 0;border-bottom:1px solid var(--grid)}.err{color:#ff8a6a;font-size:13px;margin:4px 0}
+.psec{border:1px solid var(--line);border-left:5px solid #c8e65a;border-radius:4px;padding:8px 10px;margin:8px 0}.psec .pt{font-weight:650;font-size:14px}.psec .pw{font-size:13px;color:var(--ink);margin-top:2px}.psec ul{margin:4px 0 0;padding-left:18px;font-size:13px;color:var(--ink-2)}
 .srcs-mini{font-size:12.5px;color:var(--ink-3);margin:6px 0 0;padding-left:16px}
 .mini{width:100%;border-collapse:collapse;font-size:13px;margin-top:4px}
 .mini td,.mini th{padding:4px 4px;border-bottom:1px solid var(--grid);text-align:left;color:var(--ink)}
@@ -257,6 +264,8 @@ input.num{width:70px;background:var(--surface-2);color:var(--ink);border:1px sol
         <button role="tab" id="tab-wx" data-tab="wx" aria-selected="false" aria-controls="toolBody" tabindex="-1" data-t="x_tab_wx"></button>
         <button role="tab" id="tab-exits" data-tab="exits" aria-selected="false" aria-controls="toolBody" tabindex="-1" data-t="x_tab_exits"></button>
         <button role="tab" id="tab-casc" data-tab="casc" aria-selected="false" aria-controls="toolBody" tabindex="-1" data-t="x_tab_casc"></button>
+        <button role="tab" id="tab-drone" data-tab="drone" aria-selected="false" aria-controls="toolBody" tabindex="-1" data-t="x_tab_drone"></button>
+        <button role="tab" id="tab-patrol" data-tab="patrol" aria-selected="false" aria-controls="toolBody" tabindex="-1" data-t="x_tab_patrol"></button>
       </div>
       <div id="toolBody" role="tabpanel" aria-labelledby="tab-inc"></div>
     </div>
@@ -330,6 +339,7 @@ input.num{width:70px;background:var(--surface-2);color:var(--ink);border:1px sol
     <li><b>Fire stations</b>: 15 sites from the Cyprus Fire Service list (ERATOSTHENES data hub; no licence stated) plus 16 rural stations named in the Fire Service station directory as republished by Cyprus Police News (3 Aug 2021), placed at their community's centre.</li>
     <li><b>Hospitals</b>: public general hospitals with A&amp;E run by the State Health Services Organisation (OKYPY), per the UK FCDO list of hospitals in Cyprus; placed at their community's centre.</li>
     <li><b>Roads and site positions</b>: © OpenStreetMap contributors, Open Database License 1.0 (Geofabrik Cyprus extract, 6 Dec 2026). Used for the ways-out analysis and to place power and desalination plants.</li>
+    <li><b>Drone sightings</b>: entered by drone operators or sent by their system in a simple open format (location, time, confidence, source, short note). No images, video or personal data are taken in. Cross-checks use the NASA FIRMS hotspots above.</li>
     <li><b>Power stations</b>: installed capacity from the Electricity Authority of Cyprus (EAC) power plant capacity page. <b>Demand and availability</b>: Cyprus Transmission System Operator figures as reported by Cyprus Mail (22 Jul and 10 Aug 2026) and CBN (8 Jul 2025).</li>
     <li><b>Desalination</b>: supply areas from the Water Development Department (WDD) desalination page and the EIB Vasilikos–Nicosia conveyor record; capacities as reported by Cyprus Mail (5 Apr and 28 Jun 2026) and Politis (2025); EAC for the Vasilikos plant.</li>
   </ul>
@@ -535,6 +545,63 @@ Object.assign(T.en,{badge:x=>`On the map: ${x}`,
   tl_wx0:"Fire weather: no forecast loaded yet, so nothing is marked.",
   tl_exits:"Ways out: purple ✕ marks the only road out of a village. Purple outlines mark villages with one paved route (thick) or two (thin).",
   tl_casc:"Cascade: blue squares are power stations, blue drops are desalination plants. Red, crossed-out ones are out of service."});
+
+Object.assign(T.en,{x_tab_drone:"Drone",x_tab_patrol:"Patrol plan",t_drone:"Drone sightings",
+  tl_drone:"Drone: pink markers are drone sightings, labelled with the nearest community. Click one to open it as an incident.",
+  tl_patrol:"Patrol plan: green-yellow circles are the suggested patrol areas for the chosen day, numbered by priority.",
+  x_dr_intro:"For drone pilots and the control room. Enter a sighting, or load a file from the drone system. The dashboard checks it against satellites and known heat sources, then turns it into a full incident plan.",
+  d_coord:"Coordinates",d_coord_ph:"34.85, 32.60 or a Google Maps link",d_time:"Time seen",d_conf:"How sure",d_src:"Source",d_src_ph:"e.g. Forestry drone 2",d_note:"Note",d_note_ph:"Optional, short",
+  d_conf_o:{confirmed:"Fire confirmed by the pilot",possible:"Possible smoke or heat"},
+  d_add:"Check and open as incident",d_pick:"Pick on map",d_file:"Load file (GeoJSON or CSV)",d_list:n=>`Sightings (${n})`,d_none:"No sightings yet. Live sightings from a connected drone system appear here automatically.",
+  d_open:"Open as incident",d_remove:"Remove",d_feed:"from the drone feed",d_session:"entered here",d_mode:"Click the map where the drone saw the fire. Press Esc to cancel.",
+  d_err_fmt:"Could not read the coordinates. Use latitude, longitude, for example 34.85, 32.60.",d_err_box:"Those coordinates are outside Cyprus. Check the numbers.",d_err_file:n=>`Could not read the file: ${n}`,d_file_ok:(n,k)=>`Loaded ${n} sightings from the file${k?`, skipped ${k}`:""}.`,
+  d_verdict:{conf:"Confirmed by satellite",check:"Check before dispatch",unconf:"Not yet seen by satellite"},
+  dx_sea:"This point is not inside any community boundary: it may be in the sea. Check the coordinates.",
+  dx_north:n=>`Inside ${n}, which has no recorded residents or is outside the government-controlled area.`,
+  dx_ind:n=>`Within 2.5 km of ${n}, a known constant heat source. Check before dispatching.`,
+  dx_sat:(km,min)=>`NASA satellite hotspot ${km} km away, ${min} minutes apart.`,
+  dx_sat_old:km=>`A satellite hotspot was seen ${km} km away in the last two days, but not around this time.`,
+  dx_nosat:"No satellite hotspot nearby yet. That is normal for small or new fires: the satellites pass only a few times a day.",
+  dx_dup:(s,a)=>`Probably the same fire as a sighting from ${s} ${a}.`,
+  d_inc_t:(src,conf,ago)=>`Drone sighting · ${src} · ${conf} · ${ago}`,
+  x_dr_method:"Only location, time, confidence, source and a short note are used: no images, video or personal data. Sightings entered here stay in this browser tab; connected systems send them through the live feed. File format: GeoJSON points or CSV with columns lat, lon, time, confidence, source, note.",
+  sr_drone:(src,conf,v)=>`Drone sighting (${src}, ${conf}). Cross-check: ${v}`,
+  ann_drone:n=>`Drone sighting opened as an incident near ${n}.`,
+  x_pt_intro:"Where to fly today. Ranks every community by the day's fire weather, past burns, distance from a fire station, residents and roads out, then groups the top ones into patrol areas with the best time window.",
+  p_day:"Day",p_n:"Patrol areas",p_r:"Area radius",p_low:v=>`Highest fire weather on this day: ${v} (Low). Routine patrols only; the ranking still shows where a fire would do most harm.`,
+  p_now:v=>`Highest fire weather on this day: ${v}.`,p_nowx:"No forecast loaded, so the plan uses past burns, distance, residents and roads only.",
+  p_title:(i,n)=>`Patrol ${i} · ${n} area`,p_win:(a,b,pk,h)=>`Best window ${a}–${b}, around the ${h} fire-weather peak.`,p_winx:"No hourly forecast: fly in the afternoon, when fire weather usually peaks.",
+  p_r_fw:(v,b)=>`Fire weather ${v} (${b})`,p_r_burn:n=>`Burnt before: ${n}`,p_r_one:n=>`Only one or two roads out: ${n}`,p_r_far:k=>`Up to ${k} km from a fire station`,p_r_pop:(n,k)=>`${n} residents in ${k} communities`,
+  p_kml:"Download KML",p_geo:"Download GeoJSON",p_note:"KML opens in Google Earth and many flight-planning apps. This is not an airspace check: before flying, check the Department of Civil Aviation drone zones. Airports, the British Bases and the buffer zone have their own rules.",
+  p_method:"Score = 35% fire weather (index ÷ 50, capped) + 25% past burns + 15% residents + 15% distance from a fire station + 10% roads out (1 road = full, 2 roads = 60%). Without a forecast the fire-weather share is spread over the others. Areas are drawn around the top-ranked community; communities already covered are skipped."});
+Object.assign(T.el,{x_tab_drone:"Drone",x_tab_patrol:"Σχέδιο περιπολίας",t_drone:"Εντοπισμοί από drone",
+  tl_drone:"Drone: τα ροζ σημάδια είναι εντοπισμοί από drone, με το όνομα της πλησιέστερης κοινότητας. Πατήστε ένα για να ανοίξει ως συμβάν.",
+  tl_patrol:"Σχέδιο περιπολίας: οι κιτρινοπράσινοι κύκλοι είναι οι προτεινόμενες περιοχές περιπολίας για την επιλεγμένη ημέρα, αριθμημένες κατά προτεραιότητα.",
+  x_dr_intro:"Για χειριστές drone και το κέντρο ελέγχου. Καταχωρίστε έναν εντοπισμό ή φορτώστε αρχείο από το σύστημα του drone. Ο πίνακας τον ελέγχει με δορυφόρους και γνωστές πηγές θερμότητας και τον μετατρέπει σε πλήρες σχέδιο συμβάντος.",
+  d_coord:"Συντεταγμένες",d_coord_ph:"34.85, 32.60 ή σύνδεσμος Google Maps",d_time:"Ώρα εντοπισμού",d_conf:"Βεβαιότητα",d_src:"Πηγή",d_src_ph:"π.χ. Drone Δασών 2",d_note:"Σημείωση",d_note_ph:"Προαιρετικά, σύντομα",
+  d_conf_o:{confirmed:"Φωτιά επιβεβαιωμένη από τον χειριστή",possible:"Πιθανός καπνός ή θερμότητα"},
+  d_add:"Έλεγχος και άνοιγμα ως συμβάν",d_pick:"Επιλογή στον χάρτη",d_file:"Φόρτωση αρχείου (GeoJSON ή CSV)",d_list:n=>`Εντοπισμοί (${n})`,d_none:"Δεν υπάρχουν εντοπισμοί ακόμη. Οι ζωντανοί εντοπισμοί από συνδεδεμένο σύστημα drone εμφανίζονται εδώ αυτόματα.",
+  d_open:"Άνοιγμα ως συμβάν",d_remove:"Αφαίρεση",d_feed:"από τη ροή drone",d_session:"καταχωρίστηκε εδώ",d_mode:"Πατήστε στον χάρτη εκεί που το drone είδε τη φωτιά. Esc για ακύρωση.",
+  d_err_fmt:"Οι συντεταγμένες δεν διαβάστηκαν. Γράψτε γεωγραφικό πλάτος, μήκος, π.χ. 34.85, 32.60.",d_err_box:"Οι συντεταγμένες είναι εκτός Κύπρου. Ελέγξτε τους αριθμούς.",d_err_file:n=>`Το αρχείο δεν διαβάστηκε: ${n}`,d_file_ok:(n,k)=>`Φορτώθηκαν ${n} εντοπισμοί από το αρχείο${k?`, παραλείφθηκαν ${k}`:""}.`,
+  d_verdict:{conf:"Επιβεβαιωμένο από δορυφόρο",check:"Έλεγχος πριν την αποστολή",unconf:"Δεν το έχει δει ακόμη δορυφόρος"},
+  dx_sea:"Το σημείο δεν βρίσκεται μέσα σε όρια κοινότητας: ίσως είναι στη θάλασσα. Ελέγξτε τις συντεταγμένες.",
+  dx_north:n=>`Μέσα στα όρια της κοινότητας ${n}, που δεν έχει καταγεγραμμένους κατοίκους ή βρίσκεται εκτός των ελεγχόμενων από την Κυβέρνηση περιοχών.`,
+  dx_ind:n=>`Σε απόσταση έως 2,5 χλμ. από ${n}, γνωστή μόνιμη πηγή θερμότητας. Ελέγξτε πριν την αποστολή.`,
+  dx_sat:(km,min)=>`Δορυφορική εστία της NASA σε ${km} χλμ., με διαφορά ${min} λεπτών.`,
+  dx_sat_old:km=>`Δορυφορική εστία εντοπίστηκε σε ${km} χλμ. τις τελευταίες δύο ημέρες, αλλά όχι γύρω από αυτή την ώρα.`,
+  dx_nosat:"Καμία δορυφορική εστία κοντά ακόμη. Αυτό είναι φυσιολογικό για μικρές ή νέες φωτιές: οι δορυφόροι περνούν μόνο λίγες φορές την ημέρα.",
+  dx_dup:(s,a)=>`Πιθανότατα η ίδια φωτιά με εντοπισμό από ${s} ${a}.`,
+  d_inc_t:(src,conf,ago)=>`Εντοπισμός από drone · ${src} · ${conf} · ${ago}`,
+  x_dr_method:"Χρησιμοποιούνται μόνο θέση, ώρα, βεβαιότητα, πηγή και σύντομη σημείωση: όχι εικόνες, βίντεο ή προσωπικά δεδομένα. Οι εντοπισμοί που καταχωρίζονται εδώ μένουν σε αυτή την καρτέλα· τα συνδεδεμένα συστήματα τους στέλνουν μέσω της ζωντανής ροής. Μορφή αρχείου: σημεία GeoJSON ή CSV με στήλες lat, lon, time, confidence, source, note.",
+  sr_drone:(src,conf,v)=>`Εντοπισμός από drone (${src}, ${conf}). Διασταύρωση: ${v}`,
+  ann_drone:n=>`Ο εντοπισμός από drone άνοιξε ως συμβάν κοντά σε ${n}.`,
+  x_pt_intro:"Πού να πετάξετε σήμερα. Κατατάσσει κάθε κοινότητα με βάση τον καιρό πυρκαγιάς της ημέρας, τις παλιές καμένες εκτάσεις, την απόσταση από πυροσβεστικό σταθμό, τους κατοίκους και τις οδούς διαφυγής, και ομαδοποιεί τις πρώτες σε περιοχές περιπολίας με το καλύτερο χρονικό παράθυρο.",
+  p_day:"Ημέρα",p_n:"Περιοχές περιπολίας",p_r:"Ακτίνα περιοχής",p_low:v=>`Μέγιστος καιρός πυρκαγιάς την ημέρα αυτή: ${v} (Χαμηλός). Μόνο συνήθεις περιπολίες· η κατάταξη δείχνει πού μια φωτιά θα έκανε τη μεγαλύτερη ζημιά.`,
+  p_now:v=>`Μέγιστος καιρός πυρκαγιάς την ημέρα αυτή: ${v}.`,p_nowx:"Δεν έχει φορτωθεί πρόγνωση, οπότε το σχέδιο χρησιμοποιεί μόνο παλιές καμένες εκτάσεις, απόσταση, κατοίκους και οδούς διαφυγής.",
+  p_title:(i,n)=>`Περιπολία ${i} · περιοχή ${n}`,p_win:(a,b,pk,h)=>`Καλύτερο παράθυρο ${a}–${b}, γύρω από την κορύφωση του καιρού πυρκαγιάς στις ${h}.`,p_winx:"Χωρίς ωριαία πρόγνωση: πετάξτε το απόγευμα, όταν συνήθως κορυφώνεται ο καιρός πυρκαγιάς.",
+  p_r_fw:(v,b)=>`Καιρός πυρκαγιάς ${v} (${b})`,p_r_burn:n=>`Έχουν καεί στο παρελθόν: ${n}`,p_r_one:n=>`Μόνο μία ή δύο έξοδοι: ${n}`,p_r_far:k=>`Έως ${k} χλμ. από πυροσβεστικό σταθμό`,p_r_pop:(n,k)=>`${n} κάτοικοι σε ${k} κοινότητες`,
+  p_kml:"Λήψη KML",p_geo:"Λήψη GeoJSON",p_note:"Το KML ανοίγει στο Google Earth και σε πολλές εφαρμογές σχεδιασμού πτήσεων. Δεν είναι έλεγχος εναέριου χώρου: πριν την πτήση, ελέγξτε τις ζώνες drone του Τμήματος Πολιτικής Αεροπορίας. Τα αεροδρόμια, οι Βρετανικές Βάσεις και η νεκρή ζώνη έχουν δικούς τους κανόνες.",
+  p_method:"Βαθμολογία = 35% καιρός πυρκαγιάς (δείκτης ÷ 50, με ανώτατο όριο) + 25% παλιές καμένες εκτάσεις + 15% κάτοικοι + 15% απόσταση από πυροσβεστικό σταθμό + 10% οδοί διαφυγής (1 δρόμος = πλήρες, 2 δρόμοι = 60%). Χωρίς πρόγνωση, το μερίδιο του καιρού μοιράζεται στα υπόλοιπα. Οι περιοχές σχεδιάζονται γύρω από την κοινότητα με την υψηλότερη βαθμολογία· όσες καλύπτονται ήδη παραλείπονται."});
 Object.assign(T.el,{badge:x=>`Στον χάρτη: ${x}`,
   tl_inc:"Συμβάν: ο κόκκινος κύκλος και ο τομέας είναι οι ζώνες κινδύνου. Τα χωριά με κόκκινο περίγραμμα και όνομα απομακρύνονται πρώτα.",
   tl_inc0:"Συμβάν: τοποθετήστε ένα συμβάν για να σχεδιαστούν εδώ οι ζώνες κινδύνου με κόκκινο.",
@@ -624,7 +691,7 @@ fD.onchange = ()=>{ S.district=fD.value; if(S.district!=="All"&&S.district!=="Ke
 $("#fFrom").onchange = ()=>{ S.from=+$("#fFrom").value; if(S.from>S.to){S.to=S.from;$("#fTo").value=S.to;} render(); };
 $("#fTo").onchange = ()=>{ S.to=+$("#fTo").value; if(S.to<S.from){S.from=S.to;$("#fFrom").value=S.from;} render(); };
 document.querySelectorAll("#fLayer button").forEach(b=>b.onclick=()=>{ document.querySelectorAll("#fLayer button").forEach(x=>x.setAttribute("aria-pressed",x===b)); S.layer=b.dataset.v; S.quake=null; render(); });
-$("#reset").onclick = ()=>{ S.cOff=new Set(); S.cA={}; S.zoom=false; S.inc=null; S.incWind=null; S.posts=[]; S.removed=new Set(); WHATIF=null; S.quake=null; if(S.mode) setMode(S.mode); S.district="All";S.from=2016;S.to=2026;S.layer="risk";S.sel=null; fD.value="All";$("#fFrom").value=2016;$("#fTo").value=2026; document.querySelectorAll("#fLayer button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.v==="risk")); render(); };
+$("#reset").onclick = ()=>{ S.dErr=""; S.dMsg=""; S.cOff=new Set(); S.cA={}; S.zoom=false; S.inc=null; S.incWind=null; S.posts=[]; S.removed=new Set(); WHATIF=null; S.quake=null; if(S.mode) setMode(S.mode); S.district="All";S.from=2016;S.to=2026;S.layer="risk";S.sel=null; fD.value="All";$("#fFrom").value=2016;$("#fTo").value=2026; document.querySelectorAll("#fLayer button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.v==="risk")); render(); };
 sD.onchange = sH.onchange = renderScenario;
 $("#tStations").onchange = $("#tQuakes").onchange = $("#tHosp").onchange = $("#tLiveF").onchange = $("#tLiveQ").onchange = $("#tCrit").onchange = drawMap;
 document.querySelectorAll(".lang button").forEach(b=>b.onclick=()=>{ L=b.dataset.l; document.body.classList.toggle("el",L==="el"); document.documentElement.lang=L;
@@ -713,7 +780,7 @@ function layerSpec(burn){
     tip:c=>[T[L].tipKm(fmt1(kmSt(c)),sn(nearest(c,activeStations()))), scored(c)?`${t("pop")}: ${fmt(c.population)}`:t("nodata")]};
 }
 
-const TABC={inc:"#ff7a5c",cov:"#5fd08f",wx:"#f2b84b",exits:"#c39bff",casc:"#62bff0"};
+const TABC={inc:"#ff7a5c",cov:"#5fd08f",wx:"#f2b84b",exits:"#c39bff",casc:"#62bff0",drone:"#ff86c8",patrol:"#c8e65a"};
 function toolOverlay(){ const col=TABC[S.tab], placed=[]; let under="", labels="";
   const lab=(lon,lat,txt,c=col,dy=-9)=>{ const [x,y]=px(lon,lat), w=txt.length*6.6+6, b=[x-w/2,y+dy-12,x+w/2,y+dy+3];
     if(b[0]<0||b[2]>W||b[1]<0||b[3]>H) return; if(placed.some(q=>!(b[2]<q[0]||b[0]>q[2]||b[3]<q[1]||b[1]>q[3]))) return; placed.push(b);
@@ -730,6 +797,8 @@ function toolOverlay(){ const col=TABC[S.tab], placed=[]; let under="", labels="
   else if(S.tab==="exits"){ const lim=C.filter(c=>{ const e=exitsOf(c); return scored(c)&&e&&e[0]<=2; });
     lim.forEach(c=>outline(c,exitsOf(c)[0]===1?2.8:1.3)); lim.filter(c=>exitsOf(c)[0]===1).forEach(c=>lab(c.lon,c.lat,cn(c)));
     if(S.sel&&exitsOf(byCode[S.sel])&&exitsOf(byCode[S.sel])[0]<=2) lab(byCode[S.sel].lon,byCode[S.sel].lat,cn(byCode[S.sel])); leg=t("tl_exits"); }
+  else if(S.tab==="drone"){ droneAll().forEach(sg=>lab(sg.lon,sg.lat,cn(nearestComm(sg).c),col,-13)); leg=t("tl_drone"); }
+  else if(S.tab==="patrol"){ const P=patrolPlan(); P.sectors.forEach((sc,i)=>lab(sc.seed.c.lon,sc.seed.c.lat,cn(sc.seed.c),col,-15)); leg=t("tl_patrol"); }
   else if(S.tab==="casc"){ const K=cascade();
     IF.power.forEach(p=>lab(p.lon,p.lat,p[L].replace(/ power station|Ηλεκτροπαραγωγός Σταθμός /g,""),K.offIds.has(p.id)?"#ff8a6a":col,-12));
     IF.desal.filter(d=>K.offIds.has(d.id)).forEach(d=>lab(d.lon,d.lat,d[L],"#ff8a6a",16)); leg=t("tl_casc"); }
@@ -762,6 +831,12 @@ function drawMap(){
   S.posts.forEach((p,i)=>{ const [x,y]=px(p.lon,p.lat); h+=`<circle cx="${x}" cy="${y}" r="7" fill="#7fd18b" stroke="#0b0f14" stroke-width="1.5" data-post="${i}"/><path d="M${x},${y-4}V${y+4}M${x-4},${y}H${x+4}" stroke="#0b0f14" stroke-width="2" pointer-events="none"/>`; });
   if(S.layer==="exits"||S.tab==="exits"){ const ck=TABC.exits; for(const c of C){ const e=exitsOf(c); if(!e||!(e[0]===1||(c.code===S.sel&&e[0]<=2))) continue;
       e[2].forEach((p,i)=>{ const [x,y]=px(p[0],p[1]); h+=`<g data-ck="${c.code}|${i}"><circle cx="${x}" cy="${y}" r="8" fill="#0b0f14" stroke="${ck}" stroke-width="1.2" data-ck="${c.code}|${i}"/><path d="M${x-4.5},${y-4.5}L${x+4.5},${y+4.5}M${x+4.5},${y-4.5}L${x-4.5},${y+4.5}" stroke="${ck}" stroke-width="2.8" stroke-linecap="round" pointer-events="none"/></g>`; }); } }
+  if(S.tab==="patrol"){ const P=patrolPlan(), k=V.sc/111;
+    P.sectors.forEach((sc,i)=>{ const [x,y]=px(sc.seed.c.lon,sc.seed.c.lat).map(Number), r=(S.pR*k).toFixed(1);
+      h+=`<g pointer-events="none"><circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="#0b0f14" stroke-width="5"/><circle cx="${x}" cy="${y}" r="${r}" fill="rgba(200,230,90,.10)" stroke="${PATROL_COL}" stroke-width="2.2"/>
+        <circle cx="${x}" cy="${y}" r="10" fill="${PATROL_COL}" stroke="#0b0f14" stroke-width="1.5"/><text x="${x}" y="${y+4}" text-anchor="middle" font-size="12" font-weight="700" fill="#0b0f14">${i+1}</text></g>`; }); }
+  { const all=droneAll(); all.forEach((sg,i)=>{ const [x,y]=px(sg.lon,sg.lat).map(Number);
+      h+=`<g data-dr="${i}"><path d="M${x},${y-9}L${x+9},${y}L${x},${y+9}L${x-9},${y}Z" fill="#0b0f14" stroke="${DRONE_COL}" stroke-width="2.2" data-dr="${i}"/><path d="M${x-4},${y}H${x+4}M${x},${y-4}V${y+4}" stroke="${DRONE_COL}" stroke-width="2" pointer-events="none"/></g>`; }); }
   if($("#tCrit").checked||S.tab==="casc"){ const K=cascade();
     for(const p of IF.power){ const [x,y]=px(p.lon,p.lat), off=K.offIds.has(p.id);
       h+=`<rect x="${x-7}" y="${y-7}" width="14" height="14" rx="2" fill="#0b0f14" stroke="${off?"#ff8a6a":TABC.casc}" stroke-width="2"${off?' stroke-dasharray="3 2"':""} data-ps="${p.id}"/>`+
@@ -782,6 +857,7 @@ svg.addEventListener("mousemove",e=>{ const d=e.target.dataset;
   else if(d.post){ showTip(e,t("x_post"),[nearestComm(S.posts[+d.post]).name, t("x_post_rm")]); }
   else if(d.inc){ showTip(e,t("x_incident"),[nearestCommLbl(S.inc)]); }
   else if(d.ck){ const [code,i]=d.ck.split("|"), c=byCode[code], p=D.exits[code][2][+i]; showTip(e,cn(c),[T[L].ex_choke(p[2],fmt1(p[3])), T[L].ex_tip(D.exits[code][0],D.exits[code][1])]); }
+  else if(d.dr!=null){ const sg=droneAll()[+d.dr]; if(sg){ const X=xcheck(sg); showTip(e,`${t("t_drone")} · ${cn(nearestComm(sg).c)}`,[`${sg.source} · ${t("d_conf_o")[sg.confidence]}`, ago(sg.time), t("d_verdict")[X.verdict], t("d_open")]); } }
   else if(d.ps){ const p=IF.power.find(x=>x.id===d.ps), off=cascade().offIds.has(p.id); showTip(e,p[L],[`${fmt(p.mw)} MW`, off?t("c_off"):"", off?t("c_tip_off"):t("c_tip_on")]); }
   else if(d.ds){ const p=IF.desal.find(x=>x.id===d.ds), off=cascade().offIds.has(p.id); showTip(e,p[L],[`${fmt(p.m3)} ${t("c_m3")}`, L==="el"?p.serves_el:p.serves_en, off?t("c_off"):"", off?t("c_tip_off"):t("c_tip_on")]); }
   else if(d.q){ const [y,m,dp]=d.q.split("|"); showTip(e,`${t("quake")} M${m}`,[`${t("year")} ${y}`, dp?`${t("depth")} ${dp} ${t("km")}`:""]); }
@@ -790,9 +866,11 @@ svg.addEventListener("mouseleave",hideTip);
 function svgLonLat(e){ const pt=svg.createSVGPoint(); pt.x=e.clientX; pt.y=e.clientY; const p=pt.matrixTransform(svg.getScreenCTM().inverse());
   return {lon:p.x/(KX*V.sc)+V.lon0, lat:V.lat1-p.y/V.sc}; }
 svg.addEventListener("click",e=>{ const d=e.target.dataset;
+  if(S.mode==="dpick"){ const ll=svgLonLat(e); S.df.coord=`${ll.lat.toFixed(5)}, ${ll.lon.toFixed(5)}`; S.dErr=""; S.mode=null; setMode(null); S.tab="drone"; renderTools(); const el=$("#dCoord"); if(el) el.focus(); return; }
   if(S.mode==="incident"){ const ll=svgLonLat(e); S.inc={lat:ll.lat,lon:ll.lon,src:"map"}; S.incWind=null; S.zoom=true; S.mode=null; setMode(null); S.tab="inc"; renderTools(); drawMap(); announceIncident(); return; }
   if(S.mode==="post"){ if(d.post!=null){ S.posts.splice(+d.post,1); } else { const ll=svgLonLat(e); S.posts.push({lat:ll.lat,lon:ll.lon,type:"Temporary"}); } WHATIF=null; renderTools(); drawMap(); return; }
   if(S.mode==="remove"){ if(d.s!=null){ const i=+d.s; S.removed.has(i)?S.removed.delete(i):S.removed.add(i); WHATIF=null; renderTools(); drawMap(); } return; }
+  if(d.dr!=null){ const sg=droneAll()[+d.dr]; if(sg){ openSighting(sg); return; } }
   if((d.ps||d.ds)&&S.tab==="casc"){ toggleSite(d.ps||d.ds); return; }
   if(d.ps||d.ds){ S.tab="casc"; toggleSite(d.ps||d.ds); return; }
   if(d.ck){ S.sel=d.ck.split("|")[0]; drawMap(); renderDetail(); return; }
@@ -1004,6 +1082,79 @@ function cascade(){ const A=cAssume(), offIds=new Set(S.cOff), siteLost=[];
   return {A,offIds,siteLost,lostMW,supply,short,desalMW,shedAll,shedHomes,desalCut,sys,resid}; }
 function toggleSite(id){ S.cOff.has(id)?S.cOff.delete(id):S.cOff.add(id); renderTools(); drawMap(); const K=cascade(); announce(T[L].ann_casc(fmt(K.lostMW),Math.round(100*K.shedHomes))); }
 
+// drone sightings (operator entry, file, or live feed)
+const esc=v=>String(v??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");
+Object.assign(S,{drone:[], df:{coord:"",time:"",conf:"confirmed",src:"",note:""}, dErr:"", dMsg:"", pDays:0, pN:5, pR:6});
+const DRONE_COL="#ff86c8", PATROL_COL="#c8e65a";
+function parseCoord(str){ str=String(str||"").trim(); if(!str) return {err:"fmt"};
+  const m=str.match(/@(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?)/)||str.match(/(-?\d{1,3}(?:[.]\d+)?)\s*[,;\s]\s*(-?\d{1,3}(?:[.]\d+)?)/); if(!m) return {err:"fmt"};
+  let a=+m[1], b=+m[2]; const latOk=v=>v>=34.4&&v<=35.8, lonOk=v=>v>=32&&v<=34.7;
+  if(!(latOk(a)&&lonOk(b))&&latOk(b)&&lonOk(a)) [a,b]=[b,a];
+  if(!(latOk(a)&&lonOk(b))) return {err:"box"}; return {lat:a,lon:b}; }
+function inRing(lon,lat,r){ let ins=false; for(let i=0,j=r.length-1;i<r.length;j=i++){ const xi=r[i][0],yi=r[i][1],xj=r[j][0],yj=r[j][1]; if(((yi>lat)!==(yj>lat))&&(lon<(xj-xi)*(lat-yi)/(yj-yi)+xi)) ins=!ins; } return ins; }
+function locateComm(p){ for(const c of C){ for(const r of (D.shapes[c.code]||[])) if(inRing(p.lon,p.lat,r)) return c; } return null; }
+const droneAll=()=>[...((LIVE&&LIVE.drone)||[]).map(d=>Object.assign({},d,{feed:true})), ...S.drone];
+function nowLocalInput(){ const d=new Date(); d.setMinutes(d.getMinutes()-d.getTimezoneOffset()); return d.toISOString().slice(0,16); }
+function xcheck(sg){ const items=[], t0=sg.time?new Date(sg.time).getTime():Date.now(), c=locateComm(sg);
+  if(!c) items.push(["warn",t("dx_sea")]); else if(!scored(c)) items.push(["warn",T[L].dx_north(cn(c))]);
+  const ind=(IF.industrial||[]).find(x=>hav(sg,x)<=x.r); if(ind) items.push(["warn",T[L].dx_ind(L==="el"?ind.el:ind.en)]);
+  const hs=((LIVE&&LIVE.hotspots)||[]).map(h=>({d:hav(sg,{lat:h[0],lon:h[1]}),dt:Math.abs(new Date(h[2]).getTime()-t0)/36e5})).filter(h=>h.d<=2).sort((a,b)=>a.d-b.d);
+  const near=hs.find(h=>h.dt<=6);
+  if(near) items.push(["ok",T[L].dx_sat(fmt1(near.d),Math.round(near.dt*60))]); else if(hs.length) items.push(["info",T[L].dx_sat_old(fmt1(hs[0].d))]); else items.push(["info",t("dx_nosat")]);
+  const dup=droneAll().find(o=>o.id!==sg.id&&hav(o,sg)<=1&&Math.abs(new Date(o.time).getTime()-t0)<=3*36e5); if(dup) items.push(["info",T[L].dx_dup(dup.source,ago(dup.time))]);
+  const verdict=items.some(x=>x[0]==="warn")?"check":near?"conf":"unconf"; return {items,verdict,c}; }
+const xcList=X=>`<ul class="xc">${X.items.map(([k,v])=>`<li class="${k}">${v}</li>`).join("")}</ul>`;
+const vBadge=X=>`<span class="badge ${X.verdict==="conf"?"ok":X.verdict}">${t("d_verdict")[X.verdict]}</span>`;
+function openSighting(sg){ S.inc={lat:sg.lat,lon:sg.lon,src:"drone",drone:sg}; S.incWind=null; S.zoom=true; S.tab="inc"; if(S.mode) setMode(S.mode); renderTools(); drawMap(); announce(T[L].ann_drone(nearestComm(sg).name)); }
+function addSighting(lat,lon,o){ const sg={id:"s"+Date.now()+Math.random().toString(36).slice(2,6),lat:+lat.toFixed(5),lon:+lon.toFixed(5),time:o.time?new Date(o.time).toISOString():new Date().toISOString(),
+  confidence:o.confidence==="confirmed"?"confirmed":"possible",source:String(o.source||(L==="el"?"Drone":"Drone")).slice(0,60),note:String(o.note||"").slice(0,200)}; S.drone.unshift(sg); return sg; }
+function readDroneFile(name,text){ const rows=[]; let skipped=0;
+  if(/\.csv$/i.test(name)){ const lines=text.split(/\r?\n/).filter(x=>x.trim()); const hd=lines.shift().split(",").map(x=>x.trim().toLowerCase());
+    for(const ln of lines){ const v=ln.split(","); const r={}; hd.forEach((h,i)=>r[h]=(v[i]||"").trim()); rows.push(r); } }
+  else { const j=JSON.parse(text); for(const f of (j.features||[])){ const g=f.geometry||{}, pr=f.properties||{}; if(g.type!=="Point"){ skipped++; continue; } rows.push(Object.assign({lon:g.coordinates[0],lat:g.coordinates[1]},pr)); } }
+  let n=0; for(const r of rows){ const lat=+r.lat, lon=+r.lon, tm=r.time?new Date(r.time):null;
+    if(!(lat>=34.4&&lat<=35.8&&lon>=32&&lon<=34.7)||(tm&&isNaN(tm))){ skipped++; continue; }
+    addSighting(lat,lon,{time:r.time,confidence:String(r.confidence||"").toLowerCase().startsWith("conf")?"confirmed":"possible",source:r.source,note:r.note}); n++; }
+  return {n,skipped}; }
+
+// patrol plan
+function rankMap(arr,f){ const v=arr.map(c=>[c.code,f(c)]).sort((a,b)=>a[1]-b[1]), m={}; v.forEach(([k],i)=>m[k]=v.length>1?i/(v.length-1):0); return m; }
+function patrolWindow(c,di){ const W=LIVE&&LIVE.weather, days=wxDays(); if(!W||!days.length) return null; const p=W.points[wxIdx(c)], dd=p.days[di]; if(!dd) return null;
+  if(!p.f||!W.times.length) return {pk:dd.ffwi,h:dd.hour}; const idx=W.times.map((x,i)=>[x,i]).filter(([x])=>x.startsWith(days[di])).map(([,i])=>i); if(!idx.length) return {pk:dd.ffwi,h:dd.hour};
+  let pi=idx[0]; for(const i of idx) if((p.f[i]??-1)>(p.f[pi]??-1)) pi=i; const pk=p.f[pi]??dd.ffwi, thr=pk*0.8; let a=pi,b=pi;
+  while(a-1>=idx[0]&&(p.f[a-1]??-1)>=thr) a--; while(b+1<=idx[idx.length-1]&&(p.f[b+1]??-1)>=thr) b++;
+  const hh=i=>W.times[i].slice(11,16), end=i=>{ const h=+W.times[i].slice(11,13)+1; return String(h).padStart(2,"0")+":00"; };
+  return {a:hh(a),b:end(b),pk,h:hh(pi)}; }
+function patrolPlan(){ const days=wxDays(), has=days.length>0, di=Math.min(S.pDays,Math.max(0,days.length-1));
+  const sc=C.filter(scored), popR=rankMap(sc,c=>c.population), kmR=rankMap(sc,c=>kmSt(c));
+  const Wt=has?{fw:.35,burn:.25,pop:.15,far:.15,one:.10}:{fw:0,burn:.40,pop:.20,far:.25,one:.15};
+  const rows=sc.map(c=>{ const fw=has?wxFor(c,di):null, e=exitsOf(c), one=e?(e[0]===1?1:e[0]===2?0.6:0):0;
+    const f={fw:fw==null?0:Math.min(1,fw/50),burn:c.wildfire_pct||0,pop:popR[c.code],far:kmR[c.code],one};
+    return {c,fw,e,f,p:Object.keys(Wt).reduce((a,k)=>a+Wt[k]*f[k],0)}; }).sort((a,b)=>b.p-a.p);
+  const used=new Set(), sectors=[];
+  for(const r of rows){ if(sectors.length>=S.pN) break; if(used.has(r.c.code)) continue;
+    const mem=rows.filter(x=>!used.has(x.c.code)&&hav(r.c,x.c)<=S.pR); mem.forEach(x=>used.add(x.c.code));
+    sectors.push({seed:r,mem,pop:sumPop(mem.map(x=>x.c)),win:has?patrolWindow(r.c,di):null}); }
+  const peak=has?Math.max(...sc.map(c=>wxFor(c,di)||0)):null; return {rows,sectors,has,di,days,peak}; }
+function sectorReasons(sct){ const out=[], m=sct.mem, fwMax=Math.max(...m.map(x=>x.fw||0));
+  if(fwMax>0) out.push(T[L].p_r_fw(fmt1(fwMax),wxBand(fwMax)));
+  const burnt=m.filter(x=>x.c.burnt_share_pct>=5).sort((a,b)=>b.c.burnt_share_pct-a.c.burnt_share_pct).slice(0,3).map(x=>cn(x.c)); if(burnt.length) out.push(T[L].p_r_burn(burnt.join(", ")));
+  const one=m.filter(x=>x.e&&x.e[0]<=2).sort((a,b)=>a.e[0]-b.e[0]).slice(0,3).map(x=>`${cn(x.c)} (${x.e[0]})`); if(one.length) out.push(T[L].p_r_one(one.join(", ")));
+  const far=Math.max(...m.map(x=>kmSt(x.c))); if(far>=10) out.push(T[L].p_r_far(fmt1(far)));
+  out.push(T[L].p_r_pop(fmt(sct.pop),m.length)); return out; }
+function circleLL(c,R,n=40){ const pts=[]; for(let i=0;i<=n;i++){ const a=2*Math.PI*i/n; pts.push([+(c.lon+R/(111.32*Math.cos(c.lat*RAD))*Math.sin(a)).toFixed(5),+(c.lat+R/110.57*Math.cos(a)).toFixed(5)]); } return pts; }
+function download(name,mime,text){ const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([text],{type:mime})); a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },500); }
+function patrolExport(kind){ const P=patrolPlan(), day=P.has?P.days[P.di]:new Date().toISOString().slice(0,10), x=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");
+  const items=P.sectors.map((sc,i)=>({i:i+1,name:T[L].p_title(i+1,cn(sc.seed.c)),win:sc.win&&sc.win.a?`${sc.win.a}-${sc.win.b}`:"",ring:circleLL(sc.seed.c,S.pR),
+    pts:sc.mem.slice(0,5).map(m=>({n:cn(m.c),lat:m.c.lat,lon:m.c.lon})),why:sectorReasons(sc).join("; ")}));
+  if(kind==="kml"){ const k=`<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>${x("Patrol plan "+day)}</name><Style id="a"><LineStyle><color>ff5ae6c8</color><width>3</width></LineStyle><PolyStyle><color>335ae6c8</color></PolyStyle></Style>`+
+      items.map(it=>`<Placemark><name>${x(it.name)}</name><description>${x((it.win?it.win+" | ":"")+it.why)}</description><styleUrl>#a</styleUrl><Polygon><outerBoundaryIs><LinearRing><coordinates>${it.ring.map(p=>p.join(",")).join(" ")}</coordinates></LinearRing></outerBoundaryIs></Polygon></Placemark>`+
+        it.pts.map(p=>`<Placemark><name>${x(it.i+" · "+p.n)}</name><Point><coordinates>${p.lon},${p.lat}</coordinates></Point></Placemark>`).join("")).join("")+`</Document></kml>`;
+    download(`patrol-plan-${day}.kml`,"application/vnd.google-earth.kml+xml",k); }
+  else { const fc={type:"FeatureCollection",name:"Patrol plan "+day,features:items.flatMap(it=>[{type:"Feature",properties:{patrol:it.i,name:it.name,window:it.win,why:it.why},geometry:{type:"Polygon",coordinates:[it.ring]}},
+      ...it.pts.map(p=>({type:"Feature",properties:{patrol:it.i,name:p.n},geometry:{type:"Point",coordinates:[p.lon,p.lat]}}))])};
+    download(`patrol-plan-${day}.geojson`,"application/geo+json",JSON.stringify(fc,null,1)); } }
+
 // incident analysis
 function incidentAnalysis(){ if(!S.inc) return null;
   const w=S.incWind||windAt(S.inc)||{wd:315,ws:20,src:"def"}, down=(w.wd+180)%360, Dd=Math.round((3+w.ws/4)*10)/10;
@@ -1031,7 +1182,7 @@ function overlayZones(){ if(!S.inc) return ""; const A=incidentAnalysis(), [cx,c
 
 function announce(msg){ const a=$("#announce"); a.textContent=""; setTimeout(()=>{ a.textContent=msg; },50); }
 function setMode(m){ S.mode=(S.mode===m)?null:m; svg.classList.toggle("cross",!!S.mode);
-  const b=$("#mapMode"); b.classList.toggle("show",!!S.mode); b.textContent=S.mode==="incident"?t("x_mode_inc"):S.mode==="post"?t("x_mode_post"):S.mode==="remove"?t("x_mode_rm"):"";
+  const b=$("#mapMode"); b.classList.toggle("show",!!S.mode); b.textContent=S.mode==="dpick"?t("d_mode"):S.mode==="incident"?t("x_mode_inc"):S.mode==="post"?t("x_mode_post"):S.mode==="remove"?t("x_mode_rm"):"";
   renderTools(); }
 document.addEventListener("keydown",e=>{ if(e.key==="Escape"){ if(!$("#modal").hidden) closeModal(); else if(S.mode) setMode(S.mode); } });
 
@@ -1047,7 +1198,8 @@ function renderTools(){
       ${S.inc?`<button class="btn" data-act="clearinc">${t("x_clear")}</button>`:""}</div>`;
     if(!S.inc){ h=`<div class="body muted" style="font-size:13.5px">${t("x_inc_intro")}</div>${starts}`; }
     else { const A=incidentAnalysis(), w=A.w, src=t(w.src==="fc"?"x_src_fc":w.src==="man"?"x_src_man":"x_src_def");
-      h=`<div class="a" style="font-weight:600">${T[L].x_inc_near(A.near.name)}</div>${starts}
+      const dg=S.inc.src==="drone"?S.inc.drone:null, DX=dg?xcheck(dg):null;
+      h=`<div class="a" style="font-weight:600">${T[L].x_inc_near(A.near.name)}</div>${dg?`<div style="margin:6px 0;padding:8px 10px;border:1px solid var(--line);border-left:5px solid ${DRONE_COL};border-radius:4px"><div style="font-size:13.5px;font-weight:600">${T[L].d_inc_t(esc(dg.source),t("d_conf_o")[dg.confidence],ago(dg.time))}${vBadge(DX)}</div>${dg.note?`<div class="muted" style="font-size:12.5px">${esc(dg.note)}</div>`:""}${xcList(DX)}</div>`:""}${starts}
         <div class="b" style="font-size:13.5px;color:var(--ink-2)">${T[L].x_wind(compass(w.wd),w.ws,compass(A.down),src)}</div>
         <div class="row"><span class="muted" style="font-size:12px">${t("x_set_wind")}: ${t("x_from")}</span>
           <select data-act="wd" style="min-width:0" aria-label="${t("x_set_wind")}">${t("compass").map((c,i)=>`<option value="${i*45}"${Math.round(w.wd/45)%8===i?" selected":""}>${c}</option>`).join("")}</select>
@@ -1092,6 +1244,32 @@ function renderTools(){
       <div class="row">${days.map((d,i)=>`<button class="btn${i===S.wday?" on":""}" data-act="wday" data-i="${i}">${fmtDay(d)}</button>`).join("")}<button class="btn" data-act="exmap">${t("x_show_map")}</button></div>
       <table class="mini"><tr>${t("x_ex_th").map((x,i)=>`<th${i>=1&&i<=3?' class="num"':""}>${x}</th>`).join("")}</tr>${lim.slice(0,12).map(r=>`<tr><td><a href="#" data-act="exsel" data-code="${r.c.code}">${cn(r.c)}</a></td><td class="num">${r.e[0]} <span class="muted">(${r.e[1]})</span></td><td class="num">${r.fw!=null?fmt1(r.fw):"–"}</td><td class="num">${fmt(r.c.population)}</td><td>${r.e[0]===1&&r.e[2][0]?`${r.e[2][0][2]||(L==="el"?"ανώνυμος":"unnamed")} · ${fmt1(r.e[2][0][3])} ${t("km")}`:"–"}</td></tr>`).join("")}</table>
       <div class="tool-note">${T[L].x_ex_na(na)} ${t("x_ex_method")}</div>`;
+  } else if(S.tab==="drone"){
+    const all=droneAll(), F=S.df; if(!F.time) F.time=nowLocalInput();
+    h=`<div class="body muted" style="font-size:13.5px">${t("x_dr_intro")}</div>
+      <div class="dform"><label for="dCoord">${t("d_coord")}</label><input id="dCoord" data-act="df" data-k="coord" value="${esc(F.coord)}" placeholder="${t("d_coord_ph")}" autocomplete="off">
+        <label for="dTime">${t("d_time")}</label><input id="dTime" type="datetime-local" data-act="df" data-k="time" value="${esc(F.time)}">
+        <label for="dConf">${t("d_conf")}</label><select id="dConf" data-act="df" data-k="conf">${Object.entries(t("d_conf_o")).map(([k,v])=>`<option value="${k}"${F.conf===k?" selected":""}>${v}</option>`).join("")}</select>
+        <label for="dSrc">${t("d_src")}</label><input id="dSrc" data-act="df" data-k="src" value="${esc(F.src)}" placeholder="${t("d_src_ph")}" maxlength="60">
+        <label for="dNote">${t("d_note")}</label><input id="dNote" data-act="df" data-k="note" value="${esc(F.note)}" placeholder="${t("d_note_ph")}" maxlength="200"></div>
+      ${S.dErr?`<div class="err" role="alert">${S.dErr}</div>`:""}${S.dMsg?`<div class="muted" style="font-size:13px" role="status">${S.dMsg}</div>`:""}
+      <div class="row"><button class="btn" data-act="dadd">${t("d_add")}</button><button class="btn${S.mode==="dpick"?" on":""}" data-act="dpick" aria-pressed="${S.mode==="dpick"}">${t("d_pick")}</button>
+        <label class="btn" for="dFile" style="cursor:pointer">${t("d_file")}</label><input type="file" id="dFile" accept=".geojson,.json,.csv" data-act="dfile" class="sr-only"></div>
+      <div class="sub">${T[L].d_list(all.length)}</div>
+      <div class="dlist">${all.length?all.map(sg=>{ const X=xcheck(sg); return `<div class="li"><div style="font-weight:600;font-size:13.5px">${cn(nearestComm(sg).c)} · ${ago(sg.time)}${vBadge(X)}</div>
+        <div class="muted" style="font-size:12.5px">${esc(sg.source)} · ${t("d_conf_o")[sg.confidence]} · ${sg.feed?t("d_feed"):t("d_session")} · ${sg.lat.toFixed(4)}, ${sg.lon.toFixed(4)}</div>${xcList(X)}
+        <div class="row" style="margin-top:4px"><button class="btn" data-act="dopen" data-id="${esc(sg.id)}">${t("d_open")}</button>${sg.feed?"":`<button class="btn" data-act="drm" data-id="${esc(sg.id)}">${t("d_remove")}</button>`}</div></div>`; }).join(""):`<div class="empty">${t("d_none")}</div>`}</div>
+      <div class="tool-note">${t("x_dr_method")}</div>`;
+  } else if(S.tab==="patrol"){
+    const P=patrolPlan();
+    h=`<div class="body muted" style="font-size:13.5px">${t("x_pt_intro")}</div>
+      <div class="row">${P.days.map((d,i)=>`<button class="btn${i===P.di?" on":""}" data-act="pday" data-i="${i}" aria-pressed="${i===P.di}">${fmtDay(d)}</button>`).join("")}</div>
+      <div class="row"><label for="pN" class="muted" style="font-size:12.5px">${t("p_n")}</label><select id="pN" data-act="pn">${[3,5,8].map(v=>`<option${v===S.pN?" selected":""}>${v}</option>`).join("")}</select>
+        <label for="pR" class="muted" style="font-size:12.5px">${t("p_r")}</label><select id="pR" data-act="pr">${[4,6,10].map(v=>`<option value="${v}"${v===S.pR?" selected":""}>${v} ${t("km")}</option>`).join("")}</select></div>
+      <div style="font-size:13.5px;margin:4px 0">${P.has?(P.peak<20?T[L].p_low(fmt1(P.peak)):T[L].p_now(`${fmt1(P.peak)} (${wxBand(P.peak)})`)):t("p_nowx")}</div>
+      ${P.sectors.map((sc,i)=>`<div class="psec"><div class="pt">${T[L].p_title(i+1,cn(sc.seed.c))}</div><div class="pw">${sc.win&&sc.win.a?T[L].p_win(sc.win.a,sc.win.b,fmt1(sc.win.pk),sc.win.h):(sc.win?T[L].p_win(sc.win.h,sc.win.h,fmt1(sc.win.pk),sc.win.h):t("p_winx"))}</div><ul>${sectorReasons(sc).map(r=>`<li>${r}</li>`).join("")}</ul></div>`).join("")}
+      <div class="row"><button class="btn" data-act="pkml">${t("p_kml")}</button><button class="btn" data-act="pgeo">${t("p_geo")}</button></div>
+      <div class="tool-note">${t("p_note")} ${t("p_method")}</div>`;
   } else if(S.tab==="casc"){
     const K=cascade(), A=K.A, sc=IF.scenarios;
     const site=(p,unit,val)=>{ const off=K.offIds.has(p.id), via=!S.cOff.has(p.id)&&off;
@@ -1139,7 +1317,7 @@ function renderTools(){
   B.innerHTML=`<div class="tool-title" aria-hidden="true">${t("x_tab_"+S.tab)}</div>`+h;
 }
 $("#tools").addEventListener("keydown",e=>{ const tab=e.target.closest("[data-tab]"); if(!tab||!["ArrowLeft","ArrowRight","Home","End"].includes(e.key)) return;
-  const order=["inc","cov","wx","exits","casc"], n=order.length; let i=order.indexOf(S.tab); i=e.key==="Home"?0:e.key==="End"?n-1:(i+(e.key==="ArrowRight"?1:n-1))%n;
+  const order=["inc","cov","wx","exits","casc","drone","patrol"], n=order.length; let i=order.indexOf(S.tab); i=e.key==="Home"?0:e.key==="End"?n-1:(i+(e.key==="ArrowRight"?1:n-1))%n;
   const was=S.tab; S.tab=order[i]; if(S.mode) setMode(S.mode); renderTools(); drawMap(); $("#tab-"+S.tab).focus(); e.preventDefault(); });
 $("#tools").addEventListener("click",e=>{ const tab=e.target.closest("[data-tab]"); if(tab){ const was=S.tab; S.tab=tab.dataset.tab; if(S.mode) setMode(S.mode); renderTools(); drawMap(); return; }
   const a=e.target.closest("[data-act]"); if(!a||a.tagName==="SELECT"||a.tagName==="INPUT") return; const act=a.dataset.act;
@@ -1161,8 +1339,22 @@ $("#tools").addEventListener("click",e=>{ const tab=e.target.closest("[data-tab]
   else if(act==="c2011"){ S.cOff=new Set(["vas"]); S.cScen="eve"; renderTools(); drawMap(); const K=cascade(); announce(T[L].ann_casc(fmt(K.lostMW),Math.round(100*K.shedHomes))); }
   else if(act==="cclear"){ S.cOff=new Set(); renderTools(); if(S.layer==="cascade") setLayer("risk"); else drawMap(); }
   else if(act==="cmap"){ setLayer("cascade"); }
+  else if(act==="dpick"){ setMode("dpick"); }
+  else if(act==="dadd"){ const r=parseCoord(S.df.coord); if(r.err){ S.dErr=t(r.err==="box"?"d_err_box":"d_err_fmt"); S.dMsg=""; renderTools(); const el=$("#dCoord"); if(el) el.focus(); return; }
+    S.dErr=""; S.dMsg=""; const sg=addSighting(r.lat,r.lon,{time:S.df.time,confidence:S.df.conf,source:S.df.src||"Drone",note:S.df.note}); S.df.coord=""; S.df.note=""; S.df.time=""; openSighting(sg); }
+  else if(act==="dopen"){ const sg=droneAll().find(x=>x.id===a.dataset.id); if(sg) openSighting(sg); }
+  else if(act==="drm"){ S.drone=S.drone.filter(x=>x.id!==a.dataset.id); if(S.inc&&S.inc.drone&&S.inc.drone.id===a.dataset.id){ S.inc=null; S.zoom=false; } renderTools(); drawMap(); }
+  else if(act==="pday"){ S.pDays=+a.dataset.i; renderTools(); drawMap(); }
+  else if(act==="pkml"){ patrolExport("kml"); }
+  else if(act==="pgeo"){ patrolExport("geo"); }
 });
+$("#tools").addEventListener("input",e=>{ if(e.target.dataset.act==="df") S.df[e.target.dataset.k]=e.target.value; });
 $("#tools").addEventListener("change",e=>{ const ca=e.target.dataset.act;
+  if(ca==="df"){ S.df[e.target.dataset.k]=e.target.value; return; }
+  if(ca==="pn"||ca==="pr"){ if(ca==="pn") S.pN=+e.target.value; else S.pR=+e.target.value; renderTools(); drawMap(); const el=$(ca==="pn"?"#pN":"#pR"); if(el) el.focus(); return; }
+  if(ca==="dfile"){ const fl=e.target.files&&e.target.files[0]; if(!fl) return; const rd=new FileReader();
+    rd.onload=()=>{ try{ const r=readDroneFile(fl.name,String(rd.result)); S.dErr=""; S.dMsg=T[L].d_file_ok(r.n,r.skipped); }catch(err){ S.dErr=T[L].d_err_file(esc(String(err.message||err)).slice(0,120)); S.dMsg=""; } renderTools(); drawMap(); };
+    rd.readAsText(fl); return; }
   if(ca==="site"){ const id=e.target.dataset.id; toggleSite(id); const el=$(`#toolBody [data-id="${id}"]`); if(el) el.focus(); return; }
   if(ca==="csite"||ca==="cprot"){ if(ca==="csite") S.cSite=e.target.checked; else S.cProt=e.target.checked; renderTools(); drawMap(); const el=$(`#toolBody [data-act="${ca}"]`); if(el) el.focus(); return; }
   if(ca==="cscen"){ S.cScen=e.target.value; renderTools(); drawMap(); const el=$("#cScen"); if(el) el.focus(); return; }
@@ -1205,7 +1397,7 @@ function openSitrep(){ const A=incidentAnalysis(); if(!A) return; const R=t("sr"
   const line=r=>`${cn(r.c)} — ${fmt1(r.d)} ${t("km")} ${compass(r.b)} — ${fmt(r.c.population)} ${t("x_people")}`;
   const warn=warningText(L==="el"?"el":"en",A);
   const parts=[
-    [R.time, nowLocal()], [R.loc, `${A.near.name} (${dn(A.near.c.district)}) · ${S.inc.lat.toFixed(4)}, ${S.inc.lon.toFixed(4)}`], [R.type, R.wild+(f?` · ${R.live}, ${R.firstseen} ${ago(f.first_seen)}`:"")],
+    [R.time, nowLocal()], [R.loc, `${A.near.name} (${dn(A.near.c.district)}) · ${S.inc.lat.toFixed(4)}, ${S.inc.lon.toFixed(4)}`], [R.type, R.wild+(f?` · ${R.live}, ${R.firstseen} ${ago(f.first_seen)}`:"")+(S.inc.drone?` · ${(()=>{ const X=xcheck(S.inc.drone); return T[L].sr_drone(S.inc.drone.source,t("d_conf_o")[S.inc.drone.confidence],t("d_verdict")[X.verdict]+". "+X.items.map(i=>i[1]).join(" ")); })()}`:"")],
     [R.wind, T[L].x_wind_s(compass(w.wd),w.ws,compass(A.down),t(w.src==="fc"?"x_src_fc":w.src==="man"?"x_src_man":"x_src_def"))], [R.fw, fw!=null?`${fmt1(fw)} (${wxBand(fw)})`:"–"] ];
   let html=`<div class="sitrep"><div class="muted" style="font-size:12px">${R.demo}</div><h2 style="margin:6px 0 8px">${R.title}</h2>
     <table class="mini">${parts.map(p=>`<tr><th style="width:150px">${p[0]}</th><td>${esc(p[1])}</td></tr>`).join("")}</table>
@@ -1248,7 +1440,7 @@ function renderLive(){
   K.innerHTML=[[t("lk_f"),real.length,""],[t("lk_q"),LIVE.quakes.length,mq!=null?T[L].maxm(fmt1(mq)):""],[t("lk_a"),LIVE.alerts.length,""]]
     .map(x=>`<div class="live-k"><div class="k">${x[0]}</div><div class="v">${x[1]}</div>${x[2]?`<div class="b muted" style="font-size:12px">${x[2]}</div>`:""}</div>`).join("");
   const fires=[...LIVE.fires].sort((a,b)=>(b.alert-a.alert)||(!!a.industrial-!!b.industrial)||(b.last_seen>a.last_seen?1:-1)).slice(0,5);
-  F.innerHTML = fires.length? fires.map(f=>`<div class="li" tabindex="0" data-code="${f.community_code}"><div class="a">${L==="el"?f.community_el:f.community} <span class="muted" style="font-weight:400">· ${dn(f.district)}</span>${f.alert?`<span class="tag alert">${t("alert")}</span>`:""}${f.industrial?`<span class="tag ind">${t("ind")}</span>`:""}${f.confidence==="low"?`<span class="tag low">${t("low")}</span>`:""}</div>
+  F.innerHTML = fires.length? fires.map(f=>`<div class="li" tabindex="0" data-code="${f.community_code}"><div class="a">${L==="el"?f.community_el:f.community} <span class="muted" style="font-weight:400">· ${dn(f.district)}</span>${f.alert?`<span class="tag alert">${t("alert")}</span>`:""}${f.industrial?`<span class="tag ind">${t("ind")}</span>`:""}${f.confidence==="low"?`<span class="tag low">${t("low")}</span>`:""}${droneAll().some(d=>hav(d,f)<=2)?`<span class="tag" style="background:#ff86c8;color:#0b0f14">${t("t_drone")}</span>`:""}</div>
       <div class="b">${ago(f.last_seen)} · ${T[L].px(f.pixels)} · ${T[L].within(fmt(f.pop_within),f.radius_km)}</div>
       <div class="b">${t("stn")}: ${L==="el"?f.station_el:f.station} ${fmt1(f.station_km)} ${t("km")} · ${t("hosp")}: ${fmt1(f.hospital_km)} ${t("km")}</div>
       ${f.industrial?"":`<div class="row" style="margin:4px 0 0"><button class="btn" data-plan="${LIVE.fires.indexOf(f)}">${t("x_plan")}</button></div>`}</div>`).join("") : `<div class="empty">${t("nofire")}</div>`;
