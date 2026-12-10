@@ -150,6 +150,20 @@ body.el [lang=en], body:not(.el) [lang=el]{display:none!important}
 .xc li.ok{border-color:#7fd18b}.xc li.warn{border-color:#ffc27a}.xc li.info{border-color:#5a6675}
 .dlist .li{padding:8px 0;border-bottom:1px solid var(--grid)}.err{color:#ff8a6a;font-size:13px;margin:4px 0}
 .psec{border:1px solid var(--line);border-left:5px solid #c8e65a;border-radius:4px;padding:8px 10px;margin:8px 0}.psec .pt{font-weight:650;font-size:14px}.psec .pw{font-size:13px;color:var(--ink);margin-top:2px}.psec ul{margin:4px 0 0;padding-left:18px;font-size:13px;color:var(--ink-2)}
+.tlbar{display:none;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0;padding:8px 10px;border:1px solid var(--line);border-left:5px solid #ff9f43;border-radius:4px;background:var(--surface-2)}.tlbar.show{display:flex}
+.tlbar input[type=range]{flex:1;min-width:160px}.tlbar .tld{font:650 18px/1.1 var(--font);min-width:130px}.tlbar .tln{font-size:13px;color:var(--ink-2)}.tlbar .tln b{color:var(--ink)}
+.spread{border:1px solid var(--line);border-left:5px solid #ff5a36;border-radius:4px;padding:8px 10px;margin:8px 0}.spread input[type=range]{width:100%}
+.spread .sr{font-size:13.5px;margin:4px 0}.spread ul{margin:4px 0 0;padding-left:18px;font-size:13px;color:var(--ink-2)}
+.windrow{display:flex;gap:12px;align-items:center;margin:6px 0}.dial{width:96px;height:96px;flex:none;cursor:grab;touch-action:none;border-radius:50%}.dial:focus-visible{outline:2px solid #ffc27a;outline-offset:2px}
+.windrow .wr{flex:1;font-size:13px}.windrow input[type=range]{width:100%}
+.exflag{background:#3a2a1a;border:1px solid #ffc27a;color:#ffc27a;border-radius:4px;padding:6px 10px;font:650 13px var(--font);letter-spacing:.04em;margin:6px 0}
+.drill .task{margin:10px 0 4px;font-weight:650;font-size:13.5px}.drill .clist{max-height:220px;overflow:auto;border:1px solid var(--line);border-radius:4px;padding:4px 8px}
+.drill .timer{font:700 22px var(--font);color:#ffc27a}.score{font:700 44px/1 var(--font);margin:6px 0}.drill select{width:100%}
+#tourHi{position:fixed;z-index:60;border:3px solid #ffd27a;border-radius:8px;box-shadow:0 0 0 9999px rgba(5,8,12,.6);pointer-events:none;transition:all .4s ease;display:none}
+#tourCard{position:fixed;z-index:61;left:50%;bottom:22px;transform:translateX(-50%);width:min(560px,92vw);background:#121820;border:1px solid #ffd27a;border-radius:8px;padding:14px 16px;box-shadow:0 10px 30px rgba(0,0,0,.5);display:none}
+#tourCard h3{margin:0 0 4px;font-size:16px}#tourCard p{margin:0 0 10px;font-size:14px;color:var(--ink)}#tourCard .tc{font-size:12px;color:var(--ink-3)}#tourCard .row{justify-content:flex-end}
+.tourbtn{background:#ffd27a;color:#0b0f14;border:0;border-radius:4px;padding:6px 11px;font:650 13px var(--font);cursor:pointer}
+@media (prefers-reduced-motion: reduce){#tourHi{transition:none}}
 .srcs-mini{font-size:12.5px;color:var(--ink-3);margin:6px 0 0;padding-left:16px}
 .mini{width:100%;border-collapse:collapse;font-size:13px;margin-top:4px}
 .mini td,.mini th{padding:4px 4px;border-bottom:1px solid var(--grid);text-align:left;color:var(--ink)}
@@ -207,9 +221,13 @@ input.num{width:70px;background:var(--surface-2);color:var(--ink);border:1px sol
       <span><b lang="en">Live</b><b lang="el">Ζωντανά</b> EMSC · NASA FIRMS</span>
       <span><span lang="en">Base data built</span><span lang="el">Βασικά δεδομένα</span> 2026-12-02</span>
     </div>
+    <button class="tourbtn" id="tourBtn" data-t="tour_btn"></button>
     <div class="lang" role="group" aria-label="Language"><button data-l="en" aria-pressed="true">EN</button><button data-l="el" aria-pressed="false">ΕΛ</button></div>
   </div>
 </header>
+<div id="tourHi" aria-hidden="true"></div>
+<div id="tourCard" role="dialog" aria-modal="false" aria-labelledby="tourT"><div class="tc" id="tourN"></div><h3 id="tourT"></h3><p id="tourP" aria-live="polite"></p>
+  <div class="row"><button class="btn" id="tourBack"></button><button class="btn" id="tourAuto"></button><button class="btn" id="tourClose"></button><button class="tourbtn" id="tourNext"></button></div></div>
 <div class="disc" role="note"><span lang="en">Demonstrator using public data. It is <b>not an official warning system</b> and can lag hours behind events. In an emergency call <b>112</b>.</span><span lang="el">Επίδειξη με δημόσια δεδομένα. <b>Δεν είναι επίσημο σύστημα προειδοποίησης</b> και μπορεί να καθυστερεί ώρες. Σε έκτακτη ανάγκη καλέστε <b>112</b>.</span></div>
 <div class="panel live" id="live" aria-live="polite">
   <div class="live-head"><h2 data-t="live_t"></h2><div class="live-status" id="liveStatus"></div></div>
@@ -239,7 +257,10 @@ input.num{width:70px;background:var(--surface-2);color:var(--ink);border:1px sol
 
 <main class="main" id="mainMap" tabindex="-1">
   <div class="panel" id="mapPanel">
-    <div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><h2 id="mapTitle"></h2><div style="display:flex;gap:8px;align-items:center"><span class="tool-badge" id="toolBadge"></span><button class="btn" id="zoomBtn" hidden></button></div></div>
+    <div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><h2 id="mapTitle"></h2><div style="display:flex;gap:8px;align-items:center"><button class="btn" id="tlBtn" data-t="tl_btn"></button><span class="tool-badge" id="toolBadge"></span><button class="btn" id="zoomBtn" hidden></button></div></div>
+    <div class="tlbar" id="tlBar" role="group" aria-label="Fire history time-lapse"><button class="btn" id="tlPlay"></button><div class="tld" id="tlDate"></div>
+      <input type="range" id="tlRange" min="0" value="0" step="1"><label class="sr-only" for="tlSpeed" id="tlSpeedL">Speed</label><select id="tlSpeed"><option value="1">1×</option><option value="2" selected>2×</option><option value="4">4×</option></select>
+      <div class="tln" id="tlNums" aria-live="off"></div><button class="btn" id="tlClose"></button></div>
     <div class="ph" id="mapSub"></div>
     <div class="mapmode" id="mapMode" role="status"></div>
     <svg id="map" role="img" aria-label="Map of Cyprus communities"></svg>
@@ -602,6 +623,77 @@ Object.assign(T.el,{x_tab_drone:"Drone",x_tab_patrol:"Σχέδιο περιπο�
   p_r_fw:(v,b)=>`Καιρός πυρκαγιάς ${v} (${b})`,p_r_burn:n=>`Έχουν καεί στο παρελθόν: ${n}`,p_r_one:n=>`Μόνο μία ή δύο έξοδοι: ${n}`,p_r_far:k=>`Έως ${k} χλμ. από πυροσβεστικό σταθμό`,p_r_pop:(n,k)=>`${n} κάτοικοι σε ${k} κοινότητες`,
   p_kml:"Λήψη KML",p_geo:"Λήψη GeoJSON",p_note:"Το KML ανοίγει στο Google Earth και σε πολλές εφαρμογές σχεδιασμού πτήσεων. Δεν είναι έλεγχος εναέριου χώρου: πριν την πτήση, ελέγξτε τις ζώνες drone του Τμήματος Πολιτικής Αεροπορίας. Τα αεροδρόμια, οι Βρετανικές Βάσεις και η νεκρή ζώνη έχουν δικούς τους κανόνες.",
   p_method:"Βαθμολογία = 35% καιρός πυρκαγιάς (δείκτης ÷ 50, με ανώτατο όριο) + 25% παλιές καμένες εκτάσεις + 15% κάτοικοι + 15% απόσταση από πυροσβεστικό σταθμό + 10% οδοί διαφυγής (1 δρόμος = πλήρες, 2 δρόμοι = 60%). Χωρίς πρόγνωση, το μερίδιο του καιρού μοιράζεται στα υπόλοιπα. Οι περιοχές σχεδιάζονται γύρω από την κοινότητα με την υψηλότερη βαθμολογία· όσες καλύπτονται ήδη παραλείπονται."});
+
+Object.assign(T.en,{tour_btn:"▶ Guided tour",tl_month_l:"Month shown",tl_speed:"Speed",tl_btn:"▶ Fire history",tl_play:"Play",tl_pause:"Pause",tl_close:"Close",
+  tl_title:d=>`Fire history, month by month: ${d}`,tl_sub:"Communities fill in as burnt land builds up since January 2016. Bright = burning that month. Circles = mapped fires, sized by area.",
+  tl_month:ha=>`This month: <b>${ha} ha</b>`,tl_total:ha=>`Since 2016: <b>${ha} ha</b>`,tl_leg:["Under 5% burnt","5–25%","25–60%","60% or more","Burning this month"],
+  tl_ann:d=>`Time-lapse finished at ${d}.`,tl_tool:"Fire history time-lapse: the map shows burnt land building up month by month since 2016.",
+  sp_t:"Fire spread (indicative)",sp_here:"(fire starts here)",sp_play:"Play spread",sp_pause:"Pause",sp_lbl:"Hours since the fire started",
+  sp_now:(tm,km,n)=>`After <b>${tm}</b>: about ${km} km downwind, ${n} people in the villages reached.`,sp_zero:"Press play or drag the slider to watch the fire grow with the wind.",
+  sp_first:l=>`Reached first: ${l}.`,sp_cut:(n,r,a,b)=>`<b>${n}</b>: every paved road out (${r}) cut after about ${a}${b?`, ${b} before the fire reaches the village`:""}.`,
+  sp_none:"No village is reached within 6 hours at this wind.",
+  sp_method:"Indicative only: head speed = 10% of wind speed (Cruz & Alexander 2019 rule of thumb for forests and shrubland), elliptical shape from wind (Anderson 1983). Terrain, fuel, spotting and firefighting are not included. The danger zones above remain the planning areas.",
+  dur:h=>{ const m=Math.round(h*60); return m<60?`${m} min`:`${Math.floor(m/60)} h${m%60?` ${m%60} min`:""}`; },
+  dial_lbl:"Wind direction dial",dial_txt:(d,ws)=>`Drag the dial to set where the wind comes from. Now: from ${d}, ${ws} km/h.`,ws_lbl:"Wind speed",
+  dr_start:"Start a training drill",dr_flag:"EXERCISE · not a real fire",dr_intro:(n,d,ws)=>`Smoke reported near <b>${n}</b>. Wind from <b>${d}</b> at <b>${ws} km/h</b>. Make three decisions before time runs out.`,
+  dr_t1:"1. Which communities must evacuate first? Tick them, or click them on the map.",dr_t2:"2. Which fire station do you send first?",dr_t3:"3. Where should evacuees go?",
+  dr_choose:"Choose…",dr_submit:"Submit decisions",dr_left:s=>`${s} s left`,dr_time:"Time",
+  dr_score:"Your score",dr_v:[ "Excellent: ready for the real thing.","Good: a few things to tighten.","Keep practising: check what you missed."],
+  dr_vill:(c,m,w)=>`Evacuate first: ${c} correct${m?`, missed <b>${m}</b>`:""}${w?`, not needed: ${w}`:""}.`,
+  dr_st:(ok,best,km,you,ykm)=>ok?`Station: right call, ${best} is nearest (${km} km).`:`Station: nearest was <b>${best}</b> (${km} km). You sent ${you} (${ykm} km).`,
+  dr_rc_ok:n=>`Evacuees: ${n} is a safe direction, upwind and outside the zones.`,dr_rc_bad:n=>`Evacuees: <b>${n} is in the danger area or downwind.</b> Send people upwind instead.`,dr_rc_mid:(n,b)=>`Evacuees: ${n} works, but ${b} is better placed.`,
+  dr_best:b=>`Best score this session: ${b}`,dr_plan:"See the full plan",dr_again:"New drill",dr_quit:"End drill",
+  dr_note:"Exercise fires are placed at random near high-risk communities. Scores compare your choices with the dashboard's own rules, which are a starting point, not doctrine.",
+  ex_banner:"Exercise fire from a training drill. Not a real incident.",ex_warn:"EXERCISE · ",
+  tour:[["Cyprus Resilience Picture","One live picture of wildfire, earthquake and response risk for every community in Cyprus, built only from open data."],
+    ["Live situation","Satellite fire hotspots, earthquakes and fire weather, checked every 15 minutes."],
+    ["Risk for every community","Each community gets a score from 0 to 100 for hazard, people and distance from help."],
+    ["Ten years of fires",y=>`Watch burnt land build up month by month. The worst year, ${y}, stands out.`],
+    ["Place a fire","The dashboard draws wind-aware danger zones, names the villages to evacuate first and shows how the fire could spread hour by hour."],
+    ["The incident plan","Who to move, where they can go, the nearest stations, a situation report and a public warning in Greek and English."],
+    ["Ways out","Villages with only one or two paved roads out, and the exact road they depend on."],
+    ["Coverage","Test temporary fire posts or stations being away, and see who gains or loses cover."],
+    ["Power and water cascade","Switch off a power station and see what fails next: electricity, then drinking water."],
+    ["Drone sightings","A pilot's sighting becomes a checked, full incident plan in seconds."],
+    ["Patrol plan","Where to fly or patrol today, with time windows, ready to download."],
+    ["Training drills","Teams practise on exercise fires and get a score, all winter long."],
+    ["Your data makes it operational","Everything here uses open, unclassified data. With official data it becomes a live operational tool."]],
+  tour_next:"Next",tour_back:"Back",tour_end:"Finish",tour_close:"Close",tour_auto_on:"Pause",tour_auto_off:"Auto-play",tour_n:(i,n)=>`Step ${i} of ${n}`});
+Object.assign(T.el,{tour_btn:"▶ Ξενάγηση",tl_month_l:"Μήνας που εμφανίζεται",tl_speed:"Ταχύτητα",tl_btn:"▶ Ιστορικό πυρκαγιών",tl_play:"Αναπαραγωγή",tl_pause:"Παύση",tl_close:"Κλείσιμο",
+  tl_title:d=>`Ιστορικό πυρκαγιών, μήνα με μήνα: ${d}`,tl_sub:"Οι κοινότητες χρωματίζονται καθώς συσσωρεύεται καμένη γη από τον Ιανουάριο 2016. Φωτεινό = καίγεται εκείνο τον μήνα. Κύκλοι = χαρτογραφημένες πυρκαγιές, ανάλογα με την έκταση.",
+  tl_month:ha=>`Αυτόν τον μήνα: <b>${ha} εκτ.</b>`,tl_total:ha=>`Από το 2016: <b>${ha} εκτ.</b>`,tl_leg:["Κάτω από 5% καμένο","5–25%","25–60%","60% και άνω","Καίγεται αυτόν τον μήνα"],
+  tl_ann:d=>`Η χρονοσειρά ολοκληρώθηκε στο ${d}.`,tl_tool:"Χρονοσειρά πυρκαγιών: ο χάρτης δείχνει την καμένη γη να συσσωρεύεται μήνα με μήνα από το 2016.",
+  sp_t:"Εξάπλωση πυρκαγιάς (ενδεικτική)",sp_here:"(η φωτιά ξεκινά εδώ)",sp_play:"Αναπαραγωγή εξάπλωσης",sp_pause:"Παύση",sp_lbl:"Ώρες από την έναρξη",
+  sp_now:(tm,km,n)=>`Μετά από <b>${tm}</b>: περίπου ${km} χλμ. κατάντη του ανέμου, ${n} άτομα στα χωριά που φτάνει.`,sp_zero:"Πατήστε αναπαραγωγή ή σύρετε τον δείκτη για να δείτε τη φωτιά να μεγαλώνει με τον άνεμο.",
+  sp_first:l=>`Φτάνει πρώτα: ${l}.`,sp_cut:(n,r,a,b)=>`<b>${n}</b>: κάθε ασφαλτοστρωμένη έξοδος (${r}) κόβεται σε περίπου ${a}${b?`, ${b} πριν φτάσει η φωτιά στο χωριό`:""}.`,
+  sp_none:"Κανένα χωριό δεν επηρεάζεται μέσα σε 6 ώρες με αυτόν τον άνεμο.",
+  sp_method:"Μόνο ενδεικτικό: ταχύτητα μετώπου = 10% της ταχύτητας του ανέμου (εμπειρικός κανόνας Cruz & Alexander 2019 για δάση και θαμνώνες), ελλειπτικό σχήμα ανάλογα με τον άνεμο (Anderson 1983). Δεν περιλαμβάνονται έδαφος, καύσιμη ύλη, κηλίδες και κατάσβεση. Οι ζώνες κινδύνου παραπάνω παραμένουν οι περιοχές σχεδιασμού.",
+  dur:h=>{ const m=Math.round(h*60); return m<60?`${m} λεπτά`:`${Math.floor(m/60)} ώ.${m%60?` ${m%60} λ.`:""}`; },
+  dial_lbl:"Δείκτης κατεύθυνσης ανέμου",dial_txt:(d,ws)=>`Σύρετε τον δείκτη για να ορίσετε από πού έρχεται ο άνεμος. Τώρα: από ${d}, ${ws} χλμ./ώρα.`,ws_lbl:"Ταχύτητα ανέμου",
+  dr_start:"Έναρξη εκπαιδευτικής άσκησης",dr_flag:"ΑΣΚΗΣΗ · όχι πραγματική φωτιά",dr_intro:(n,d,ws)=>`Αναφορά καπνού κοντά σε <b>${n}</b>. Άνεμος από <b>${d}</b>, <b>${ws} χλμ./ώρα</b>. Πάρτε τρεις αποφάσεις πριν τελειώσει ο χρόνος.`,
+  dr_t1:"1. Ποιες κοινότητες πρέπει να απομακρυνθούν πρώτες; Επιλέξτε τις ή πατήστε τις στον χάρτη.",dr_t2:"2. Ποιον πυροσβεστικό σταθμό στέλνετε πρώτα;",dr_t3:"3. Πού πρέπει να πάνε οι εκτοπισμένοι;",
+  dr_choose:"Επιλέξτε…",dr_submit:"Υποβολή αποφάσεων",dr_left:s=>`${s} δ. απομένουν`,dr_time:"Χρόνος",
+  dr_score:"Η βαθμολογία σας",dr_v:["Εξαιρετικά: έτοιμοι για το πραγματικό.","Καλά: κάποια σημεία θέλουν βελτίωση.","Συνεχίστε την εξάσκηση: δείτε τι σας ξέφυγε."],
+  dr_vill:(c,m,w)=>`Άμεση απομάκρυνση: ${c} σωστές${m?`, ξεχάσατε <b>${m}</b>`:""}${w?`, δεν χρειαζόταν: ${w}`:""}.`,
+  dr_st:(ok,best,km,you,ykm)=>ok?`Σταθμός: σωστή επιλογή, ο ${best} είναι ο πλησιέστερος (${km} χλμ.).`:`Σταθμός: πλησιέστερος ήταν ο <b>${best}</b> (${km} χλμ.). Στείλατε τον ${you} (${ykm} χλμ.).`,
+  dr_rc_ok:n=>`Εκτοπισμένοι: η ${n} είναι ασφαλής κατεύθυνση, αντίθετα στον άνεμο και εκτός ζωνών.`,dr_rc_bad:n=>`Εκτοπισμένοι: <b>η ${n} είναι στη ζώνη κινδύνου ή κατάντη του ανέμου.</b> Στείλτε τον κόσμο αντίθετα στον άνεμο.`,dr_rc_mid:(n,b)=>`Εκτοπισμένοι: η ${n} είναι αποδεκτή, αλλά η ${b} είναι καλύτερη.`,
+  dr_best:b=>`Καλύτερη βαθμολογία σε αυτή τη συνεδρία: ${b}`,dr_plan:"Δείτε το πλήρες σχέδιο",dr_again:"Νέα άσκηση",dr_quit:"Τέλος άσκησης",
+  dr_note:"Οι φωτιές άσκησης τοποθετούνται τυχαία κοντά σε κοινότητες υψηλού κινδύνου. Η βαθμολογία συγκρίνει τις επιλογές σας με τους κανόνες του πίνακα, που είναι αφετηρία και όχι δόγμα.",
+  ex_banner:"Φωτιά άσκησης από εκπαιδευτική άσκηση. Όχι πραγματικό συμβάν.",ex_warn:"ΑΣΚΗΣΗ · ",
+  tour:[["Εικόνα Ανθεκτικότητας Κύπρου","Μία ζωντανή εικόνα του κινδύνου πυρκαγιάς, σεισμού και ανταπόκρισης για κάθε κοινότητα της Κύπρου, μόνο από ανοικτά δεδομένα."],
+    ["Τρέχουσα κατάσταση","Δορυφορικές εστίες πυρκαγιάς, σεισμοί και καιρός πυρκαγιάς, με έλεγχο κάθε 15 λεπτά."],
+    ["Κίνδυνος για κάθε κοινότητα","Κάθε κοινότητα παίρνει βαθμολογία 0 έως 100 για κίνδυνο, πληθυσμό και απόσταση από βοήθεια."],
+    ["Δέκα χρόνια πυρκαγιών",y=>`Δείτε την καμένη γη να συσσωρεύεται μήνα με μήνα. Η χειρότερη χρονιά, το ${y}, ξεχωρίζει.`],
+    ["Τοποθετήστε μια φωτιά","Ο πίνακας σχεδιάζει ζώνες κινδύνου με βάση τον άνεμο, ονομάζει τα χωριά για άμεση απομάκρυνση και δείχνει πώς μπορεί να εξαπλωθεί η φωτιά ώρα με την ώρα."],
+    ["Το σχέδιο συμβάντος","Ποιους να μετακινήσετε, πού μπορούν να πάνε, οι πλησιέστεροι σταθμοί, αναφορά κατάστασης και δημόσια προειδοποίηση σε ελληνικά και αγγλικά."],
+    ["Οδοί διαφυγής","Χωριά με μόνο μία ή δύο ασφαλτοστρωμένες εξόδους και ο δρόμος από τον οποίο εξαρτώνται."],
+    ["Κάλυψη","Δοκιμάστε προσωρινά σημεία ή απόντες σταθμούς και δείτε ποιος κερδίζει ή χάνει κάλυψη."],
+    ["Αλυσίδα ρεύματος και νερού","Θέστε εκτός έναν σταθμό και δείτε τι ακολουθεί: πρώτα το ρεύμα, μετά το πόσιμο νερό."],
+    ["Εντοπισμοί από drone","Ο εντοπισμός ενός χειριστή γίνεται ελεγμένο, πλήρες σχέδιο συμβάντος σε δευτερόλεπτα."],
+    ["Σχέδιο περιπολίας","Πού να πετάξετε ή να περιπολήσετε σήμερα, με χρονικά παράθυρα, έτοιμο για λήψη."],
+    ["Εκπαιδευτικές ασκήσεις","Οι ομάδες εξασκούνται σε φωτιές άσκησης και παίρνουν βαθμολογία, όλο τον χειμώνα."],
+    ["Τα δεδομένα σας το κάνουν επιχειρησιακό","Όλα εδώ χρησιμοποιούν ανοικτά, αδιαβάθμητα δεδομένα. Με επίσημα δεδομένα γίνεται ζωντανό επιχειρησιακό εργαλείο."]],
+  tour_next:"Επόμενο",tour_back:"Πίσω",tour_end:"Τέλος",tour_close:"Κλείσιμο",tour_auto_on:"Παύση",tour_auto_off:"Αυτόματα",tour_n:(i,n)=>`Βήμα ${i} από ${n}`});
 Object.assign(T.el,{badge:x=>`Στον χάρτη: ${x}`,
   tl_inc:"Συμβάν: ο κόκκινος κύκλος και ο τομέας είναι οι ζώνες κινδύνου. Τα χωριά με κόκκινο περίγραμμα και όνομα απομακρύνονται πρώτα.",
   tl_inc0:"Συμβάν: τοποθετήστε ένα συμβάν για να σχεδιαστούν εδώ οι ζώνες κινδύνου με κόκκινο.",
@@ -691,7 +783,16 @@ fD.onchange = ()=>{ S.district=fD.value; if(S.district!=="All"&&S.district!=="Ke
 $("#fFrom").onchange = ()=>{ S.from=+$("#fFrom").value; if(S.from>S.to){S.to=S.from;$("#fTo").value=S.to;} render(); };
 $("#fTo").onchange = ()=>{ S.to=+$("#fTo").value; if(S.to<S.from){S.from=S.to;$("#fFrom").value=S.from;} render(); };
 document.querySelectorAll("#fLayer button").forEach(b=>b.onclick=()=>{ document.querySelectorAll("#fLayer button").forEach(x=>x.setAttribute("aria-pressed",x===b)); S.layer=b.dataset.v; S.quake=null; render(); });
-$("#reset").onclick = ()=>{ S.dErr=""; S.dMsg=""; S.cOff=new Set(); S.cA={}; S.zoom=false; S.inc=null; S.incWind=null; S.posts=[]; S.removed=new Set(); WHATIF=null; S.quake=null; if(S.mode) setMode(S.mode); S.district="All";S.from=2016;S.to=2026;S.layer="risk";S.sel=null; fD.value="All";$("#fFrom").value=2016;$("#fTo").value=2026; document.querySelectorAll("#fLayer button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.v==="risk")); render(); };
+$("#tlBtn").onclick=()=>{ tlOpen(true); $("#tlPlay").focus(); };
+$("#tlPlay").onclick=()=>{ if(S.tl&&S.tl.play) tlStop(); else tlPlay(); };
+$("#tlClose").onclick=()=>{ tlClose(); $("#tlBtn").focus(); };
+$("#tlRange").oninput=e=>{ if(!S.tl) return; tlStop(); S.tl.i=+e.target.value; drawMap(); };
+$("#tlSpeed").onchange=()=>{ if(S.tl&&S.tl.play) tlPlay(); };
+$("#tourBtn").onclick=tourStart; $("#tourNext").onclick=tourNext; $("#tourBack").onclick=tourBack; $("#tourClose").onclick=tourEnd;
+$("#tourAuto").onclick=()=>{ if(!TOUR) return; TOUR.auto=!TOUR.auto; clearTimeout(TOUR.tm); if(TOUR.auto) TOUR.tm=setTimeout(tourNext,4000); $("#tourAuto").textContent=TOUR.auto?t("tour_auto_on"):t("tour_auto_off"); };
+addEventListener("resize",()=>tourPos()); addEventListener("scroll",()=>tourPos(),{passive:true});
+document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&TOUR) tourEnd(); });
+$("#reset").onclick = ()=>{ tlClose(); spStop(); S.spT=0; if(S.drill){ clearInterval(DR_TIMER); S.drill=null; } S.dErr=""; S.dMsg=""; S.cOff=new Set(); S.cA={}; S.zoom=false; S.inc=null; S.incWind=null; S.posts=[]; S.removed=new Set(); WHATIF=null; S.quake=null; if(S.mode) setMode(S.mode); S.district="All";S.from=2016;S.to=2026;S.layer="risk";S.sel=null; fD.value="All";$("#fFrom").value=2016;$("#fTo").value=2026; document.querySelectorAll("#fLayer button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.v==="risk")); render(); };
 sD.onchange = sH.onchange = renderScenario;
 $("#tStations").onchange = $("#tQuakes").onchange = $("#tHosp").onchange = $("#tLiveF").onchange = $("#tLiveQ").onchange = $("#tCrit").onchange = drawMap;
 document.querySelectorAll(".lang button").forEach(b=>b.onclick=()=>{ L=b.dataset.l; document.body.classList.toggle("el",L==="el"); document.documentElement.lang=L;
@@ -740,6 +841,13 @@ const bandLbl = b => T[L].bands[b];
 
 function layerSpec(burn){
   const r=["--r1","--r2","--r3","--r4"].map(css);
+  if(S.tl){ const [ty,tm]=TLM[S.tl.i], cum={}, now={};
+    for(const [code,y,mo,ha] of D.burn){ const k=y*12+mo, cur=ty*12+tm; if(k<=cur) cum[code]=(cum[code]||0)+ha; if(k===cur) now[code]=1; }
+    return {m:[T[L].tl_title(tlLabel(S.tl.i)), t("tl_sub")],
+      val:c=>{ const v=cum[c.code]; if(!v) return null; const sh=v/(c.area_km2||1); return now[c.code]?1000+sh:sh; },
+      col:v=>v==null?css("--none"):v>=1000?"#fff0a0":v<5?r[0]:v<25?r[1]:v<60?r[2]:r[3],
+      legend:t("tl_leg").map((l,i)=>[l,i<4?r[i]:"#fff0a0"]),
+      tip:c=>{ const v=cum[c.code]||0; return [`${fmt(Math.round(v))} ha · ${fmt1(v/(c.area_km2||1))}%`]; }}; }
   if(S.layer==="risk") return {m:t("m_risk"),
     val:c=>scored(c)?c.risk_band:null, col:v=>v?css(BAND_COL[v]):css("--none"),
     legend:[[bandLbl("Low"),r[0]],[bandLbl("Moderate"),r[1]],[bandLbl("High"),r[2]],[bandLbl("Very high"),r[3]],[t("notscored"),css("--none")]],
@@ -788,7 +896,9 @@ function toolOverlay(){ const col=TABC[S.tab], placed=[]; let under="", labels="
   let halo=""; const outline=(c,w=1.8,dash="")=>{ halo+=`<path d="${PATHS[c.code]}" fill="none" stroke="#0b0f14" stroke-width="${w+2.6}" stroke-linejoin="round" pointer-events="none"/>`;
     under+=`<path d="${PATHS[c.code]}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linejoin="round"${dash?` stroke-dasharray="${dash}"`:""} pointer-events="none"/>`; };
   let leg="";
-  if(S.tab==="inc"){ if(S.inc){ const A=incidentAnalysis(); A.z1.slice(0,8).forEach(r=>lab(r.c.lon,r.c.lat,cn(r.c),"#ff9a80")); leg=t("tl_inc"); } else leg=t("tl_inc0"); }
+  if(S.tab==="inc"){ if(S.drill&&S.drill.phase==="run"){ for(const c of S.drill.picks) lab(byCode[c].lon,byCode[c].lat,cn(byCode[c]),"#ffffff"); leg=t("dr_flag"); }
+    else if(S.inc){ const A=incidentAnalysis(); if(S.spT>0){ spreadModel(A).etas.filter(e=>e.t<=S.spT).slice(0,8).forEach(e=>lab(e.c.lon,e.c.lat,`${cn(e.c)} · ${e.t<0.05?t("sp_here"):T[L].dur(e.t)}`,"#ffd27a")); }
+      A.z1.slice(0,8).forEach(r=>lab(r.c.lon,r.c.lat,cn(r.c),"#ff9a80")); leg=t("tl_inc"); } else leg=t("tl_inc0"); }
   else if(S.tab==="cov"){ const gap=C.filter(c=>scored(c)&&kmSt(c)>=10).sort((a,b)=>b.population-a.population);
     gap.forEach(c=>outline(c,1.8,"4 2")); gap.slice(0,7).forEach(c=>lab(c.lon,c.lat,cn(c))); leg=t("tl_cov"); }
   else if(S.tab==="wx"){ const days=wxDays();
@@ -814,7 +924,13 @@ function drawMap(){
   if(S.sel) h+=`<path d="${PATHS[S.sel]}" fill="none" stroke="#fff" stroke-width="1.8" pointer-events="none"/>`;
   if($("#tQuakes").checked) for(const q of D.quakes.filter(q=>q.m>=4)){ const [x,y]=px(q.lon,q.lat);
     h+=`<circle cx="${x}" cy="${y}" r="${((q.m-3)*3.2).toFixed(1)}" fill="none" stroke="${css("--quake")}" stroke-width="1.2" opacity=".85" data-q="${q.y}|${q.m}|${q.d??""}"/>`; }
-  h+=overlayZones(); const TOV=toolOverlay(); h+=TOV.under;
+  h+=overlayZones(); const TOV=S.tl?{under:"",labels:"",leg:t("tl_tool")}:toolOverlay(); h+=TOV.under;
+  if(S.tl){ const [ty,tm]=TLM[S.tl.i]; let lb="";
+    for(const f of D.fires){ const k=f.year*12+f.month, cur=ty*12+tm; if(k>cur) continue; const [x,y]=px(f.lon,f.lat).map(Number), r=Math.max(2.5,Math.sqrt(f.ha)/6);
+      if(k===cur){ h+=`<circle cx="${x}" cy="${y}" r="${(r+4).toFixed(1)}" fill="rgba(255,160,67,.25)" pointer-events="none"/><circle cx="${x}" cy="${y}" r="${r.toFixed(1)}" fill="#ffb347" stroke="#0b0f14" stroke-width="1" pointer-events="none"/>`;
+        if(f.ha>=300) lb+=`<text class="mlab" x="${x}" y="${(y-r-6).toFixed(1)}" text-anchor="middle" fill="#ffd27a">${esc(L==="el"?f.place:f.place_en)} · ${fmt(Math.round(f.ha))} ha</text>`; }
+      else h+=`<circle cx="${x}" cy="${y}" r="${Math.min(r,6).toFixed(1)}" fill="none" stroke="rgba(255,179,71,.45)" stroke-width="1" pointer-events="none"/>`; }
+    TOV.labels=lb; }
   if($("#tStations").checked) D.stations.forEach((s,i)=>{ const [x,y]=px(s.lon,s.lat);
     if(S.removed.has(i)){ h+=`<g opacity=".55"><rect x="${x-5}" y="${y-5}" width="10" height="10" fill="#0b0f14" stroke="#ff8a6a" stroke-width="1.4" stroke-dasharray="2 2" data-s="${i}"/><path d="M${x-4},${y-4}L${x+4},${y+4}M${x+4},${y-4}L${x-4},${y+4}" stroke="#ff8a6a" stroke-width="1.6" pointer-events="none"/></g>`; return; }
     h+= s.type==="Rural" ? `<path d="M${x},${y-5.5}L${x+5.5},${y}L${x},${y+5.5}L${x-5.5},${y}Z" fill="#0b0f14" stroke="${css("--station")}" stroke-width="1.4" data-s="${i}"/>`
@@ -845,6 +961,8 @@ function drawMap(){
       h+=`<path d="M${x},${y-9}C${x+6.5},${y-1.5} ${x+6.5},${y+6} ${x},${y+6}C${x-6.5},${y+6} ${x-6.5},${y-1.5} ${x},${y-9}Z" fill="${off?"#0b0f14":TABC.casc}" stroke="${off?"#ff8a6a":"#0b0f14"}" stroke-width="1.5"${off?' stroke-dasharray="2 2"':""} data-ds="${p.id}"/>`; } }
   if(S.inc){ const [x,y]=px(S.inc.lon,S.inc.lat); h+=`<path d="M${x},${y-11}L${x+4},${y-3}L${x+11},${y-3}L${x+5},${y+2}L${x+8},${y+10}L${x},${y+5}L${x-8},${y+10}L${x-5},${y+2}L${x-11},${y-3}L${x-4},${y-3}Z" fill="#ff5a36" stroke="#fff" stroke-width="1.4" data-inc="1"/>`; }
   h+=TOV.labels; svg.innerHTML=h;
+  { const mm=$("#mapMode"); if(S.drill&&S.drill.phase==="run"){ mm.classList.add("show"); mm.textContent=t("dr_flag"); } else if(!S.mode&&mm.textContent===t("dr_flag")){ mm.classList.remove("show"); mm.textContent=""; } }
+  tlBarSync();
   const tc=TABC[S.tab]; $("#mapPanel").style.setProperty("--tabc",tc); $("#toolBadge").textContent=T[L].badge(t("x_tab_"+S.tab)); $("#toolLegend").textContent=TOV.leg;
   $("#legend").innerHTML=SPEC.legend.map(([l,c])=>`<span><i class="sw" style="background:${c}"></i>${l}</span>`).join("");
 }
@@ -866,6 +984,7 @@ svg.addEventListener("mouseleave",hideTip);
 function svgLonLat(e){ const pt=svg.createSVGPoint(); pt.x=e.clientX; pt.y=e.clientY; const p=pt.matrixTransform(svg.getScreenCTM().inverse());
   return {lon:p.x/(KX*V.sc)+V.lon0, lat:V.lat1-p.y/V.sc}; }
 svg.addEventListener("click",e=>{ const d=e.target.dataset;
+  if(S.drill&&S.drill.phase==="run"&&S.tab==="inc"){ if(d.c&&S.drill.cand.some(c=>c.code===d.c)){ S.drill.picks.has(d.c)?S.drill.picks.delete(d.c):S.drill.picks.add(d.c); renderTools(); drawMap(); } return; }
   if(S.mode==="dpick"){ const ll=svgLonLat(e); S.df.coord=`${ll.lat.toFixed(5)}, ${ll.lon.toFixed(5)}`; S.dErr=""; S.mode=null; setMode(null); S.tab="drone"; renderTools(); const el=$("#dCoord"); if(el) el.focus(); return; }
   if(S.mode==="incident"){ const ll=svgLonLat(e); S.inc={lat:ll.lat,lon:ll.lon,src:"map"}; S.incWind=null; S.zoom=true; S.mode=null; setMode(null); S.tab="inc"; renderTools(); drawMap(); announceIncident(); return; }
   if(S.mode==="post"){ if(d.post!=null){ S.posts.splice(+d.post,1); } else { const ll=svgLonLat(e); S.posts.push({lat:ll.lat,lon:ll.lon,type:"Temporary"}); } WHATIF=null; renderTools(); drawMap(); return; }
@@ -1155,6 +1274,126 @@ function patrolExport(kind){ const P=patrolPlan(), day=P.has?P.days[P.di]:new Da
       ...it.pts.map(p=>({type:"Feature",properties:{patrol:it.i,name:p.n},geometry:{type:"Point",coordinates:[p.lon,p.lat]}}))])};
     download(`patrol-plan-${day}.geojson`,"application/geo+json",JSON.stringify(fc,null,1)); } }
 
+// ---------- time-lapse ----------
+const TLM=(()=>{ const fl=(D.meta.fire_last||"2026-12").slice(0,7).split("-").map(Number), out=[]; for(let y=2016;y<=fl[0];y++) for(let m=1;m<=12;m++){ if(y===fl[0]&&m>fl[1]) break; out.push([y,m]); } return out; })();
+const tlLabel=i=>new Date(TLM[i][0],TLM[i][1]-1,15).toLocaleDateString(L==="el"?"el-GR":"en-GB",{month:"long",year:"numeric"});
+let TL_TIMER=null;
+function tlStop(){ if(TL_TIMER){ clearInterval(TL_TIMER); TL_TIMER=null; } if(S.tl) S.tl.play=false; tlBarSync(); }
+function tlPlay(){ if(!S.tl) S.tl={i:0,play:false}; if(S.tl.i>=TLM.length-1) S.tl.i=0; S.tl.play=true; clearInterval(TL_TIMER);
+  TL_TIMER=setInterval(()=>{ if(!S.tl){ clearInterval(TL_TIMER); return; } if(S.tl.i>=TLM.length-1){ tlStop(); announce(T[L].tl_ann(tlLabel(S.tl.i))); return; } S.tl.i++; drawMap(); }, 420/(+$("#tlSpeed").value||1)); tlBarSync(); }
+function tlOpen(play){ S.tl={i:0,play:false}; $("#tlRange").max=TLM.length-1; drawMap(); if(play) tlPlay(); }
+function tlClose(){ tlStop(); S.tl=null; drawMap(); }
+function tlBarSync(){ const bar=$("#tlBar"); if(!bar) return; bar.classList.toggle("show",!!S.tl); $("#tlBtn").hidden=!!S.tl; if(!S.tl) return;
+  const [ty,tm]=TLM[S.tl.i]; let mon=0,tot=0; for(const [,y,mo,ha] of D.burn){ const k=y*12+mo, cur=ty*12+tm; if(k<=cur) tot+=ha; if(k===cur) mon+=ha; }
+  $("#tlDate").textContent=tlLabel(S.tl.i); $("#tlRange").value=S.tl.i; $("#tlRange").setAttribute("aria-valuetext",tlLabel(S.tl.i));
+  $("#tlNums").innerHTML=`${T[L].tl_month(fmt(Math.round(mon)))} · ${T[L].tl_total(fmt(Math.round(tot)))}`; $("#tlPlay").textContent=S.tl.play?t("tl_pause"):t("tl_play"); $("#tlClose").textContent=t("tl_close"); $("#tlRange").setAttribute("aria-label",t("tl_month_l")); $("#tlSpeedL").textContent=t("tl_speed"); $("#tlBar").setAttribute("aria-label",t("tl_btn").replace("▶ ","")); }
+
+// ---------- fire spread (indicative) ----------
+Object.assign(S,{spT:0}); let SP_TIMER=null;
+function spreadModel(A){ const U=A.w.ws, ros=Math.max(0.3,0.10*U), Um=U/1.609, LB=Math.min(8,Math.max(1,0.936*Math.exp(0.2566*Um)+0.461*Math.exp(-0.1548*Um)-0.397));
+  const e=Math.sqrt(1-1/(LB*LB)), HB=(1+e)/(1-e), F=ros, B=F/HB, a=(F+B)/2, b=a/LB, u0=(F-B)/2, th=A.down*RAD, sn=Math.sin(th), cs=Math.cos(th), lat0=S.inc.lat, lon0=S.inc.lon, kx=111.32*Math.cos(lat0*RAD);
+  const M={ros,LB,a,b,u0,sn,cs,lat0,lon0,kx};
+  M.eta=p=>{ const dx=(p.lon-lon0)*kx, dy=(p.lat-lat0)*110.57, u=dx*sn+dy*cs, v=dx*cs-dy*sn; if(Math.abs(u)<1e-6&&Math.abs(v)<1e-6) return 0;
+    const qa=u*u/(a*a)+v*v/(b*b), qb=-2*u*u0/(a*a), qc=u0*u0/(a*a)-1, kk=(-qb+Math.sqrt(qb*qb-4*qa*qc))/(2*qa); return kk>0?1/kk:Infinity; };
+  M.etas=C.filter(scored).map(c=>({c,t:M.eta(c)})).filter(x=>x.t<=6).sort((x,y)=>x.t-y.t);
+  M.cuts=C.filter(c=>{ const ex=exitsOf(c); return scored(c)&&ex&&ex[0]<=2&&ex[2].length; }).map(c=>{ const ex=exitsOf(c); return {c,e:ex,cut:Math.max(...ex[2].map(q=>M.eta({lon:q[0],lat:q[1]}))),reach:M.eta(c)}; }).filter(x=>x.cut<=6).sort((x,y)=>x.cut-y.cut);
+  return M; }
+function spreadRing(M,t,n=48){ const out=[]; for(let i=0;i<=n;i++){ const ph=2*Math.PI*i/n, u=t*(M.u0+M.a*Math.cos(ph)), v=t*M.b*Math.sin(ph), dx=u*M.sn+v*M.cs, dy=u*M.cs-v*M.sn; out.push([M.lon0+dx/M.kx, M.lat0+dy/110.57]); } return out; }
+function spreadText(A){ const M=spreadModel(A), tt=S.spT;
+  if(tt<=0) return `<div class="sr">${t("sp_zero")}</div>`;
+  const reached=M.etas.filter(e=>e.t<=tt), pop=sumPop(reached.map(e=>e.c));
+  return `<div class="sr">${T[L].sp_now(T[L].dur(tt),fmt1(M.ros*tt),fmt(pop))}</div>`; }
+function spreadListHTML(A){ const M=spreadModel(A); const first=M.etas.slice(0,5).map(e=>`${cn(e.c)} ${e.t<0.05?t("sp_here"):T[L].dur(e.t)}`);
+  const cuts=M.cuts.slice(0,4).map(x=>`<li>${T[L].sp_cut(cn(x.c),roadList(x.e),T[L].dur(x.cut),x.reach>x.cut&&x.reach<Infinity?T[L].dur(x.reach-x.cut):"")}</li>`).join("");
+  return `<ul>${first.length?`<li>${T[L].sp_first(first.join(", "))}</li>`:`<li>${t("sp_none")}</li>`}${cuts}</ul>`; }
+function spStop(){ if(SP_TIMER){ clearInterval(SP_TIMER); SP_TIMER=null; } const b=$("#spPlay"); if(b) b.textContent=t("sp_play"); }
+function spUpdateUI(){ const A=incidentAnalysis(); if(!A) return; const r=$("#spRange"); if(r){ r.value=S.spT; r.setAttribute("aria-valuetext",T[L].dur(S.spT)); } const o=$("#spOut"); if(o) o.innerHTML=spreadText(A); }
+function spPlay(){ if(S.spT>=6) S.spT=0; clearInterval(SP_TIMER); const b=$("#spPlay"); if(b) b.textContent=t("sp_pause");
+  SP_TIMER=setInterval(()=>{ if(!S.inc){ spStop(); return; } S.spT=Math.min(6,+(S.spT+0.1).toFixed(2)); drawMap(); spUpdateUI(); if(S.spT>=6) spStop(); },140); }
+function dialSVG(w){ const a=w.wd*RAD, r=36, cx=48, cy=48, fx=cx+Math.sin(a)*r, fy=cy-Math.cos(a)*r, tx=cx-Math.sin(a)*(r-10), ty=cy+Math.cos(a)*(r-10);
+  return `<circle cx="48" cy="48" r="44" fill="#0e141b" stroke="var(--line)" stroke-width="2"/>${["N","E","S","W"].map((d,i)=>`<text x="${48+Math.sin(i*Math.PI/2)*34}" y="${52-Math.cos(i*Math.PI/2)*34}" text-anchor="middle" font-size="10" fill="#939eaa">${t("compass")[i*2]}</text>`).join("")}
+    <path d="M${fx.toFixed(1)},${fy.toFixed(1)}L${tx.toFixed(1)},${ty.toFixed(1)}" stroke="#9fd3ff" stroke-width="3" stroke-linecap="round"/><circle cx="${fx.toFixed(1)}" cy="${fy.toFixed(1)}" r="7" fill="#9fd3ff" stroke="#0b0f14" stroke-width="2"/>
+    <circle cx="${tx.toFixed(1)}" cy="${ty.toFixed(1)}" r="3" fill="#9fd3ff"/>`; }
+function setWind(wd,ws,full){ S.incWind={wd:((Math.round(wd/5)*5)%360+360)%360,ws:Math.max(0,Math.min(120,Math.round(ws))),src:"man"}; drawMap();
+  const d=$("#windDial"); if(d){ d.innerHTML=dialSVG(S.incWind); d.setAttribute("aria-valuenow",S.incWind.wd); d.setAttribute("aria-valuetext",`${compass(S.incWind.wd)}, ${S.incWind.ws} km/h`); }
+  const tx=$("#windTxt"); if(tx) tx.textContent=T[L].dial_txt(compass(S.incWind.wd),S.incWind.ws); spUpdateUI(); if(full) renderTools(); }
+
+// ---------- training drill ----------
+let DR_TIMER=null; S.drBest=null;
+function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function drillStart(){ spStop(); tlClose(); S.spT=0;
+  const pool=C.filter(c=>scored(c)&&(c.risk_band==="High"||c.risk_band==="Very high")&&(c.wildfire_pct||0)>=0.5);
+  for(let tries=0;tries<40;tries++){ const c=pool[Math.floor(Math.random()*pool.length)], ang=Math.random()*2*Math.PI, dk=0.5+Math.random()*1.5;
+    const p={lat:c.lat+dk*Math.cos(ang)/110.57, lon:c.lon+dk*Math.sin(ang)/(111.32*Math.cos(c.lat*RAD))}; const lc=locateComm(p); if(!lc||!scored(lc)) continue;
+    const fw=windAt(p); const dirs=[315,270,0,225,45,90], w=fw&&fw.ws>=8?{wd:fw.wd,ws:fw.ws}:{wd:dirs[Math.floor(Math.random()*dirs.length)],ws:12+Math.floor(Math.random()*24)};
+    S.inc={lat:p.lat,lon:p.lon,src:"drill"}; S.incWind={wd:w.wd,ws:w.ws,src:"man"}; const A=incidentAnalysis(); if(!A.z1.length||!A.reception.length){ continue; }
+    const cand=C.filter(x=>scored(x)&&hav(p,x)<=10).sort((x,y)=>hav(p,x)-hav(p,y)).slice(0,16);
+    const st=activeStations().map(s=>({s,d:hav(p,s)})).sort((x,y)=>x.d-y.d), stOpts=shuffle([...st.slice(0,4),st[Math.min(st.length-1,6+Math.floor(Math.random()*4))]].filter((v,i,a)=>a.indexOf(v)===i));
+    const inZ=new Set(A.rows.map(r=>r.c.code)); const bad=C.filter(x=>scored(x)&&x.population>=1500&&inZ.has(x.code)&&!A.z1.some(r=>r.c.code===x.code)).slice(0,1);
+    const down=C.filter(x=>scored(x)&&x.population>=3000&&hav(p,x)>=8&&hav(p,x)<=35&&angDiff(bearing(p,x),A.down)<=40&&!A.reception.some(r=>r.c.code===x.code)).sort((x,y)=>hav(p,x)-hav(p,y)).slice(0,2);
+    const rcOpts=shuffle([...A.reception.slice(0,2).map(r=>r.c),...bad,...down]).filter((v,i,a)=>a.indexOf(v)===i);
+    S.drill={phase:"run",t0:Date.now(),limit:90,picks:new Set(),cand,stOpts,rcOpts,station:"",rec:"",near:A.near}; S.tab="inc"; S.zoom=true; renderTools(); drawMap();
+    clearInterval(DR_TIMER); DR_TIMER=setInterval(()=>{ if(!S.drill||S.drill.phase!=="run"){ clearInterval(DR_TIMER); return; } const left=S.drill.limit-Math.floor((Date.now()-S.drill.t0)/1000);
+      const el=$("#drTime"); if(el) el.textContent=T[L].dr_left(Math.max(0,left)); if(left<=0) drillSubmit(); },500); return; }
+  S.inc=null; S.incWind=null; }
+function drillSubmit(){ const D2=S.drill; if(!D2||D2.phase!=="run") return; clearInterval(DR_TIMER); const A=incidentAnalysis();
+  const z1=new Set(A.z1.map(r=>r.c.code)), picks=D2.picks, corr=[...picks].filter(c=>z1.has(c)), wrong=[...picks].filter(c=>!z1.has(c)), miss=[...z1].filter(c=>!picks.has(c));
+  const vPts=Math.round(50*Math.max(0,corr.length-0.5*wrong.length)/Math.max(1,z1.size));
+  const st=activeStations().map(s=>({s,d:hav(S.inc,s)})).sort((x,y)=>x.d-y.d), si=D2.station===""?-1:st.findIndex(x=>sn(x.s)===D2.station);
+  const sPts=si===0?25:(si>0&&si<=2?15:0);
+  const rc=D2.rec?C.find(c=>c.code===D2.rec):null, inZ=new Set(A.rows.map(r=>r.c.code)), recOk=rc&&A.reception.some(r=>r.c.code===rc.code), recBad=rc&&(inZ.has(rc.code)||angDiff(bearing(S.inc,rc),A.down)<=40);
+  const rPts=recOk?(A.reception[0].c.code===rc.code?25:20):(rc&&!recBad?5:0), secs=Math.min(D2.limit,Math.round((Date.now()-D2.t0)/1000));
+  const score=Math.min(100,vPts+sPts+rPts); S.drBest=Math.max(S.drBest||0,score);
+  D2.res={score,secs,corr,wrong,miss,si,st,rc,recOk,recBad}; D2.phase="done"; renderTools(); drawMap(); announce(`${t("dr_score")}: ${score}/100`); }
+function drillHTML(){ const D2=S.drill, A=incidentAnalysis();
+  if(D2.phase==="run"){ const left=D2.limit-Math.floor((Date.now()-D2.t0)/1000);
+    return `<div class="drill"><div class="exflag">${t("dr_flag")}</div><div class="row" style="justify-content:space-between"><span class="timer" id="drTime">${T[L].dr_left(Math.max(0,left))}</span><button class="btn" data-act="drquit">${t("dr_quit")}</button></div>
+      <div style="font-size:13.5px">${T[L].dr_intro(cn(D2.near.c),compass(A.w.wd),A.w.ws)}</div>
+      <div class="task">${t("dr_t1")}</div><div class="clist">${D2.cand.map(c=>`<label class="chk"><input type="checkbox" data-act="drpick" data-code="${c.code}"${D2.picks.has(c.code)?" checked":""}> <span>${cn(c)} · ${fmt1(hav(S.inc,c))} ${t("km")} ${compass(bearing(S.inc,c))} · ${fmt(c.population)}</span></label>`).join("")}</div>
+      <div class="task"><label for="drSt">${t("dr_t2")}</label></div><select id="drSt" data-act="drst"><option value="">${t("dr_choose")}</option>${D2.stOpts.map(x=>`<option${D2.station===sn(x.s)?" selected":""}>${sn(x.s)}</option>`).join("")}</select>
+      <div class="task"><label for="drRc">${t("dr_t3")}</label></div><select id="drRc" data-act="drrc"><option value="">${t("dr_choose")}</option>${D2.rcOpts.map(c=>`<option value="${c.code}"${D2.rec===c.code?" selected":""}>${cn(c)}</option>`).join("")}</select>
+      <div class="row" style="margin-top:10px"><button class="tourbtn" data-act="drsubmit">${t("dr_submit")}</button></div><div class="tool-note">${t("dr_note")}</div></div>`; }
+  const R=D2.res, nm=a=>a.map(c=>cn(byCode[c])).join(", "), v=R.score>=80?0:R.score>=55?1:2, st0=R.st[0], you=R.si>=0?R.st[R.si]:null;
+  const rcl=!R.rc?"":R.recOk?T[L].dr_rc_ok(cn(R.rc)):R.recBad?T[L].dr_rc_bad(cn(R.rc)):T[L].dr_rc_mid(cn(R.rc),cn(A.reception[0].c));
+  return `<div class="drill"><div class="exflag">${t("dr_flag")}</div><div class="muted" style="font-size:13px">${t("dr_score")}</div><div class="score">${R.score}<span class="muted" style="font-size:20px">/100</span></div>
+    <div style="font-weight:650">${t("dr_v")[v]}</div><div class="muted" style="font-size:12.5px">${t("dr_time")}: ${R.secs} s${S.drBest!=null?` · ${T[L].dr_best(S.drBest)}`:""}</div>
+    <ul class="xc" style="margin-top:8px"><li class="${R.miss.length?"warn":"ok"}">${T[L].dr_vill(R.corr.length,nm(R.miss),nm(R.wrong))}</li>
+    <li class="${R.si===0?"ok":"warn"}">${T[L].dr_st(R.si===0,sn(st0.s),fmt1(st0.d),you?sn(you.s):"–",you?fmt1(you.d):"–")}</li>${rcl?`<li class="${R.recOk?"ok":"warn"}">${rcl}</li>`:""}</ul>
+    <div class="row" style="margin-top:8px"><button class="btn" data-act="drplan">${t("dr_plan")}</button><button class="tourbtn" data-act="dragain">${t("dr_again")}</button></div></div>`; }
+
+// ---------- guided tour ----------
+let TOUR=null;
+function topYear(){ const y={}; for(const [,yr,,ha] of D.burn) y[yr]=(y[yr]||0)+ha; return Object.entries(y).sort((a,b)=>b[1]-a[1])[0][0]; }
+function tourSteps(){ const k=C.filter(c=>{ const e=exitsOf(c); return scored(c)&&e&&e[0]===1; }).sort((a,b)=>b.population-a.population)[0]||C.find(scored);
+  const goTab=tb=>()=>{ S.tab=tb; if(S.mode) setMode(S.mode); renderTools(); drawMap(); };
+  return [
+    {sel:"header",act:()=>{}},
+    {sel:"#live",act:()=>{}},
+    {sel:"#map",act:()=>{ tlClose(); spStop(); S.spT=0; S.inc=null; S.zoom=false; S.tab="inc"; setLayer("risk"); renderTools(); }},
+    {sel:"#map",dur:13000,act:()=>{ tlOpen(true); $("#tlSpeed").value="4"; tlPlay(); }},
+    {sel:"#map",dur:11000,act:()=>{ tlClose(); S.inc={lat:k.lat+0.012,lon:k.lon-0.02,src:"map"}; S.incWind={wd:300,ws:30,src:"man"}; S.zoom=true; S.tab="inc"; S.spT=0; renderTools(); drawMap(); spPlay(); }},
+    {sel:"#tools",act:goTab("inc")},
+    {sel:"#tools",act:goTab("exits")},
+    {sel:"#tools",act:goTab("cov")},
+    {sel:"#tools",act:()=>{ S.cOff=new Set(["vas"]); S.cScen="eve"; goTab("casc")(); }},
+    {sel:"#tools",act:goTab("drone")},
+    {sel:"#tools",act:goTab("patrol")},
+    {sel:"#tools",act:()=>{ spStop(); goTab("inc")(); }},
+    {sel:"header",act:()=>{ S.cOff=new Set(); }} ]; }
+function tourShow(){ const st=TOUR.steps[TOUR.i], tx=t("tour")[TOUR.i]; st.act();
+  $("#tourN").textContent=T[L].tour_n(TOUR.i+1,TOUR.steps.length); $("#tourT").textContent=tx[0]; $("#tourP").textContent=typeof tx[1]==="function"?tx[1](topYear()):tx[1];
+  $("#tourBack").textContent=t("tour_back"); $("#tourBack").disabled=TOUR.i===0; $("#tourNext").textContent=TOUR.i===TOUR.steps.length-1?t("tour_end"):t("tour_next");
+  $("#tourClose").textContent=t("tour_close"); $("#tourAuto").textContent=TOUR.auto?t("tour_auto_on"):t("tour_auto_off");
+  const el=document.querySelector(st.sel); if(el){ const fb=document.querySelector(".filters"), off=(fb?fb.getBoundingClientRect().height:60)+24; scrollTo({top:Math.max(0,el.getBoundingClientRect().top+scrollY-(st.sel==="header"?0:off)),behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"}); }
+  setTimeout(tourPos,500); clearTimeout(TOUR.tm); if(TOUR.auto) TOUR.tm=setTimeout(tourNext,st.dur||8000); }
+function tourPos(){ if(!TOUR) return; const el=document.querySelector(TOUR.steps[TOUR.i].sel), hi=$("#tourHi"); if(!el){ hi.style.display="none"; return; }
+  const r=el.getBoundingClientRect(), pad=6, top=Math.max(4,r.top-pad), card=$("#tourCard").getBoundingClientRect().top, bot=Math.min(innerHeight-4,card-8,r.bottom+pad);
+  Object.assign(hi.style,{display:"block",left:Math.max(4,r.left-pad)+"px",top:top+"px",width:Math.min(innerWidth-8,r.width+2*pad)+"px",height:Math.max(20,bot-top)+"px"}); }
+function tourNext(){ if(!TOUR) return; if(TOUR.i>=TOUR.steps.length-1){ tourEnd(); return; } TOUR.i++; tourShow(); }
+function tourBack(){ if(!TOUR||TOUR.i===0) return; TOUR.i--; tourShow(); }
+function tourStart(){ if(S.drill) { clearInterval(DR_TIMER); S.drill=null; } TOUR={i:0,auto:true,steps:tourSteps(),tm:null}; $("#tourCard").style.display="block"; tourShow(); $("#tourNext").focus(); }
+function tourEnd(){ if(!TOUR) return; clearTimeout(TOUR.tm); TOUR=null; tlClose(); spStop(); $("#tourHi").style.display="none"; $("#tourCard").style.display="none"; $("#tourBtn").focus(); }
+
 // incident analysis
 function incidentAnalysis(){ if(!S.inc) return null;
   const w=S.incWind||windAt(S.inc)||{wd:315,ws:20,src:"def"}, down=(w.wd+180)%360, Dd=Math.round((3+w.ws/4)*10)/10;
@@ -1170,7 +1409,12 @@ function incidentAnalysis(){ if(!S.inc) return null;
   return {w,down,Dd,rows,z1,z2,pop1:sumPop(z1.map(r=>r.c)),pop2:sumPop(z2.map(r=>r.c)),reception,stations,hosp,near:nearestComm(S.inc)}; }
 
 function announceIncident(){ const A=incidentAnalysis(); if(A) announce(T[L].x_ann_inc(A.near.name, fmt(A.pop1), fmt(A.pop2))); }
+function windArrow(A){ const [cx,cy]=px(S.inc.lon,S.inc.lat).map(Number), up=A.w.wd, L1=34, a=up*RAD;
+  const x0=cx+Math.sin(a)*(L1+18), y0=cy-Math.cos(a)*(L1+18), x1=cx+Math.sin(a)*18, y1=cy-Math.cos(a)*18, ang=Math.atan2(y1-y0,x1-x0);
+  const hx=x1-9*Math.cos(ang-0.45), hy=y1-9*Math.sin(ang-0.45), gx=x1-9*Math.cos(ang+0.45), gy=y1-9*Math.sin(ang+0.45);
+  return `<g pointer-events="none"><path d="M${x0.toFixed(1)},${y0.toFixed(1)}L${x1.toFixed(1)},${y1.toFixed(1)}M${hx.toFixed(1)},${hy.toFixed(1)}L${x1.toFixed(1)},${y1.toFixed(1)}L${gx.toFixed(1)},${gy.toFixed(1)}" stroke="#0b0f14" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M${x0.toFixed(1)},${y0.toFixed(1)}L${x1.toFixed(1)},${y1.toFixed(1)}M${hx.toFixed(1)},${hy.toFixed(1)}L${x1.toFixed(1)},${y1.toFixed(1)}L${gx.toFixed(1)},${gy.toFixed(1)}" stroke="#9fd3ff" stroke-width="2.6" fill="none" stroke-linecap="round"/></g>`; }
 function overlayZones(){ if(!S.inc) return ""; const A=incidentAnalysis(), [cx,cy]=px(S.inc.lon,S.inc.lat).map(Number), k=V.sc/111;
+  if(S.drill&&S.drill.phase==="run"){ let g=windArrow(A); for(const c of S.drill.picks) g+=`<path d="${PATHS[c]}" fill="rgba(255,255,255,.18)" stroke="#fff" stroke-width="2" pointer-events="none"/>`; return g; }
   const wedge=(R)=>{ let d=`M${cx},${cy}`; for(let a=A.down-30;a<=A.down+30.01;a+=5){ d+=`L${(cx+Math.sin(a*RAD)*R*k).toFixed(1)},${(cy-Math.cos(a*RAD)*R*k).toFixed(1)}`; } return d+"Z"; };
   let h=`<g pointer-events="none">`;
   if(A.w.ws>=5) h+=`<path d="${wedge(2*A.Dd)}" fill="rgba(236,138,60,.14)" stroke="#ec8a3c" stroke-width="1.2" stroke-dasharray="4 3"/>`;
@@ -1178,6 +1422,12 @@ function overlayZones(){ if(!S.inc) return ""; const A=incidentAnalysis(), [cx,c
   if(A.w.ws>=5) h+=`<path d="${wedge(A.Dd)}" fill="rgba(255,90,54,.22)" stroke="#ff5a36" stroke-width="1.4"/>`;
   h+=`<circle cx="${cx}" cy="${cy}" r="${(3*k).toFixed(1)}" fill="rgba(255,90,54,.22)" stroke="#ff5a36" stroke-width="1.4"/>`;
   for(const r of A.z1) h+=`<path d="${PATHS[r.c.code]}" fill="none" stroke="#ff5a36" stroke-width="1.6"/>`;
+  if(S.spT>0){ const M=spreadModel(A), ring=pts=>pts.map(([lo,la],i)=>{ const [x,y]=px(lo,la); return (i?"L":"M")+x+","+y; }).join("")+"Z";
+    h+=`<path d="${ring(spreadRing(M,6))}" fill="none" stroke="#ff8a6a" stroke-width="1" stroke-dasharray="2 3"/>`;
+    h+=`<path d="${ring(spreadRing(M,S.spT))}" fill="rgba(255,90,54,.38)" stroke="#ffd27a" stroke-width="2"/>`;
+    for(const e of M.etas) if(e.t<=S.spT) h+=`<path d="${PATHS[e.c.code]}" fill="none" stroke="#ffd27a" stroke-width="2.2"/>`;
+    for(const x of M.cuts) if(x.cut<=S.spT) for(const q of x.e[2]){ const [qx,qy]=px(q[0],q[1]).map(Number); h+=`<path d="M${qx-6},${qy-6}L${qx+6},${qy+6}M${qx+6},${qy-6}L${qx-6},${qy+6}" stroke="#0b0f14" stroke-width="5"/><path d="M${qx-6},${qy-6}L${qx+6},${qy+6}M${qx+6},${qy-6}L${qx-6},${qy+6}" stroke="#ff5a36" stroke-width="2.6"/>`; } }
+  h+=windArrow(A);
   return h+`</g>`; }
 
 function announce(msg){ const a=$("#announce"); a.textContent=""; setTimeout(()=>{ a.textContent=msg; },50); }
@@ -1190,23 +1440,29 @@ function renderTools(){
   document.querySelectorAll("#tools [data-tab]").forEach(b=>{ const on=b.dataset.tab===S.tab; b.setAttribute("aria-selected",on); b.tabIndex=on?0:-1; });
   $("#toolBody").setAttribute("aria-labelledby","tab-"+S.tab); $("#tools").dataset.active=S.tab;
   const B=$("#toolBody"); let h="";
+  if(S.tab==="inc"&&S.drill){ B.innerHTML=`<div class="tool-title" aria-hidden="true">${t("x_tab_inc")}</div>`+drillHTML(); return; }
   if(S.tab==="inc"){
     const fires=(LIVE&&LIVE.fires||[]).filter(f=>!f.industrial);
     const starts=`<div class="row"><button class="btn${S.mode==="incident"?" on":""}" data-act="place">${S.inc?t("x_move"):t("x_place")}</button>
       ${fires.length?`<select data-act="usefire" aria-label="${t("x_use_fire")}"><option value="">${t("x_use_fire")}</option>${fires.map((f,i)=>`<option value="${i}">${L==="el"?f.community_el:f.community} · ${ago(f.last_seen)}</option>`).join("")}</select>`:""}
       ${S.sel?`<button class="btn" data-act="usesel">${t("x_use_sel")}</button>`:""}
-      ${S.inc?`<button class="btn" data-act="clearinc">${t("x_clear")}</button>`:""}</div>`;
+      ${S.inc?`<button class="btn" data-act="clearinc">${t("x_clear")}</button>`:""}<button class="btn" data-act="drstart">${t("dr_start")}</button></div>`;
     if(!S.inc){ h=`<div class="body muted" style="font-size:13.5px">${t("x_inc_intro")}</div>${starts}`; }
     else { const A=incidentAnalysis(), w=A.w, src=t(w.src==="fc"?"x_src_fc":w.src==="man"?"x_src_man":"x_src_def");
       const dg=S.inc.src==="drone"?S.inc.drone:null, DX=dg?xcheck(dg):null;
-      h=`<div class="a" style="font-weight:600">${T[L].x_inc_near(A.near.name)}</div>${dg?`<div style="margin:6px 0;padding:8px 10px;border:1px solid var(--line);border-left:5px solid ${DRONE_COL};border-radius:4px"><div style="font-size:13.5px;font-weight:600">${T[L].d_inc_t(esc(dg.source),t("d_conf_o")[dg.confidence],ago(dg.time))}${vBadge(DX)}</div>${dg.note?`<div class="muted" style="font-size:12.5px">${esc(dg.note)}</div>`:""}${xcList(DX)}</div>`:""}${starts}
+      h=`${S.inc.src==="drill"?`<div class="exflag">${t("ex_banner")}</div>`:""}<div class="a" style="font-weight:600">${T[L].x_inc_near(A.near.name)}</div>${dg?`<div style="margin:6px 0;padding:8px 10px;border:1px solid var(--line);border-left:5px solid ${DRONE_COL};border-radius:4px"><div style="font-size:13.5px;font-weight:600">${T[L].d_inc_t(esc(dg.source),t("d_conf_o")[dg.confidence],ago(dg.time))}${vBadge(DX)}</div>${dg.note?`<div class="muted" style="font-size:12.5px">${esc(dg.note)}</div>`:""}${xcList(DX)}</div>`:""}${starts}
         <div class="b" style="font-size:13.5px;color:var(--ink-2)">${T[L].x_wind(compass(w.wd),w.ws,compass(A.down),src)}</div>
         <div class="row"><span class="muted" style="font-size:12px">${t("x_set_wind")}: ${t("x_from")}</span>
           <select data-act="wd" style="min-width:0" aria-label="${t("x_set_wind")}">${t("compass").map((c,i)=>`<option value="${i*45}"${Math.round(w.wd/45)%8===i?" selected":""}>${c}</option>`).join("")}</select>
           <input class="num" type="number" min="0" max="120" value="${w.ws}" data-act="ws" aria-label="km/h"> <span class="muted" style="font-size:12px">${t("kmh")}</span>
           <button class="btn" data-act="applywind">${t("x_apply")}</button>${S.incWind?`<button class="btn" data-act="autowind">${t("x_auto")}</button>`:""}</div>
+        <div class="windrow"><svg class="dial" id="windDial" viewBox="0 0 96 96" role="slider" tabindex="0" aria-label="${t("dial_lbl")}" aria-valuemin="0" aria-valuemax="355" aria-valuenow="${w.wd}" aria-valuetext="${compass(w.wd)}, ${w.ws} km/h">${dialSVG(w)}</svg>
+          <div class="wr"><div id="windTxt">${T[L].dial_txt(compass(w.wd),w.ws)}</div><label class="sr-only" for="wsRange">${t("ws_lbl")}</label><input type="range" id="wsRange" min="0" max="80" step="1" value="${w.ws}" data-act="wsr"></div></div>
         <div class="zone"><div class="zt">${t("x_z1")}: ${fmt(A.pop1)} ${t("x_people")} · ${T[L].x_comm(A.z1.length)}</div><div class="zb">${T[L].x_z1d(fmt1(A.Dd))}</div></div>
         <div class="zone z2"><div class="zt">${t("x_z2")}: ${fmt(A.pop2)} ${t("x_people")} · ${T[L].x_comm(A.z2.length)}</div><div class="zb">${T[L].x_z2d(fmt1(2*A.Dd))}</div></div>
+        <div class="spread"><div style="font-weight:650;font-size:13.5px">${t("sp_t")}</div><div class="row" style="margin:6px 0"><button class="btn" id="spPlay" data-act="spplay">${SP_TIMER?t("sp_pause"):t("sp_play")}</button></div>
+          <label class="sr-only" for="spRange">${t("sp_lbl")}</label><input type="range" id="spRange" min="0" max="6" step="0.1" value="${S.spT}" data-act="spr" aria-valuetext="${T[L].dur(S.spT)}">
+          <div id="spOut">${spreadText(A)}</div>${spreadListHTML(A)}<div class="tool-note">${t("sp_method")}</div></div>
         ${A.rows.length?`<table class="mini"><tr>${t("x_th").map((x,i)=>`<th${i===1||i===3?' class="num"':""}>${x}</th>`).join("")}</tr>${A.rows.slice(0,10).map(r=>`<tr><td>${cn(r.c)}</td><td class="num">${fmt1(r.d)}</td><td>${compass(r.b)}</td><td class="num">${fmt(r.c.population)}</td><td><span style="color:${r.z===1?"#ff8a6a":"#ffc27a"}">${t("x_zs")[r.z-1]}</span></td></tr>`).join("")}</table>`:""}
         ${(()=>{ const X=exitThreats(A); const zn=z=>z===1?t("x_z1"):t("x_z2");
           return `<div style="margin-top:8px;font-size:13.5px"><b>${t("x_ex_inc_t")}</b></div>`+
@@ -1340,6 +1596,12 @@ $("#tools").addEventListener("click",e=>{ const tab=e.target.closest("[data-tab]
   else if(act==="cclear"){ S.cOff=new Set(); renderTools(); if(S.layer==="cascade") setLayer("risk"); else drawMap(); }
   else if(act==="cmap"){ setLayer("cascade"); }
   else if(act==="dpick"){ setMode("dpick"); }
+  else if(act==="spplay"){ if(SP_TIMER) spStop(); else spPlay(); }
+  else if(act==="drstart"){ drillStart(); }
+  else if(act==="drsubmit"){ drillSubmit(); }
+  else if(act==="drquit"){ clearInterval(DR_TIMER); S.drill=null; S.inc=null; S.incWind=null; S.zoom=false; renderTools(); drawMap(); }
+  else if(act==="drplan"){ S.drill=null; renderTools(); drawMap(); }
+  else if(act==="dragain"){ S.drill=null; drillStart(); }
   else if(act==="dadd"){ const r=parseCoord(S.df.coord); if(r.err){ S.dErr=t(r.err==="box"?"d_err_box":"d_err_fmt"); S.dMsg=""; renderTools(); const el=$("#dCoord"); if(el) el.focus(); return; }
     S.dErr=""; S.dMsg=""; const sg=addSighting(r.lat,r.lon,{time:S.df.time,confidence:S.df.conf,source:S.df.src||"Drone",note:S.df.note}); S.df.coord=""; S.df.note=""; S.df.time=""; openSighting(sg); }
   else if(act==="dopen"){ const sg=droneAll().find(x=>x.id===a.dataset.id); if(sg) openSighting(sg); }
@@ -1348,9 +1610,21 @@ $("#tools").addEventListener("click",e=>{ const tab=e.target.closest("[data-tab]
   else if(act==="pkml"){ patrolExport("kml"); }
   else if(act==="pgeo"){ patrolExport("geo"); }
 });
-$("#tools").addEventListener("input",e=>{ if(e.target.dataset.act==="df") S.df[e.target.dataset.k]=e.target.value; });
+$("#tools").addEventListener("input",e=>{ const ia=e.target.dataset.act; if(ia==="df") S.df[e.target.dataset.k]=e.target.value;
+  else if(ia==="spr"){ spStop(); S.spT=+e.target.value; drawMap(); spUpdateUI(); }
+  else if(ia==="wsr"){ const A=incidentAnalysis(); if(A) setWind(A.w.wd,+e.target.value,false); } });
+$("#tools").addEventListener("pointerdown",e=>{ const dl=e.target.closest("#windDial"); if(!dl) return; e.preventDefault(); dl.setPointerCapture(e.pointerId); dl.style.cursor="grabbing";
+  const upd=ev=>{ const r=dl.getBoundingClientRect(), dx=ev.clientX-(r.left+r.width/2), dy=ev.clientY-(r.top+r.height/2); const A=incidentAnalysis(); if(A) setWind((Math.atan2(dx,-dy)/RAD+360)%360,A.w.ws,false); };
+  upd(e); const mv=ev=>upd(ev), up=()=>{ dl.removeEventListener("pointermove",mv); dl.removeEventListener("pointerup",up); dl.style.cursor=""; renderTools(); const d2=$("#windDial"); if(d2) d2.focus(); };
+  dl.addEventListener("pointermove",mv); dl.addEventListener("pointerup",up); });
+$("#tools").addEventListener("keydown",e=>{ if(e.target.id!=="windDial") return; const A=incidentAnalysis(); if(!A) return; let wd=A.w.wd;
+  if(e.key==="ArrowRight"||e.key==="ArrowUp") wd+=15; else if(e.key==="ArrowLeft"||e.key==="ArrowDown") wd-=15; else return; e.preventDefault(); setWind(wd,A.w.ws,false); });
 $("#tools").addEventListener("change",e=>{ const ca=e.target.dataset.act;
   if(ca==="df"){ S.df[e.target.dataset.k]=e.target.value; return; }
+  if(ca==="wsr"){ renderTools(); const el=$("#wsRange"); if(el) el.focus(); return; }
+  if(ca==="drpick"){ const c=e.target.dataset.code; e.target.checked?S.drill.picks.add(c):S.drill.picks.delete(c); drawMap(); return; }
+  if(ca==="drst"){ S.drill.station=e.target.value; return; }
+  if(ca==="drrc"){ S.drill.rec=e.target.value; return; }
   if(ca==="pn"||ca==="pr"){ if(ca==="pn") S.pN=+e.target.value; else S.pR=+e.target.value; renderTools(); drawMap(); const el=$(ca==="pn"?"#pN":"#pR"); if(el) el.focus(); return; }
   if(ca==="dfile"){ const fl=e.target.files&&e.target.files[0]; if(!fl) return; const rd=new FileReader();
     rd.onload=()=>{ try{ const r=readDroneFile(fl.name,String(rd.result)); S.dErr=""; S.dMsg=T[L].d_file_ok(r.n,r.skipped); }catch(err){ S.dErr=T[L].d_err_file(esc(String(err.message||err)).slice(0,120)); S.dMsg=""; } renderTools(); drawMap(); };
@@ -1382,7 +1656,7 @@ $("#mCopy").onclick=e=>copyText(MODAL_TEXT,e.target);
 function nameList(rows,lang,max=8){ const n=rows.map(r=>lang==="el"?r.c.name_el:r.c.name_en); return n.length>max?n.slice(0,max).join(", ")+(lang==="el"?` και ${n.length-max} ακόμη`:` and ${n.length-max} more`):n.join(", "); }
 function warningText(lang,A){ const nm=lang==="el"?A.near.c.name_el:A.near.c.name_en;
   const rec=A.reception.slice(0,2).map(r=>lang==="el"?r.c.name_el:r.c.name_en).join(lang==="el"?" ή ":" or ");
-  return WARN[lang](hhmm(), nm, nameList(A.z1,lang), rec, nameList(A.z2,lang)); }
+  return (S.inc&&S.inc.src==="drill"?T[lang].ex_warn:"")+WARN[lang](hhmm(), nm, nameList(A.z1,lang), rec, nameList(A.z2,lang)); }
 function smsParts(txt,lang){ const n=[...txt].length, uni=lang==="el"||/[^\x00-\x7F]/.test(txt); const s1=uni?70:160, sm=uni?67:153; return n<=s1?1:Math.ceil(n/sm); }
 function openWarning(){ const A=incidentAnalysis(); if(!A) return;
   const en=warningText("en",A), el=warningText("el",A);
@@ -1399,7 +1673,7 @@ function openSitrep(){ const A=incidentAnalysis(); if(!A) return; const R=t("sr"
   const parts=[
     [R.time, nowLocal()], [R.loc, `${A.near.name} (${dn(A.near.c.district)}) · ${S.inc.lat.toFixed(4)}, ${S.inc.lon.toFixed(4)}`], [R.type, R.wild+(f?` · ${R.live}, ${R.firstseen} ${ago(f.first_seen)}`:"")+(S.inc.drone?` · ${(()=>{ const X=xcheck(S.inc.drone); return T[L].sr_drone(S.inc.drone.source,t("d_conf_o")[S.inc.drone.confidence],t("d_verdict")[X.verdict]+". "+X.items.map(i=>i[1]).join(" ")); })()}`:"")],
     [R.wind, T[L].x_wind_s(compass(w.wd),w.ws,compass(A.down),t(w.src==="fc"?"x_src_fc":w.src==="man"?"x_src_man":"x_src_def"))], [R.fw, fw!=null?`${fmt1(fw)} (${wxBand(fw)})`:"–"] ];
-  let html=`<div class="sitrep"><div class="muted" style="font-size:12px">${R.demo}</div><h2 style="margin:6px 0 8px">${R.title}</h2>
+  let html=`<div class="sitrep"><div class="muted" style="font-size:12px">${R.demo}</div><h2 style="margin:6px 0 8px">${S.inc.src==="drill"?t("ex_warn"):""}${R.title}</h2>
     <table class="mini">${parts.map(p=>`<tr><th style="width:150px">${p[0]}</th><td>${esc(p[1])}</td></tr>`).join("")}</table>
     <h3>${R.s1}</h3><p><b>${t("x_z1")}</b>: ${fmt(A.pop1)} ${t("x_people")} · ${T[L].x_comm(A.z1.length)}</p><ul>${A.z1.map(r=>`<li>${line(r)}</li>`).join("")||"<li>–</li>"}</ul>
     <p><b>${t("x_z2")}</b>: ${fmt(A.pop2)} ${t("x_people")} · ${T[L].x_comm(A.z2.length)}</p><ul>${A.z2.map(r=>`<li>${line(r)}</li>`).join("")||"<li>–</li>"}</ul>
